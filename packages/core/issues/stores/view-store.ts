@@ -37,6 +37,8 @@ export {
 };
 
 export type ViewMode = "board" | "list" | "table" | "gantt" | "swimlane";
+export type BoardLayout = "compact" | "default";
+export const BOARD_COLUMN_WIDTHS: Record<BoardLayout, number> = { compact: 220, default: 280 };
 export type GanttZoom = "day" | "week" | "month";
 /**
  * Board grouping. Besides the three built-ins, a select-type custom property
@@ -308,6 +310,7 @@ export function normalizeSortForGrouping(
 
 export interface IssueViewState {
   viewMode: ViewMode;
+  boardLayout: BoardLayout;
   grouping: IssueGrouping;
   statusFilters: IssueStatus[];
   priorityFilters: IssuePriority[];
@@ -399,6 +402,7 @@ export interface IssueViewState {
   tableHierarchy: boolean;
   tableCalculation: TableCalculation;
   setViewMode: (mode: ViewMode) => void;
+  setBoardLayout: (layout: BoardLayout) => void;
   setGanttZoom: (zoom: GanttZoom) => void;
   toggleGanttShowCompleted: () => void;
   setGrouping: (grouping: IssueGrouping) => void;
@@ -463,6 +467,7 @@ export interface IssueViewState {
 
 export const viewStoreSlice = (set: StoreApi<IssueViewState>["setState"]): IssueViewState => ({
   viewMode: "board",
+  boardLayout: "compact",
   grouping: "status",
   statusFilters: [],
   priorityFilters: [],
@@ -511,6 +516,7 @@ export const viewStoreSlice = (set: StoreApi<IssueViewState>["setState"]): Issue
         state.sortDirection,
       ),
     })),
+  setBoardLayout: (boardLayout) => set({ boardLayout }),
   setGanttZoom: (zoom) => set({ ganttZoom: zoom }),
   toggleGanttShowCompleted: () =>
     set((state) => ({ ganttShowCompleted: !state.ganttShowCompleted })),
@@ -818,6 +824,7 @@ export const viewStorePersistOptions = (name: string) => ({
   storage: createJSONStorage(() => createWorkspaceAwareStorage(defaultStorage)),
   partialize: (state: IssueViewState) => ({
     viewMode: state.viewMode,
+    boardLayout: state.boardLayout,
     grouping: state.grouping,
     statusFilters: state.statusFilters,
     priorityFilters: state.priorityFilters,
@@ -924,6 +931,7 @@ export function mergeViewStatePersisted<T extends IssueViewState>(
     ...p,
     hiddenStatuses: statusesFromStorage(p.hiddenStatuses ?? legacy?.hiddenStatusCategories, current.hiddenStatuses, p.hiddenStatuses === undefined),
     listCollapsedStatuses: statusesFromStorage(p.listCollapsedStatuses, current.listCollapsedStatuses, p.hiddenStatuses === undefined),
+    boardLayout: p.boardLayout === "default" ? "default" : "compact",
     cardProperties: {
       ...current.cardProperties,
       ...(p.cardProperties ?? {}),
