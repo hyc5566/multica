@@ -182,7 +182,7 @@ function TokenRow({
   token,
   locale,
   reduceMotion,
-  revoking,
+  revokeDisabled,
   revealedValue,
   tokenCopied,
   commandCopied,
@@ -196,7 +196,7 @@ function TokenRow({
   token: PersonalAccessToken;
   locale: string;
   reduceMotion: boolean;
-  revoking: boolean;
+  revokeDisabled: boolean;
   revealedValue: string | null;
   tokenCopied: boolean;
   commandCopied: boolean;
@@ -280,7 +280,7 @@ function TokenRow({
                 size="sm"
                 className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                 onClick={() => onRequestRevoke(token.id)}
-                disabled={revoking}
+                disabled={revokeDisabled}
                 aria-label={t(($) => $.tokens.revoke_aria, { name: token.name })}
               >
                 <Trash2 className="size-3.5" aria-hidden="true" />
@@ -312,7 +312,12 @@ function TokenRow({
   );
 }
 
-export function TokensTab() {
+export interface DesktopTokenControl {
+  getCurrentTokenId(): Promise<string | null>;
+  rotate(tokenId: string): Promise<void>;
+}
+
+export function TokensTab({ desktopTokenControl }: { desktopTokenControl?: DesktopTokenControl } = {}) {
   const { t } = useT("settings");
   const locale = useLocale();
   const reduceMotion = useReducedMotion();
@@ -330,6 +335,9 @@ export function TokensTab() {
   const [storedConfirmed, setStoredConfirmed] = useState(false);
   const [tokenRevoking, setTokenRevoking] = useState<string | null>(null);
   const [revokeConfirmId, setRevokeConfirmId] = useState<string | null>(null);
+  const [desktopTokenId, setDesktopTokenId] = useState<string | null>(null);
+  const [identityReady, setIdentityReady] = useState(!desktopTokenControl);
+  const rotatingDesktop = !!revokeConfirmId && revokeConfirmId === desktopTokenId;
   const [tokensLoading, setTokensLoading] = useState(true);
   const [tokensLoadFailed, setTokensLoadFailed] = useState(false);
 
@@ -351,7 +359,11 @@ export function TokensTab() {
 
   const loadTokens = useCallback(async () => {
     try {
+      setIdentityReady(!desktopTokenControl);
       const list = await api.listPersonalAccessTokens();
+      const currentId = desktopTokenControl ? await desktopTokenControl.getCurrentTokenId() : null;
+      setDesktopTokenId(currentId);
+      setIdentityReady(true);
       setTokens(list.filter((item) => !isMcpOnlyToken(item)));
       setTokensLoadFailed(false);
     } catch (e) {
@@ -360,7 +372,7 @@ export function TokensTab() {
     } finally {
       setTokensLoading(false);
     }
-  }, [t]);
+  }, [t, desktopTokenControl]);
 
   useEffect(() => {
     void loadTokens();
@@ -420,6 +432,21 @@ export function TokensTab() {
     } catch (e) {
       toast.error(e instanceof Error ? e.message : t(($) => $.tokens.toast_revoke_failed));
     } finally {
+      setTokenRevoking(null);
+    }
+  };
+
+  const handleRotateDesktop = async (id: string) => {
+    if (!desktopTokenControl || tokenRevoking) return;
+    setTokenRevoking(id);
+    try {
+      await desktopTokenControl.rotate(id);
+      toast.success(t(($) => $.tokens.desktop_rotation.success));
+      setRevokeConfirmId(null);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : t(($) => $.tokens.toast_revoke_failed));
+    } finally {
+      await loadTokens();
       setTokenRevoking(null);
     }
   };
@@ -540,7 +567,7 @@ export function TokensTab() {
                   token={token}
                   locale={locale}
                   reduceMotion={reduceMotion}
-                  revoking={tokenRevoking === token.id}
+                  revokeDisabled={!!tokenRevoking || !identityReady}
                   revealedValue={revealedToken?.id === token.id ? revealedToken.value : null}
                   tokenCopied={tokenCopied}
                   commandCopied={commandCopied}
@@ -560,26 +587,32 @@ export function TokensTab() {
       <AlertDialog
         open={!!revokeConfirmId}
         onOpenChange={(v) => {
-          if (!v) setRevokeConfirmId(null);
+          if (!v && !tokenRevoking) setRevokeConfirmId(null);
         }}
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>{t(($) => $.tokens.revoke_dialog.title)}</AlertDialogTitle>
+            <AlertDialogTitle>{rotatingDesktop ? t(($) => $.tokens.desktop_rotation.title) : t(($) => $.tokens.revoke_dialog.title)}</AlertDialogTitle>
             <AlertDialogDescription>
-              {t(($) => $.tokens.revoke_dialog.description)}
+              {rotatingDesktop ? t(($) => $.tokens.desktop_rotation.description) : t(($) => $.tokens.revoke_dialog.description)}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>{t(($) => $.tokens.revoke_dialog.cancel)}</AlertDialogCancel>
+            <AlertDialogCancel disabled={!!tokenRevoking}>{t(($) => $.tokens.revoke_dialog.cancel)}</AlertDialogCancel>
             <AlertDialogAction
               variant="destructive"
-              onClick={async () => {
+              disabled={!!tokenRevoking}
+              onClick={async (event) => {
+                if (rotatingDesktop && revokeConfirmId) {
+                  event.preventDefault();
+                  await handleRotateDesktop(revokeConfirmId);
+                  return;
+                }
                 if (revokeConfirmId) await handleRevokeToken(revokeConfirmId);
                 setRevokeConfirmId(null);
               }}
             >
-              {t(($) => $.tokens.revoke_dialog.confirm)}
+              {rotatingDesktop ? t(($) => $.tokens.desktop_rotation.confirm) : t(($) => $.tokens.revoke_dialog.confirm)}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
