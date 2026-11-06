@@ -238,7 +238,7 @@ describe("CallbackPage", () => {
     renderCallback("zh-Hans");
 
     expect(
-      await screen.findByText("此自托管实例已禁止用户注册。"),
+      await screen.findByText("此自行託管的執行個體已停用使用者註冊。"),
     ).toBeInTheDocument();
     expect(screen.queryByText("English fallback")).not.toBeInTheDocument();
   });
@@ -315,7 +315,7 @@ describe("CallbackPage", () => {
       renderCallback("zh-Hans");
 
       expect(
-        await screen.findByText("此自托管实例已禁止用户注册。"),
+        await screen.findByText("此自行託管的執行個體已停用使用者註冊。"),
       ).toBeInTheDocument();
       expect(mockedApi.googleLogin).toHaveBeenCalledTimes(1);
       expect(mockLoginWithGoogle).not.toHaveBeenCalled();
