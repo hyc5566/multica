@@ -4,6 +4,7 @@ import { Download, HardDrive, Server } from "@multica/ui/icons";
 import { DaemonSettingsTab } from "../components/daemon-settings-tab";
 import { StorageSettingsTab } from "../components/storage-settings-tab";
 import { UpdatesSettingsTab } from "../components/updates-settings-tab";
+import { desktopTokenControl } from "../platform/desktop-token-control";
 
 /**
  * Wraps `SettingsPage` so the desktop-only extra tabs can pull their labels
@@ -15,6 +16,7 @@ export function DesktopSettingsRoute() {
   const { t } = useT("settings");
   return (
     <SettingsPage
+      desktopTokenControl={desktopTokenControl}
       extraDeviceTabs={[
         {
           value: "daemon",
