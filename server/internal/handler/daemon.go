@@ -1033,6 +1033,18 @@ func (h *Handler) DaemonRegister(w http.ResponseWriter, r *http.Request) {
 			})
 		}
 
+		// A reconnect is the fastest useful refresh point for account quota. The
+		// durable five-minute reservation coalesces repeated workspace
+		// registrations and the regular scheduler tick, so this never fans out
+		// into one probe per registration request.
+		if _, _, err := h.EnqueueProviderUsageRuntime(r.Context(), registered, time.Now().UTC()); err != nil {
+			slog.Debug("provider usage reconnect refresh skipped",
+				"runtime_id", uuidToString(registered.ID), "error", err)
+		}
+
+		if registered.Status == "online" {
+			h.refreshModelCatalogAutomatically(r.Context(), uuidToString(registered.ID))
+		}
 		resp = append(resp, runtimeToResponse(registered))
 	}
 	for _, failed := range req.FailedProfiles {
@@ -1955,6 +1967,7 @@ func (h *Handler) processHeartbeat(ctx context.Context, runtimeID string, req pr
 	// queues below — a slow shared store cannot stall the heartbeat on
 	// empty-queue ticks, but the claim itself runs unbounded because its
 	// Lua side effects cannot be safely aborted mid-script.
+	h.refreshModelCatalogAutomatically(ctx, runtimeID)
 	probeModelStart := time.Now()
 	hasModel, probeModelErr := probeHeartbeatQueue(ctx, runtimeID, pipelinedModel, h.ModelListStore.HasPending)
 	m.ProbeModelMs = time.Since(probeModelStart).Milliseconds()
@@ -1966,7 +1979,7 @@ func (h *Handler) processHeartbeat(ctx context.Context, runtimeID string, req pr
 		if popErr != nil {
 			slog.Warn("model list PopPending failed", "error", popErr, "runtime_id", runtimeID)
 		} else if pendingModel != nil {
-			ack.PendingModelList = &protocol.DaemonHeartbeatPendingModelList{ID: pendingModel.ID}
+			ack.PendingModelList = &protocol.DaemonHeartbeatPendingModelList{ID: pendingModel.ID, Purpose: pendingModel.Purpose}
 		}
 	case probeModelErr != nil:
 		if errors.Is(probeModelErr, context.DeadlineExceeded) || errors.Is(probeModelErr, context.Canceled) {
@@ -7046,6 +7059,7 @@ func (h *Handler) ListTasksByIssue(w http.ResponseWriter, r *http.Request) {
 		} else {
 			h.hydrateTaskUsage(r.Context(), issue.ID, resp)
 		}
+		h.hydrateTaskQuotaCheckpoints(r.Context(), issue.ID, resp)
 	}
 
 	if scope == "subtree" {

@@ -15,6 +15,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/multica-ai/multica/server/internal/cli"
 	"github.com/multica-ai/multica/server/internal/daemon/localenv"
 	"github.com/multica-ai/multica/server/pkg/agent"
 	"github.com/multica-ai/multica/server/pkg/httptransport"
@@ -139,7 +140,7 @@ func NewClient(baseURL string) *Client {
 // from MULTICA_CA_BUNDLE / SSL_CERT_FILE (see httptransport.RootCAs).
 func newAPITransport() http.RoundTripper {
 	rt := httptransport.CloneDefault()
-	if t, ok := rt.(*http.Transport); ok {
+	if t, ok := rt.(*http.Transport); ok && cli.LoadedCASHA256() == "" {
 		httptransport.ApplyRootCAs(t)
 	}
 	return rt
@@ -835,6 +836,13 @@ func (c *Client) ReportTaskUsageSnapshot(ctx context.Context, taskID string, usa
 	return c.postJSON(ctx, fmt.Sprintf("/api/daemon/tasks/%s/usage", taskID), map[string]any{
 		"usage":    usage,
 		"snapshot": true,
+	}, nil)
+}
+
+func (c *Client) ReportTaskQuotaCheckpoint(ctx context.Context, taskID, phase, requestedModel, captureState, errorCode string, boundaryAt time.Time, snapshot agent.ProviderUsage) error {
+	return c.postJSON(ctx, fmt.Sprintf("/api/daemon/tasks/%s/quota-checkpoint", taskID), map[string]any{
+		"phase": phase, "boundary_at": boundaryAt.UTC(), "requested_model": requestedModel,
+		"capture_state": captureState, "error_code": errorCode, "snapshot": snapshot,
 	}, nil)
 }
 

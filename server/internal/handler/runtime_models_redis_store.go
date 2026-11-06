@@ -49,7 +49,7 @@ func NewRedisModelListStore(rdb redis.UniversalClient) *RedisModelListStore {
 	return &RedisModelListStore{rdb: rdb}
 }
 
-func (s *RedisModelListStore) Create(ctx context.Context, runtimeID string) (*ModelListRequest, error) {
+func (s *RedisModelListStore) Create(ctx context.Context, runtimeID string, purpose ...string) (*ModelListRequest, error) {
 	now := time.Now()
 	req := &ModelListRequest{
 		ID:        randomID(),
@@ -58,6 +58,9 @@ func (s *RedisModelListStore) Create(ctx context.Context, runtimeID string) (*Mo
 		Supported: true,
 		CreatedAt: now,
 		UpdatedAt: now,
+	}
+	if len(purpose) > 0 {
+		req.Purpose = purpose[0]
 	}
 	data, err := s.marshalRequest(req)
 	if err != nil {
@@ -227,7 +230,7 @@ func (s *RedisModelListStore) PopPending(ctx context.Context, runtimeID string) 
 	return nil, nil
 }
 
-func (s *RedisModelListStore) Complete(ctx context.Context, id string, models []ModelEntry, unavailable []UnavailableModelEntry, supported bool, cachedAt *time.Time) error {
+func (s *RedisModelListStore) Complete(ctx context.Context, id string, models []ModelEntry, unavailable []UnavailableModelEntry, supported bool, cachedAt *time.Time, usage ...*ProviderUsageSnapshot) error {
 	req, err := s.loadRequest(ctx, id)
 	if err != nil {
 		return err
@@ -241,6 +244,9 @@ func (s *RedisModelListStore) Complete(ctx context.Context, id string, models []
 	req.Supported = supported
 	req.Cached = cachedAt != nil
 	req.CachedAt = cachedAt
+	if len(usage) > 0 {
+		req.ProviderUsage = usage[0]
+	}
 	req.UpdatedAt = time.Now()
 	return s.persistRequest(ctx, req)
 }

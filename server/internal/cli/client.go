@@ -213,7 +213,7 @@ func NewAPIClient(baseURL, workspaceID, token string) *APIClient {
 // extra CA bundle is configured — see httptransport.RootCAs — and is built
 // once so every client shares one connection pool.
 var DefaultTransport = sync.OnceValue(func() http.RoundTripper {
-	if httptransport.RootCAs() == nil {
+	if LoadedCASHA256() != "" || httptransport.RootCAs() == nil {
 		return nil
 	}
 	base, ok := http.DefaultTransport.(*http.Transport)

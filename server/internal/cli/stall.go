@@ -11,8 +11,6 @@ import (
 	"strings"
 	"sync"
 	"time"
-
-	"github.com/multica-ai/multica/server/pkg/httptransport"
 )
 
 // Transfer-stall detection.
@@ -129,6 +127,7 @@ func (e *StallError) Unwrap() error { return e.Err }
 func NewStallAwareHTTPClient() *http.Client {
 	idle := StallTimeout()
 	base := &http.Transport{
+		TLSClientConfig: DefaultTLSConfig(),
 		// ProxyFromEnvironment matches http.DefaultTransport. Dropping it
 		// would silently break every user behind a corporate proxy, which is
 		// a population that overlaps heavily with the slow links this change
@@ -143,8 +142,6 @@ func NewStallAwareHTTPClient() *http.Client {
 		// Covers the phase the body guard cannot see: connected, request
 		// sent, server never replies.
 		ResponseHeaderTimeout: idle,
-		// nil unless MULTICA_CA_BUNDLE / SSL_CERT_FILE add trust roots.
-		TLSClientConfig: httptransport.TLSClientConfig(),
 	}
 	return &http.Client{
 		Transport: &stallGuardTransport{base: base, idle: idle},
