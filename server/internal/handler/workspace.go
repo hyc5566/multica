@@ -1702,6 +1702,13 @@ func (h *Handler) deleteWorkspaceDataTimed(ctx context.Context, wsID pgtype.UUID
 			run:  func() error { return qtx.PrepareWorkspaceDeletionLinks(ctx, wsID) },
 		},
 		{
+			name: "delete task quota checkpoints",
+			run: func() error {
+				_, err := tx.Exec(ctx, `DELETE FROM task_quota_checkpoint WHERE workspace_id = $1`, requester.WorkspaceID)
+				return err
+			},
+		},
+		{
 			// These FK-free intents deliberately survive the transaction so the
 			// worker can release every invitation/member seat after local rows
 			// disappear. Skipped for self-hosted/unmanaged deployments.
@@ -1870,6 +1877,19 @@ func (h *Handler) deleteWorkspaceDataTimed(ctx context.Context, wsID pgtype.UUID
 		{
 			name: "delete agents",
 			run:  func() error { return qtx.DeleteWorkspaceAgents(ctx, wsID) },
+		},
+		{
+			name: "delete provider usage snapshots",
+			run: func() error {
+				if _, err := tx.Exec(ctx, `DELETE FROM provider_quota_rollup WHERE workspace_id = $1`, requester.WorkspaceID); err != nil {
+					return err
+				}
+				if _, err := tx.Exec(ctx, `DELETE FROM provider_quota_observation WHERE workspace_id = $1`, requester.WorkspaceID); err != nil {
+					return err
+				}
+				_, err := tx.Exec(ctx, `DELETE FROM runtime_provider_usage_snapshot WHERE workspace_id = $1`, requester.WorkspaceID)
+				return err
+			},
 		},
 		{
 			name: "delete runtimes and projects",
