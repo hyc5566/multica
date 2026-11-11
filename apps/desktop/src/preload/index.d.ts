@@ -15,6 +15,7 @@ import type {
   UpdatePromptState,
   UpdaterDownloadState,
   UpdaterPreferences,
+  UpdaterStatus,
 } from "../shared/updater-types";
 import type {
   DaemonStatus,
@@ -295,6 +296,10 @@ interface UpdaterAPI {
   onPromptState: (callback: (state: UpdatePromptState) => void) => () => void;
   dismissPrompt: (version: string) => Promise<void>;
   onDownloadState: (callback: (state: UpdaterDownloadState) => void) => () => void;
+  getStatus: () => Promise<UpdaterStatus>;
+  onStatusChange: (callback: (status: UpdaterStatus) => void) => () => void;
+  deferUpdate: () => Promise<void>;
+  rendererReady: () => void;
   onUpdateAvailable: (callback: (info: { version: string; releaseNotes?: string }) => void) => () => void;
   onDownloadProgress: (callback: (progress: { percent: number }) => void) => () => void;
   onUpdateDownloaded: (

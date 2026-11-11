@@ -14,11 +14,8 @@ import { join } from "path";
 import { pathToFileURL } from "url";
 import { electronApp, optimizer, is } from "@electron-toolkit/utils";
 import fixPath from "fix-path";
-import { createElectronBusyInstallPrompt, setupAutoUpdater } from "./updater";
 import { getEffectiveDialogLocale, setAppDialogLocale } from "./dialog-locale";
 import {
-  prepareDaemonForUpdateInstall,
-  resumeDaemonAfterAbortedUpdateInstall,
   setupDaemonManager,
   requestDaemonTrustRefresh,
   getTargetApiBaseUrl,
@@ -1302,32 +1299,12 @@ if (!gotTheLock) {
       dispatchToMainRenderer(NEW_WINDOW_SHORTCUT_CHANNEL, null, source);
     };
 
-    // Register first so the update quit gate can block daemon autoStop.
-    const taiwanPackage = app.isPackaged && app.getName() === PACKAGED_APP_NAME;
-    const updaterController = taiwanPackage ? null : setupAutoUpdater(() => mainWindows.all(), {
-      // Windows only (the updater ignores it elsewhere): stop the bundled
-      // daemon before the installer runs so multica.exe is replaced. #8823
-      daemonGate: {
-        prepare: prepareDaemonForUpdateInstall,
-        resumeAfterAbortedInstall: resumeDaemonAfterAbortedUpdateInstall,
-        confirmInstallWhileBusy: createElectronBusyInstallPrompt((options) => {
-          const parent = mainWindows.mostRecent();
-          return parent && !parent.isDestroyed()
-            ? dialog.showMessageBox(parent, options)
-            : dialog.showMessageBox(options);
-        }, getEffectiveLocale),
-      },
-      onDownloadStateChange: (state) => {
-        appMenuController?.setUpdateState(state);
-        daemonTrayController?.setUpdateState(state);
-      },
-      getPreferredPromptWindow: () => {
-        const focused = BrowserWindow.getFocusedWindow();
-        if (focused && !focused.isDestroyed() && mainWindows.has(focused)) {
-          return focused;
-        }
-        return mainWindows.mostRecent();
-      },
+    // The Taiwan edition uses the s90 update channel. The controller still
+    // registers renderer IPC in dev, where native installation is unsupported.
+    const updaterController = setupZhTWAppUpdate({
+      getMainWindow: () => mainWindows.mostRecent(),
+      getApiBaseUrl: getTargetApiBaseUrl,
+      preserveDaemonOnQuit: preserveDaemonOnNextQuit,
     });
     const daemonController = setupDaemonManager(
       () => mainWindows.mostRecent(),
@@ -1342,20 +1319,12 @@ if (!gotTheLock) {
       },
     );
 
-    if (taiwanPackage) {
-      setupZhTWAppUpdate({
-        getMainWindow: () => mainWindows.mostRecent(),
-        getApiBaseUrl: getTargetApiBaseUrl,
-        preserveDaemonOnQuit: preserveDaemonOnNextQuit,
-      });
-    }
-
     const handleCheckForUpdates = () => {
       dispatchAppMenuCommand("open-updates-settings");
-      void updaterController?.checkForUpdates();
+      void updaterController.check().catch(console.error);
     };
     const handleInstallUpdate = () => {
-      void updaterController?.installUpdate();
+      void updaterController.install().catch(console.error);
     };
     const handleZoom = (action: "in" | "out" | "reset") => {
       const target = BrowserWindow.getFocusedWindow() ?? mainWindows.mostRecent();

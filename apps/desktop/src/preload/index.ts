@@ -7,6 +7,7 @@ import type {
   UpdatePromptState,
   UpdaterDownloadState,
   UpdaterPreferences,
+  UpdaterStatus,
 } from "../shared/updater-types";
 import {
   RENDERER_ROUTE_CONTEXT_CHANNEL,
@@ -616,6 +617,14 @@ const updaterAPI = {
     ipcRenderer.on("updater:download-state", handler);
     return () => ipcRenderer.removeListener("updater:download-state", handler);
   },
+  getStatus: (): Promise<UpdaterStatus> => ipcRenderer.invoke("updater:get-status"),
+  onStatusChange: (callback: (status: UpdaterStatus) => void) => {
+    const handler = (_: unknown, status: UpdaterStatus) => callback(status);
+    ipcRenderer.on("updater:status", handler);
+    return () => ipcRenderer.removeListener("updater:status", handler);
+  },
+  deferUpdate: (): Promise<void> => ipcRenderer.invoke("updater:defer"),
+  rendererReady: (): void => { ipcRenderer.send("updater:renderer-ready"); },
   onUpdateAvailable: (callback: (info: { version: string; releaseNotes?: string }) => void) => {
     const handler = (_: unknown, info: { version: string; releaseNotes?: string }) => callback(info);
     ipcRenderer.on("updater:update-available", handler);

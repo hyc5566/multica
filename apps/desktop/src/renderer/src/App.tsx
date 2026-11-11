@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { useQueryClient } from "@tanstack/react-query";
 import { CoreProvider } from "@multica/core/platform";
 import { pickLocale, type SupportedLocale } from "@multica/core/i18n";
+import { I18nProvider } from "@multica/core/i18n/react";
 import { useAuthStore } from "@multica/core/auth";
 import { workspaceKeys } from "@multica/core/workspace/queries";
 import { useWorkspaceList } from "@multica/core/workspace";
@@ -17,6 +18,7 @@ import { useT } from "@multica/views/i18n";
 import { DesktopLoginPage } from "./pages/login";
 import { DesktopAuthRecoveryPage } from "./pages/auth-recovery";
 import { DesktopShell } from "./components/desktop-layout";
+import { TaiwanUpdateNotification } from "./components/taiwan-update-notification";
 import { DesktopAccountSwitchDialog } from "./components/account-switch-dialog";
 import { NativeContextMenu } from "./components/native-context-menu";
 import { IssueWindow } from "./components/issue-window";
@@ -660,6 +662,11 @@ export default function App() {
           />
         )}
         <Toaster />
+        {windowContext.kind === "main" && (
+          <I18nProvider locale={locale} resources={resources}>
+            <TaiwanUpdateNotification />
+          </I18nProvider>
+        )}
       </ThemeProvider>
     </MotionProvider>
   );
