@@ -17,13 +17,14 @@ import fixPath from "fix-path";
 import { getEffectiveDialogLocale, setAppDialogLocale } from "./dialog-locale";
 import {
   setupDaemonManager,
+  withCoordinatedDaemon,
   requestDaemonTrustRefresh,
   getTargetApiBaseUrl,
   preserveDaemonOnNextQuit,
 } from "./daemon-manager";
 import { installLanTrust } from "./lan-trust";
 import { DESKTOP_PROTOCOL as PROTOCOL, handleDesktopDeepLink } from "./desktop-deep-link";
-import { setupZhTWAppUpdate } from "./zh-tw-app-update";
+import { setupZhTWAppUpdate, watchCoordinatedStartup } from "./zh-tw-app-update";
 import { setupLocalDirectory } from "./local-directory";
 import { setupThemeFolder } from "./theme-folder";
 import { setupVoiceInput } from "./voice";
@@ -1301,15 +1302,14 @@ if (!gotTheLock) {
 
     // The Taiwan edition uses the s90 update channel. The controller still
     // registers renderer IPC in dev, where native installation is unsupported.
-    const updaterController = setupZhTWAppUpdate({
-      getMainWindow: () => mainWindows.mostRecent(),
-      getApiBaseUrl: getTargetApiBaseUrl,
-      preserveDaemonOnQuit: preserveDaemonOnNextQuit,
-    });
+    let releaseDaemonLifecycle!: () => void;
+    const lifecycleBarrier = new Promise<void>((resolve) => { releaseDaemonLifecycle = resolve; });
+    if (!process.argv.some((arg) => arg.startsWith("--zh-tw-update-token="))) watchCoordinatedStartup(releaseDaemonLifecycle);
     const daemonController = setupDaemonManager(
       () => mainWindows.mostRecent(),
       () => mainWindows.all(),
       {
+        lifecycleBarrier,
         onStatusChange: (status) => {
           daemonTrayController?.setStatus(status);
         },
@@ -1318,6 +1318,13 @@ if (!gotTheLock) {
         },
       },
     );
+    const updaterController = setupZhTWAppUpdate({
+      getMainWindow: () => mainWindows.mostRecent(),
+      getApiBaseUrl: getTargetApiBaseUrl,
+      preserveDaemonOnQuit: preserveDaemonOnNextQuit,
+      withCoordinatedDaemon,
+    });
+
 
     const handleCheckForUpdates = () => {
       dispatchAppMenuCommand("open-updates-settings");
