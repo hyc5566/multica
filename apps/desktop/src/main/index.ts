@@ -1304,7 +1304,13 @@ if (!gotTheLock) {
     // registers renderer IPC in dev, where native installation is unsupported.
     let releaseDaemonLifecycle!: () => void;
     const lifecycleBarrier = new Promise<void>((resolve) => { releaseDaemonLifecycle = resolve; });
-    if (!process.argv.some((arg) => arg.startsWith("--zh-tw-update-token="))) watchCoordinatedStartup(releaseDaemonLifecycle);
+    const updaterController = setupZhTWAppUpdate({
+      getMainWindow: () => mainWindows.mostRecent(),
+      getApiBaseUrl: getTargetApiBaseUrl,
+      preserveDaemonOnQuit: preserveDaemonOnNextQuit,
+      withCoordinatedDaemon,
+    });
+
     const daemonController = setupDaemonManager(
       () => mainWindows.mostRecent(),
       () => mainWindows.all(),
@@ -1318,12 +1324,7 @@ if (!gotTheLock) {
         },
       },
     );
-    const updaterController = setupZhTWAppUpdate({
-      getMainWindow: () => mainWindows.mostRecent(),
-      getApiBaseUrl: getTargetApiBaseUrl,
-      preserveDaemonOnQuit: preserveDaemonOnNextQuit,
-      withCoordinatedDaemon,
-    });
+    if (!process.argv.some((arg) => arg.startsWith("--zh-tw-update-token="))) watchCoordinatedStartup(releaseDaemonLifecycle);
 
 
     const handleCheckForUpdates = () => {
