@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { StrictMode } from "react";
 import type { SupportedLocale } from "@multica/core/i18n";
 import { I18nProvider } from "@multica/core/i18n/react";
 import { configStore } from "@multica/core/config";
@@ -156,6 +157,22 @@ describe("CallbackPage", () => {
     mockLoginWithGoogle.mockResolvedValue(makeUser());
     mockListWorkspaces.mockResolvedValue([]);
     mockListMyInvitations.mockResolvedValue([]);
+  });
+
+  it("exchanges a single-use code once under StrictMode", async () => {
+    render(
+      <StrictMode>
+        <I18nProvider locale="en" resources={RESOURCES}>
+          <CallbackPage />
+        </I18nProvider>
+      </StrictMode>,
+    );
+
+    await waitFor(() => expect(mockLoginWithGoogle).toHaveBeenCalledTimes(1));
+    expect(mockLoginWithGoogle).toHaveBeenCalledWith(
+      "test-code",
+      `${window.location.origin}/auth/callback`,
+    );
   });
 
   it("rejects callback when state is missing without calling /auth/google", async () => {
