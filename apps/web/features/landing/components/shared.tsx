@@ -1,4 +1,6 @@
-export const githubUrl = "https://github.com/multica-ai/multica";
+import { cn } from "@multica/ui/lib/utils";
+
+export const githubUrl = "https://github.com/hyc5566/multica";
 export const twitterUrl = "https://x.com/MulticaAI";
 export const discordUrl = "https://discord.gg/W8gYBn226t";
 
