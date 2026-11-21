@@ -1349,9 +1349,7 @@
     "install_error_installer_bind": "已安裝 Bot，但未能繫結你的飛書身份。請重試或聯絡管理員。",
     "install_error_session_lost": "安裝會話已失效或丟失，請重新掃碼。",
     "install_error_forbidden": "你已沒有在此工作區安裝飛書 Bot 的權限，請聯絡工作區管理員。",
-    "install_error_generic": "安裝失敗，請重試。",
-    "install_scan_hint_lark": "Lark → 掃一掃 → 授權新 PersonalAgent。",
-    "install_scan_hint_feishu": "飛書 → 掃一掃 → 授權新 PersonalAgent。"
+    "install_error_generic": "安裝失敗，請重試。"
   },
   "slack": {
     "section_title": "Slack",
@@ -1843,7 +1841,6 @@
     "messaging_title": "訊息頻道",
     "apps_title": "我的應用程式連線",
     "vcs_hint": "連線 GitLab、Gitea 或 Forgejo。",
-    "apps_hint": "透過 Composio 授權 Agent 使用應用程式。",
     "code_title": "程式碼與儲存庫",
     "back": "所有整合",
     "apps_scope": "這些應用程式連線屬於你的帳號。工作區的訊息頻道連線在上方管理。",
@@ -2388,8 +2385,5 @@
     "cancel": "取消",
     "toast_joined": "已加入 {{title}}",
     "toast_failed": "加入專案失敗。"
-  },
-  "composio": {
-    "section_title": "Composio"
   }
 }

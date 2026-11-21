@@ -1427,7 +1427,6 @@
       "check_failed": "업데이트 확인에 실패했습니다. 다시 시도하세요.",
       "download_failed": "업데이트 다운로드에 실패했습니다. 현재 버전을 계속 사용하면서 다시 시도할 수 있습니다.",
       "download_ready": "v{{version}} 설치 준비가 완료되었습니다.",
-      "retry": "다시 시도",
       "banner_dismiss": "닫기",
       "banner_title": "업데이트 준비 완료",
       "banner_body": "v{{version}}은(는) 다음 실행 시 적용됩니다.",
@@ -1670,7 +1669,7 @@
   },
   "lark": {
     "section_title": "Lark",
-    "page_description": "각 Multica 에이전트를 Lark(飞书) PersonalAgent 봇에 연결하세요. 멤버는 봇과 1:1로 대화하거나, 그룹에서 @ 멘션하거나, /issue 를 입력해 새 Multica 태스크를 만들 수 있습니다.",
+    "page_description": "Lark에서 에이전트와 대화하거나 /issue로 태스크를 만드세요.",
     "preview_title": "Lark 봇 설치 곧 출시 예정",
     "preview_description": "암호화 키는 설정되어 있지만, 이 빌드에는 Lark HTTP 클라이언트가 연결되어 있지 않습니다. 후속 릴리스에서 전송 계층이 활성화되면 설치 진입점이 여기에 표시됩니다.",
     "loading": "불러오는 중…",
@@ -1700,9 +1699,7 @@
     "install_error_installer_bind": "봇은 설치되었지만 Lark 신원을 연결하지 못했어요. 다시 시도하거나 지원팀에 문의하세요.",
     "install_error_session_lost": "설치 세션이 만료되었거나 유실되었어요. 다시 스캔해 처음부터 진행하세요.",
     "install_error_forbidden": "이 워크스페이스에 Lark 봇을 설치할 권한이 더 이상 없어요. 워크스페이스 관리자에게 문의하세요.",
-    "install_error_generic": "설치에 실패했어요. 다시 시도하세요.",
-    "install_scan_hint_feishu": "Feishu → 스캔 → 새 PersonalAgent를 승인하세요.",
-    "install_scan_hint_lark": "Lark → 스캔 → 새 PersonalAgent를 승인하세요."
+    "install_error_generic": "설치에 실패했어요. 다시 시도하세요."
   },
   "slack": {
     "section_title": "Slack",
@@ -1848,7 +1845,6 @@
     "apps_scope": "이 앱 연결은 내 계정에 속합니다. 워크스페이스 채널 연결은 위에서 관리합니다.",
     "github_hint": "GitHub를 연결하고 풀 리퀘스트 연결을 설정합니다.",
     "vcs_hint": "GitLab, Gitea 또는 Forgejo를 연결합니다.",
-    "apps_hint": "Composio를 통해 에이전트용 앱을 승인합니다.",
     "back": "모든 연동",
     "channel_hint": "{{channel}}에서 에이전트와 대화하고 태스크를 생성합니다."
   },
@@ -2389,8 +2385,5 @@
     "cancel": "취소",
     "toast_joined": "{{title}}에 참여했습니다",
     "toast_failed": "프로젝트에 참여하지 못했습니다."
-  },
-  "composio": {
-    "section_title": "Composio"
   }
 }

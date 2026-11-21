@@ -1359,9 +1359,7 @@
     "install_error_installer_bind": "Le bot a été installé, mais votre identité Lark n'a pas pu être associée. Réessayez ou contactez le support.",
     "install_error_session_lost": "La session d'installation a expiré ou a été perdue. Scannez à nouveau pour recommencer.",
     "install_error_forbidden": "Vous n'avez plus la permission d'installer des bots Lark dans cet espace de travail. Demandez à un administrateur de l'espace de travail pour continuer.",
-    "install_error_generic": "Échec de l'installation. Réessayez.",
-    "install_scan_hint_feishu": "Feishu → Scanner → autoriser le nouveau PersonalAgent.",
-    "install_scan_hint_lark": "Lark → Scanner → autoriser le nouveau PersonalAgent."
+    "install_error_generic": "Échec de l'installation. Réessayez."
   },
   "slack": {
     "section_title": "Slack",
@@ -1607,7 +1605,6 @@
       "check_failed": "La recherche de mises à jour a échoué. Réessayez.",
       "download_failed": "Le téléchargement a échoué. Vous pouvez continuer à utiliser la version actuelle et réessayer.",
       "download_ready": "La version {{version}} est prête à être installée.",
-      "retry": "Réessayer",
       "banner_dismiss": "Fermer",
       "banner_title": "Mise à jour prête",
       "banner_body": "La version v{{version}} sera appliquée au prochain lancement.",
@@ -1864,7 +1861,6 @@
     "apps_scope": "Ces connexions aux applications appartiennent à votre compte. Les connexions aux canaux de l’espace de travail se gèrent ci-dessus.",
     "github_hint": "Connectez GitHub et configurez l’association des pull requests.",
     "vcs_hint": "Connectez GitLab, Gitea ou Forgejo.",
-    "apps_hint": "Autorisez des applications pour vos agents via Composio.",
     "back": "Toutes les intégrations",
     "channel_hint": "Discutez avec les agents et créez des tâches depuis {{channel}}."
   },
@@ -2411,8 +2407,5 @@
     "cancel": "Annuler",
     "toast_joined": "Vous avez rejoint {{title}}",
     "toast_failed": "Impossible de rejoindre le projet."
-  },
-  "composio": {
-    "section_title": "Composio"
   }
 }

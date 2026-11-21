@@ -1359,9 +1359,7 @@
     "install_error_installer_bind": "Bot instalado, pero no se ha podido vincular tu identidad de Lark. Inténtalo de nuevo o contacta con soporte.",
     "install_error_session_lost": "La sesión de instalación caducó o se perdió. Escanea de nuevo para empezar de cero.",
     "install_error_forbidden": "Ya no tienes permiso para instalar Lark Bots en este espacio de trabajo. Pide a un administrador que continúe.",
-    "install_error_generic": "La instalación falló. Inténtalo de nuevo.",
-    "install_scan_hint_feishu": "Feishu → Escanear → autoriza el nuevo PersonalAgent.",
-    "install_scan_hint_lark": "Lark → Escanear → autoriza el nuevo PersonalAgent."
+    "install_error_generic": "La instalación falló. Inténtalo de nuevo."
   },
   "slack": {
     "section_title": "Slack",
@@ -1863,7 +1861,6 @@
     "apps_scope": "Estas conexiones de aplicaciones pertenecen a tu cuenta. Las conexiones de canales del espacio de trabajo se gestionan arriba.",
     "github_hint": "Conecta GitHub y configura la vinculación de solicitudes de extracción.",
     "vcs_hint": "Conecta GitLab, Gitea o Forgejo.",
-    "apps_hint": "Autoriza aplicaciones para tus agentes mediante Composio.",
     "back": "Todas las integraciones",
     "channel_hint": "Conversa con agentes y crea tareas desde {{channel}}."
   },
@@ -2410,8 +2407,5 @@
     "cancel": "Cancelar",
     "toast_joined": "Te uniste a {{title}}",
     "toast_failed": "No se pudo unir al proyecto."
-  },
-  "composio": {
-    "section_title": "Composio"
   }
 }

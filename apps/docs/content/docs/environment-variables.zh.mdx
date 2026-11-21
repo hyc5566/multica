@@ -302,7 +302,7 @@ API key 與 base URL 都為空時，這一層關閉，不會發出任何上游�
 | `MULTICA_WORKSPACES_ROOT` | `~/multica_workspaces` | 執行工作目錄的根目錄 |
 | `MULTICA_AGENT_TEMP_BASE` | `/tmp`（Linux/macOS） | 僅適用於 Linux/macOS。每次運行的私有臨時目錄的父目錄；必須是現有、可寫的絕對路徑，無效值會使運行啓動失敗，不會回退到 `/tmp`。請選擇較短的路徑——子工具可能會在其中綁定 AF_UNIX socket；Linux 的 `sun_path` 上限為 108 字節，macOS 為 104 字節 |
 
-daemon 注入 Agent task 的內部上下文見 [Task runtime環境](/daemon-runtimes#task-runtime環境)。`MULTICA_REPO_CHECKOUT_MODE` 也屬於這類變數：daemon 只在 Linux 和 Windows 的 Codex 執行中把它設為 `isolated`，不需要也無法手動設定。daemon 自身環境裡的 `MULTICA_*` 變數不會傳進執行。
+daemon 注入 Agent task 的內部上下文見 [Task runtime環境](/daemon-runtimes#執行環境中的任務變數)。`MULTICA_REPO_CHECKOUT_MODE` 也屬於這類變數：daemon 只在 Linux 和 Windows 的 Codex 執行中把它設為 `isolated`，不需要也無法手動設定。daemon 自身環境裡的 `MULTICA_*` 變數不會傳進執行。
 
 優先順序為命令列 flag → 環境變數 → `~/.multica/config.json` → 內建預設。watchdog 的行為見[daemon 與runtime](/daemon-runtimes)。
 
