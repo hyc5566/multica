@@ -1407,9 +1407,7 @@
     "install_error_installer_bind": "Installed the bot, but could not bind your Lark identity. Try again or contact support.",
     "install_error_session_lost": "Install session expired or was lost. Scan again to start over.",
     "install_error_forbidden": "You no longer have permission to install Lark bots in this workspace. Ask a workspace admin to continue.",
-    "install_error_generic": "Install failed. Try again.",
-    "install_scan_hint_feishu": "Feishu → Scan → authorize the new PersonalAgent.",
-    "install_scan_hint_lark": "Lark → Scan → authorize the new PersonalAgent."
+    "install_error_generic": "Install failed. Try again."
   },
   "slack": {
     "section_title": "Slack",
@@ -1654,7 +1652,6 @@
       "check_failed": "Unable to check for updates. Please try again.",
       "download_failed": "Update download failed. You can keep using the current version and retry.",
       "download_ready": "v{{version}} is ready to install.",
-      "retry": "Retry",
       "banner_dismiss": "Dismiss",
       "banner_title": "Update ready",
       "banner_body": "v{{version}} will be applied on next launch.",
@@ -1956,7 +1953,6 @@
     "apps_scope": "These app connections belong to your account. Workspace channel connections are managed above.",
     "github_hint": "Connect GitHub and configure pull request linking.",
     "vcs_hint": "Connect GitLab, Gitea, or Forgejo.",
-    "apps_hint": "Authorize apps for your agents through Composio.",
     "back": "All integrations",
     "channel_hint": "Chat with agents and create issues from {{channel}}."
   },
@@ -2696,8 +2692,5 @@
     "endpoint_badge": "Streamable HTTP · OAuth 2.1 · No key",
     "endpoint_hint": "Paste this URL into any standard MCP client (OpenCode, Claude Code, Codex, Cursor, Claude.ai, Windsurf, Cline, or custom harnesses) to authorize in your browser.",
     "quick_setup_title": "Client quick setup"
-  },
-  "composio": {
-    "section_title": "Composio"
   }
 }

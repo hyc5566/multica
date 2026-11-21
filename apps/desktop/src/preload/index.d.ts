@@ -11,9 +11,9 @@ import type {
   IssueWindowRequest,
 } from "../shared/issue-window";
 import type {
-  ManualUpdateCheckResult,
   UpdatePromptState,
   UpdaterDownloadState,
+  ZhTWManualUpdateCheckResult,
   UpdaterPreferences,
   UpdaterStatus,
 } from "../shared/updater-types";
@@ -309,7 +309,7 @@ interface UpdaterAPI {
   installUpdate: () => Promise<void>;
   getPreferences: () => Promise<UpdaterPreferences>;
   setAutomaticUpdates: (enabled: boolean) => Promise<UpdaterPreferences>;
-  checkForUpdates: () => Promise<ManualUpdateCheckResult>;
+  checkForUpdates: () => Promise<ZhTWManualUpdateCheckResult>;
 }
 
 declare global {

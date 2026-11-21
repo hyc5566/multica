@@ -3,9 +3,9 @@ import { electronAPI } from "@electron-toolkit/preload";
 import type { RuntimeConfigResult } from "../shared/runtime-config";
 import type { FreezeBreadcrumb } from "../shared/freeze-breadcrumb";
 import type {
-  ManualUpdateCheckResult,
   UpdatePromptState,
   UpdaterDownloadState,
+  ZhTWManualUpdateCheckResult,
   UpdaterPreferences,
   UpdaterStatus,
 } from "../shared/updater-types";
@@ -649,7 +649,7 @@ const updaterAPI = {
     ipcRenderer.invoke("updater:get-preferences"),
   setAutomaticUpdates: (enabled: boolean): Promise<UpdaterPreferences> =>
     ipcRenderer.invoke("updater:set-automatic-updates", enabled),
-  checkForUpdates: (): Promise<ManualUpdateCheckResult> =>
+  checkForUpdates: (): Promise<ZhTWManualUpdateCheckResult> =>
     ipcRenderer.invoke("updater:check"),
 };
 
