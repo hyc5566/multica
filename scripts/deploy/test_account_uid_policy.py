@@ -48,8 +48,8 @@ class AccountUidPolicyTests(unittest.TestCase):
 
     def test_uid_matrix_and_unverified_stat(self):
         self.denied = 'stat'
-        for uids, permitted in [((1001, 0, 0, 0), True), ((1001, 1001, 1001, 1001), False),
-                                ((1001, 0, 1001, 0), False), ((1001, 0, 0, 1001), False),
+        for uids, permitted in [((1001, 0, 0, 0), True), ((1001, 0, 1001, 0), False),
+                                ((1001, 0, 0, 1001), False),
                                 ((1001, 0, 2, 0), False), ((0, 0, 1001, 0), False)]:
             with self.subTest(uids=uids):
                 self.uids = uids
@@ -65,13 +65,73 @@ class AccountUidPolicyTests(unittest.TestCase):
 
     def test_readlink_denial_and_name_independence(self):
         self.denied = 'readlink'
-        for name in ('sudo', 'multica', 'unrelated'):
-            self.path = '/bin/' + name
-            self.assertEqual(self.run_inventory(v.process_inventory), [])
+        with mock.patch('builtins.open', side_effect=AssertionError('external identity must not read names')):
+            for name in ('sudo', 'multica', 'unrelated'):
+                self.path = '/bin/' + name
+                self.assertEqual(self.run_inventory(v.process_inventory), [])
         self.assertEqual(self.guard.unverified_process_images[0]['operation'], 'readlink')
         self.assertEqual(self.guard.unverified_process_images[0]['observed_image_inode'], [2, 10])
         with self.assertRaisesRegex(v.Refusal, 'shared'):
             self.run_inventory(lambda guard: v.executable_users('/target', guard))
+
+    def owner_process_names(self, comm, cmdline):
+        self.uids = (self.owner,) * 4
+        self.denied = 'stat'
+        files = {'/proc/91/comm': comm, '/proc/91/cmdline': cmdline}
+
+        def read(path, mode):
+            self.assertEqual(mode, 'rb')
+            content = files[path]
+            if content is None:
+                raise PermissionError(errno.EACCES, 'denied')
+            return io.BytesIO(content)
+
+        return mock.patch('builtins.open', side_effect=read)
+
+    def test_owner_non_dumpable_processes_are_recorded(self):
+        programs = (
+            (b'sshd\n', b'sshd: hungyu@notty\0', 'sshd', 'sshd: hungyu@notty'),
+            (b'(sd-pam)\n', b'(sd-pam)\0', '(sd-pam)', '(sd-pam)'),
+            (b'gpg-agent\n', b'/usr/bin/gpg-agent\0--daemon\0', 'gpg-agent', '/usr/bin/gpg-agent'),
+        )
+        for comm, cmdline, expected_comm, expected_argv0 in programs:
+            with self.subTest(program=expected_argv0), self.owner_process_names(comm, cmdline):
+                self.guard.unverified_process_images.clear()
+                self.assertEqual(self.run_inventory(lambda guard: v.executable_users('/target', guard)), [])
+                self.assertEqual(self.run_inventory(v.process_inventory), [])
+                self.assertEqual(self.guard.unverified_process_images, [{
+                    'pid': 91, 'proc_device': 1, 'proc_inode': 91, 'proc_owner': 0,
+                    'uids': [self.owner] * 4, 'start_time': '123', 'operation': 'stat',
+                    'status': 'owner non-dumpable process; image unverified',
+                    'comm': expected_comm, 'argv0': expected_argv0,
+                }])
+
+    def test_owner_non_dumpable_process_with_multica_in_names_refuses(self):
+        cases = (
+            (b'multica\n', b'other\0'),
+            (b'gpg-agent\n', b'/usr/bin/MuLtIcA\0'),
+            (b'gpg-agent\n', b'/usr/bin/other\0--name=MULTICA\0'),
+        )
+        for comm, cmdline in cases:
+            with self.subTest(comm=comm, cmdline=cmdline), self.owner_process_names(comm, cmdline):
+                with self.assertRaisesRegex(v.Refusal, 'cannot inspect every process executable'):
+                    self.run_inventory(lambda guard: v.executable_users('/target', guard))
+                self.assertEqual(self.guard.unverified_process_images, [])
+
+    def test_owner_non_dumpable_process_without_readable_names_refuses(self):
+        for comm, cmdline in ((None, b'other\0'), (b'other\n', None), (b'other\n', b'')):
+            with self.subTest(comm=comm, cmdline=cmdline), self.owner_process_names(comm, cmdline):
+                with self.assertRaisesRegex(v.Refusal, 'cannot inspect every process executable or identity'):
+                    self.run_inventory(v.process_inventory)
+                self.assertEqual(self.guard.unverified_process_images, [])
+
+    def test_owner_non_dumpable_process_with_known_managed_inode_refuses(self):
+        with self.owner_process_names(b'gpg-agent\n', b'/usr/bin/gpg-agent\0'):
+            self.denied = 'readlink'
+            self.guard.process_managed_inodes.add((2, 10))
+            with self.assertRaisesRegex(v.Refusal, 'shared'):
+                self.run_inventory(v.process_inventory)
+            self.assertEqual(self.guard.unverified_process_images, [])
 
     def test_denied_stat_in_executable_users_records_unverified(self):
         self.denied = 'stat'
@@ -85,9 +145,11 @@ class AccountUidPolicyTests(unittest.TestCase):
             self.run_inventory(v.process_inventory)
 
     def test_only_eacces_is_tolerated(self):
-        ident = (1, 91, 0, self.uids, '123')
-        self.assertFalse(v._account_unverified(self.guard, '/proc/91', ident,
-                                              PermissionError(errno.EPERM, 'denied'), 'stat'))
+        for uids in (self.uids, (self.owner,) * 4):
+            with self.subTest(uids=uids):
+                ident = (1, 91, 0, uids, '123')
+                self.assertFalse(v._account_unverified(self.guard, '/proc/91', ident,
+                                                      PermissionError(errno.EPERM, 'denied'), 'stat'))
 
     def test_identity_drift_during_access_refuses(self):
         self.denied = 'stat'
