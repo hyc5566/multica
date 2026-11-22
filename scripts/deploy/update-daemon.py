@@ -560,16 +560,32 @@ def _account_image_access(proc, original, operation):
 
 
 def _account_unverified(scope, proc, identity, error, operation, image=None):
-    if scope is None:
+    if scope is None or error.errno != errno.EACCES:
         return False
     uids = identity[3]
-    if not (error.errno == errno.EACCES and uids[0] == scope.uid and
-            uids[1] == uids[2] == uids[3] and uids[1] != scope.uid):
+    owner_identity = uids == (scope.uid,) * 4
+    external_identity = uids[0] == scope.uid and uids[1] == uids[2] == uids[3] and uids[1] != scope.uid
+    if not (owner_identity or external_identity):
         return False
     item = {'pid': int(os.path.basename(proc)), 'proc_device': identity[0],
             'proc_inode': identity[1], 'proc_owner': identity[2], 'uids': list(uids),
             'start_time': identity[4], 'operation': operation,
             'status': 'external privilege identity; image, managed inode and App relationship unverified'}
+    if owner_identity:
+        _account_process_stable(proc, identity)
+        try:
+            with open(proc + '/comm', 'rb') as f:
+                comm = os.fsdecode(f.read()).rstrip('\n')
+            with open(proc + '/cmdline', 'rb') as f:
+                cmdline = os.fsdecode(f.read())
+        except OSError:
+            return False
+        _account_process_stable(proc, identity)
+        argv0 = cmdline.split('\0', 1)[0]
+        names = (comm, cmdline, os.path.basename(argv0))
+        if not comm or not argv0 or any('multica' in name.casefold() for name in names):
+            return False
+        item.update(status='owner non-dumpable process; image unverified', comm=comm, argv0=argv0)
     if image is not None:
         inode = (image.st_dev, image.st_ino)
         require(inode not in scope.process_managed_inodes, 'executable is shared or process inventory is ambiguous')
