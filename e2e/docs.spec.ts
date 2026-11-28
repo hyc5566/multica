@@ -218,7 +218,7 @@ test("create a nested doc, edit Markdown, and delete it with confirmation", asyn
   await page.getByRole("button", {name: "More actions for Product", exact: true}).click();
   await page.getByRole("menuitem", {name: "Delete", exact: true}).click();
   await page.getByRole("alertdialog").getByRole("button", {name: "Delete", exact: true}).click();
-  await expect(page.getByRole("button", {name: "More actions for Product", exact: true})).toHaveCount(0);
+  await expect(folder).toHaveCount(0);
 });
 
 test("block menu, block handle and outline shape a document", async ({ page }, info) => {

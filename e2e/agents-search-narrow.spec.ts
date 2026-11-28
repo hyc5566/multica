@@ -130,8 +130,8 @@ test("keeps the title beside an open search on a wide window", async ({ page }) 
   await page.getByRole("textbox", { name: "Search agents" }).fill("review");
 
   await expect(page.getByRole("heading", { level: 1, name: /All agents/ })).toBeVisible();
-  const fieldBox = await box(
-    page.getByRole("group").filter({ has: page.getByRole("textbox", { name: "Search agents" }) }),
-  );
-  expect(fieldBox.width).toBe(240);
+  const field = page.getByRole("group").filter({
+    has: page.getByRole("textbox", { name: "Search agents" }),
+  });
+  await expect.poll(async () => (await box(field)).width).toBe(240);
 });

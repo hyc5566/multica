@@ -327,6 +327,8 @@ test.describe("HTML preview fullscreen", () => {
     await block.scrollIntoViewIfNeeded();
     await block.getByRole("tab", { name: "Source" }).click();
     await block.getByRole("button", { name: "Show all" }).click();
+    const sourceBody = block.getByRole("tabpanel", { name: "Source", exact: true }).locator(":scope > div").first();
+    await expect(sourceBody).toHaveCSS("max-height", "none");
     const source = block.locator("pre");
     const originalSource = await source.elementHandle();
     const beforeHeight = (await block.boundingBox())!.height;
