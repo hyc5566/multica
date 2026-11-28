@@ -196,6 +196,8 @@ test("create a nested doc, edit Markdown, and delete it with confirmation", asyn
   await page.getByRole("menuitem", {name: "New folder", exact: true}).click();
   await page.getByRole("dialog").getByRole("textbox", {name: "Title", exact: true}).fill("Product");
   await page.getByRole("dialog").getByRole("button", {name: "New", exact: true}).click();
+  const folder = page.getByRole("button", { name: "Product", exact: true });
+  await folder.hover();
   await page.getByRole("button", {name: "More actions for Product", exact: true}).click();
   await page.getByRole("menuitem", {name: "New doc", exact: true}).click();
   await expect(page).toHaveURL(/\/docs\/[0-9a-f-]{36}$/);
@@ -212,10 +214,11 @@ test("create a nested doc, edit Markdown, and delete it with confirmation", asyn
   await page.getByRole("alertdialog").getByRole("button", {name: "Delete", exact: true}).click();
   await expect(page).toHaveURL(new RegExp(`/${slug}/docs$`));
   await expect(api.getDoc(id)).rejects.toThrow(/404/);
+  await folder.hover();
   await page.getByRole("button", {name: "More actions for Product", exact: true}).click();
   await page.getByRole("menuitem", {name: "Delete", exact: true}).click();
   await page.getByRole("alertdialog").getByRole("button", {name: "Delete", exact: true}).click();
-  await expect(page.getByRole("button", {name: "More actions for Product", exact: true})).toHaveCount(0);
+  await expect(folder).toHaveCount(0);
 });
 
 test("block menu, block handle and outline shape a document", async ({ page }, info) => {
