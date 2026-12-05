@@ -53,7 +53,7 @@ import { Callout } from "fumadocs-ui/components/callout";
 - 负责人选择器和 @提及菜单只列出这个人能运行的智能体。
 - 小队不会扩大权限：要把任务分配给小队或 @小队，必须有权运行它的队长。
 - 移除成员时，会清除他在其他智能体 Access 名单里的授权。
-- Agent 環境變數裡的憑據只有工作區 `owner` 和 `admin` 能解鎖檢視，每次讀取都會記入審計。見[環境變數與憑據](/agents-create#環境變數與憑據)。
+- Agent 環境變數裡的憑據只有工作區 `owner` 和 `admin` 能解鎖檢視，每次讀取都會記入審計。見[環境變數與憑據](/agents-create#環境變數與憑證)。
 - 如果希望團隊可以執行某個共享 Agent，但不暴露其執行日誌中的命令引數或檔案內容，可在該Agent 的 **設定 → 訪問權限 → 執行日誌** 中開啟 **限制檢視工具詳情**，讓工具輸入與輸出僅對 Agent owner 和工作區 `owner`、`admin` 可見。見[權限與 Access](/agents#權限與-access)。
 
 私有项目是第二道边界。私有项目只对成员名单上的人可见；只有发起运行的人和智能体 owner 都在名单上时，这次运行才能看到它。见[私有项目](/projects#private-projects)。

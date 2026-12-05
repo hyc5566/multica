@@ -1091,6 +1091,19 @@ func runMigrations(ctx context.Context, pool *pgxpool.Pool, opts runOptions) err
 	for _, file := range opts.Files {
 		version := migrations.ExtractVersion(file)
 
+		// The 0.13.0 Taiwan release recorded this exact migration as 757.
+		// Keep that record on upgrades and use it if rolling the migration back.
+		if version == "761_agent_tool_details_visibility" {
+			const releasedVersion = "757_agent_tool_details_visibility"
+			var appliedAsReleased bool
+			if err := conn.QueryRow(ctx, existsSQL, releasedVersion).Scan(&appliedAsReleased); err != nil {
+				return fmt.Errorf("check migration %q: %w", releasedVersion, err)
+			}
+			if appliedAsReleased {
+				version = releasedVersion
+			}
+		}
+
 		var exists bool
 		if err := conn.QueryRow(ctx, existsSQL, version).Scan(&exists); err != nil {
 			return fmt.Errorf("check migration %q: %w", version, err)
