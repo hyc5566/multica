@@ -1091,10 +1091,8 @@ func runMigrations(ctx context.Context, pool *pgxpool.Pool, opts runOptions) err
 	for _, file := range opts.Files {
 		version := migrations.ExtractVersion(file)
 
-		// The 0.13.0 Taiwan release recorded this exact migration as 757.
-		// Keep that record on upgrades and use it if rolling the migration back.
-		if version == "761_agent_tool_details_visibility" {
-			const releasedVersion = "757_agent_tool_details_visibility"
+		// Preserve the released ledger name on upgrades and rollbacks.
+		if releasedVersion := migrations.LedgerAlias(version); releasedVersion != "" {
 			var appliedAsReleased bool
 			if err := conn.QueryRow(ctx, existsSQL, releasedVersion).Scan(&appliedAsReleased); err != nil {
 				return fmt.Errorf("check migration %q: %w", releasedVersion, err)

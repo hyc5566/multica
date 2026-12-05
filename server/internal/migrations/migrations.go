@@ -72,10 +72,8 @@ func Files(direction string) ([]string, error) {
 }
 
 // AllVersions returns every "up" migration version found on disk, in apply
-// order. The readiness check verifies that all of them are recorded in
-// schema_migrations — checking only the lexically-last version would miss an
-// out-of-order migration (one numbered below an already-applied later one),
-// letting a server report ready while running against a schema that lacks it.
+// order. The readiness check verifies that each version or its ledger alias
+// is recorded in schema_migrations, including out-of-order migrations.
 func AllVersions() ([]string, error) {
 	files, err := Files("up")
 	if err != nil {
@@ -89,6 +87,16 @@ func AllVersions() ([]string, error) {
 		versions[i] = ExtractVersion(f)
 	}
 	return versions, nil
+}
+
+// LedgerAlias returns the historical ledger name for a renumbered migration,
+// or an empty string if the migration has no alias.
+func LedgerAlias(version string) string {
+	// The 0.13.0 Taiwan release recorded this migration as 757.
+	if version == "761_agent_tool_details_visibility" {
+		return "757_agent_tool_details_visibility"
+	}
+	return ""
 }
 
 // ExtractVersion strips the .up.sql / .down.sql suffix from a migration file.

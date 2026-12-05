@@ -11,6 +11,8 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5"
+
+	"github.com/multica-ai/multica/server/internal/migrations"
 )
 
 type stubReadinessDB struct {
@@ -133,6 +135,66 @@ func TestServerHealthReadyHandlerMigrationPartiallyApplied(t *testing.T) {
 	}
 	if resp.Checks.Migrations != "out_of_date" {
 		t.Fatalf("migrations check = %q, want %q", resp.Checks.Migrations, "out_of_date")
+	}
+}
+
+type readinessTestTx struct{ pgx.Tx }
+
+func (tx readinessTestTx) Ping(ctx context.Context) error {
+	_, err := tx.Exec(ctx, "SELECT 1")
+	return err
+}
+
+func TestServerHealthReadyHandlerMigrationAlias(t *testing.T) {
+	if testPool == nil {
+		t.Skip("readiness query test requires PostgreSQL")
+	}
+
+	const version = "761_agent_tool_details_visibility"
+	const other = "780_comment_issue_pinned_idx"
+	alias := migrations.LedgerAlias(version)
+	if alias != "757_agent_tool_details_visibility" {
+		t.Fatalf("ledger alias = %q", alias)
+	}
+	for _, tc := range []struct {
+		name   string
+		ledger []string
+		status int
+		check  string
+	}{
+		{"current name", []string{version, other}, http.StatusOK, "ok"},
+		{"released name", []string{alias, other}, http.StatusOK, "ok"},
+		{"both names", []string{version, alias, other}, http.StatusOK, "ok"},
+		{"neither name", []string{other}, http.StatusServiceUnavailable, "out_of_date"},
+		{"both names cannot replace another migration", []string{version, alias, ""}, http.StatusServiceUnavailable, "out_of_date"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			ctx := t.Context()
+			tx, err := testPool.Begin(ctx)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer func() { _ = tx.Rollback(ctx) }()
+			if _, err := tx.Exec(ctx, "CREATE TEMP TABLE schema_migrations (version text PRIMARY KEY) ON COMMIT DROP"); err != nil {
+				t.Fatal(err)
+			}
+			if _, err := tx.Exec(ctx, "INSERT INTO schema_migrations SELECT unnest($1::text[])", tc.ledger); err != nil {
+				t.Fatal(err)
+			}
+			h := &serverHealth{
+				db:                 readinessTestTx{tx},
+				requiredMigrations: []string{version, other},
+			}
+			rec := httptest.NewRecorder()
+			h.readyHandler(rec, httptest.NewRequest(http.MethodGet, "/readyz", nil))
+			var resp readinessResponse
+			if err := json.Unmarshal(rec.Body.Bytes(), &resp); err != nil {
+				t.Fatal(err)
+			}
+			if rec.Code != tc.status || resp.Checks.Migrations != tc.check {
+				t.Fatalf("got %d (%s), want %d (%s)", rec.Code, resp.Checks.Migrations, tc.status, tc.check)
+			}
+		})
 	}
 }
 
