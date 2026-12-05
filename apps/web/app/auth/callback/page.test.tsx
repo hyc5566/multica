@@ -218,7 +218,7 @@ describe("CallbackPage", () => {
 
     expect(await screen.findByText("登入失敗")).toBeInTheDocument();
     expect(screen.getByText("缺少授權碼")).toBeInTheDocument();
-    expect(screen.getByText("返回登录")).toBeInTheDocument();
+    expect(screen.getByText("返回登入")).toBeInTheDocument();
   });
 
   it("shows access denied before checking for a missing authorization code", async () => {
