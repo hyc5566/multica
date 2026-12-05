@@ -16,12 +16,15 @@ import (
 	"github.com/multica-ai/multica/server/internal/migrations"
 )
 
-// readinessQuery counts how many of the binary's required migration versions
-// are recorded as applied. We compare the count to the number of required
-// versions rather than checking a single "latest" row, so a missing
-// out-of-order migration (numbered below an already-applied later one) is
-// detected instead of being masked by the later version's presence.
-const readinessQuery = `SELECT COUNT(*) FROM schema_migrations WHERE version = ANY($1)`
+// Count each required migration once, even if both ledger names are present.
+const readinessQuery = `
+	SELECT COUNT(*)
+	FROM unnest($1::text[], $2::text[]) AS required(version, ledger_alias)
+	WHERE EXISTS (
+		SELECT 1 FROM schema_migrations AS applied
+		WHERE applied.version IN (required.version, NULLIF(required.ledger_alias, ''))
+	)
+`
 
 const readinessCacheTTL = 3 * time.Second
 
@@ -162,17 +165,18 @@ func (h *serverHealth) computeReadiness(parent context.Context) (readinessRespon
 		return resp, http.StatusServiceUnavailable
 	}
 
+	aliases := make([]string, len(h.requiredMigrations))
+	for i, version := range h.requiredMigrations {
+		aliases[i] = migrations.LedgerAlias(version)
+	}
 	var appliedCount int
-	if err := h.db.QueryRow(ctx, readinessQuery, h.requiredMigrations).Scan(&appliedCount); err != nil {
+	if err := h.db.QueryRow(ctx, readinessQuery, h.requiredMigrations, aliases).Scan(&appliedCount); err != nil {
 		resp.Status = "not_ready"
 		resp.Checks.Migrations = "error"
 		return resp, http.StatusServiceUnavailable
 	}
 
-	// version is the schema_migrations PK, so each required version matches at
-	// most one row; a count below the required total means at least one
-	// migration this binary needs has not been applied.
-	if appliedCount < len(h.requiredMigrations) {
+	if appliedCount != len(h.requiredMigrations) {
 		resp.Status = "not_ready"
 		resp.Checks.Migrations = "out_of_date"
 		return resp, http.StatusServiceUnavailable
