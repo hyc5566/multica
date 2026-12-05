@@ -1704,7 +1704,7 @@ func (h *Handler) deleteWorkspaceDataTimed(ctx context.Context, wsID pgtype.UUID
 		{
 			name: "delete task quota checkpoints",
 			run: func() error {
-				_, err := tx.Exec(ctx, `DELETE FROM task_quota_checkpoint WHERE workspace_id = $1`, requester.WorkspaceID)
+				_, err := tx.Exec(ctx, `DELETE FROM task_quota_checkpoint WHERE workspace_id = $1`, wsID)
 				return err
 			},
 		},
@@ -1881,13 +1881,13 @@ func (h *Handler) deleteWorkspaceDataTimed(ctx context.Context, wsID pgtype.UUID
 		{
 			name: "delete provider usage snapshots",
 			run: func() error {
-				if _, err := tx.Exec(ctx, `DELETE FROM provider_quota_rollup WHERE workspace_id = $1`, requester.WorkspaceID); err != nil {
+				if _, err := tx.Exec(ctx, `DELETE FROM provider_quota_rollup WHERE workspace_id = $1`, wsID); err != nil {
 					return err
 				}
-				if _, err := tx.Exec(ctx, `DELETE FROM provider_quota_observation WHERE workspace_id = $1`, requester.WorkspaceID); err != nil {
+				if _, err := tx.Exec(ctx, `DELETE FROM provider_quota_observation WHERE workspace_id = $1`, wsID); err != nil {
 					return err
 				}
-				_, err := tx.Exec(ctx, `DELETE FROM runtime_provider_usage_snapshot WHERE workspace_id = $1`, requester.WorkspaceID)
+				_, err := tx.Exec(ctx, `DELETE FROM runtime_provider_usage_snapshot WHERE workspace_id = $1`, wsID)
 				return err
 			},
 		},

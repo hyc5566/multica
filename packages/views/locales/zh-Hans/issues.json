@@ -625,8 +625,8 @@
     "loading": "載入中...",
     "jump_to_latest": "跳到最新",
     "new_comments_other": "{{count}} 則新評論",
-    "quiet_runs_other": "运行了 {{count}} 次，均未发表评论",
-    "quiet_runs_mixed_other": "{{count}} 次运行均未发表评论"
+    "quiet_runs_other": "執行了 {{count}} 次，皆未發表留言",
+    "quiet_runs_mixed_other": "{{count}} 次執行皆未發表留言"
   },
   "activity": {
     "created": "建立了這個任務",
@@ -721,8 +721,8 @@
     "edit_action": "編輯",
     "update_failed": "更新評論失敗",
     "send_failed": "傳送評論失敗",
-    "too_long": "评论最多 {{max}} 个字符，当前 {{actual}} 个。较长的内容请作为附件上传。",
-    "too_large": "评论太长，无法发送。较长的内容请作为附件上传。",
+    "too_long": "留言最多 {{max}} 個字元，目前 {{actual}} 個。較長的內容請作為附件上傳。",
+    "too_large": "留言太長，無法傳送。較長的內容請作為附件上傳。",
     "posted_partial_trigger_other": "評論已釋出，但有 {{count}} 個提及未觸發",
     "posted_partial_trigger_named": "評論已釋出，但 {{name}} 未觸發（{{reason}}）",
     "trigger_blocked_chip_aria": "{{name}} 不會被觸發——{{reason}}",
@@ -776,15 +776,15 @@
       "unresolve_failed": "重新開啟失敗"
     },
     "pin": {
-      "pin_action": "置顶",
-      "unpin_action": "取消置顶",
-      "limit_action": "最多置顶 {{max}} 条",
-      "pinned_marker": "已置顶",
-      "pinned_by": "由 {{name}} 置顶",
-      "list_label": "置顶评论",
-      "limit_reached": "每个 Issue 最多置顶 {{max}} 条评论，请先取消一条。",
-      "pin_failed": "置顶失败",
-      "unpin_failed": "取消置顶失败"
+      "pin_action": "置頂",
+      "unpin_action": "取消置頂",
+      "limit_action": "最多置頂 {{max}} 則",
+      "pinned_marker": "已置頂",
+      "pinned_by": "由 {{name}} 置頂",
+      "list_label": "置頂留言",
+      "limit_reached": "每個 Issue 最多置頂 {{max}} 則留言，請先取消一則。",
+      "pin_failed": "置頂失敗",
+      "unpin_failed": "取消置頂失敗"
     },
     "recipient_steer": "插話到目前執行",
     "recipient_steer_desc": "{{name}} 會在目前步驟結束後讀到，並繼續完成原任務。僅支援文字。",
@@ -2074,7 +2074,7 @@
     "block_title": "阻塞其他任務",
     "blocked_by": "被阻塞",
     "blocking": "正在阻塞",
-    "change_stage": "调整阶段",
+    "change_stage": "調整階段",
     "stage_of": "{{identifier}} 在{{stage}}",
     "add_blocker_hint": "它們結束後，本任務才開工",
     "add_blocking_hint": "本任務結束後，它們才開工",

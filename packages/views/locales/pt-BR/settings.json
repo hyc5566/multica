@@ -82,7 +82,8 @@
     "builtin_badge": "Interno",
     "workflow_usage_one": "Usado em {{count}} fluxo de trabalho",
     "workflow_usage_other": "Usado em {{count}} fluxos de trabalho",
-    "workflow_usage_none": "Em nenhum fluxo de trabalho"
+    "workflow_usage_none": "Em nenhum fluxo de trabalho",
+    "description": "Organize os status das tarefas em quatro categorias do ciclo de vida."
   },
   "quick_actions": {
     "title": "Ações rápidas",
@@ -162,7 +163,8 @@
       "empty": "Nenhum fuso horário correspondente"
     },
     "sticky_comment_bar": {
-      "title": "Fixar barra de comentários na parte inferior"
+      "title": "Fixar barra de comentários na parte inferior",
+      "hint": "Mantenha a barra de comentários fixada na parte inferior ao rolar a página de uma tarefa."
     },
     "running_agent_reply": {
       "title": "Ao responder a um agente em execução",
@@ -189,7 +191,12 @@
       "quick": "Criar com agente",
       "manual": "Criação manual",
       "unsupported": "Indisponível ao criar com um agente"
-    }
+    },
+    "general_title": "Geral",
+    "description": "Personalize sua forma de trabalhar no Multica.",
+    "issue_title": "Criação de tarefas",
+    "device_hint": "Salvo neste dispositivo.",
+    "issue_scope": "Estas preferências se aplicam a este espaço de trabalho neste dispositivo. Elas alteram apenas os campos exibidos ao criar uma tarefa."
   },
   "appearance": {
     "reset": "Restaurar padrões",
@@ -611,7 +618,8 @@
     "floating_hint": "Mostrar o botão de chat flutuante em todas as páginas.",
     "ask_agent_label": "Agente do Perguntar ao Multica",
     "ask_agent_hint": "O agente usado ao iniciar um novo chat pela barra inferior neste espaço de trabalho.",
-    "ask_agent_last_used": "Último usado"
+    "ask_agent_last_used": "Último usado",
+    "floating_title": "Janela flutuante"
   },
   "issue": {
     "opening": {
@@ -630,7 +638,11 @@
       "project": "Projeto",
       "due_date": "Data de vencimento",
       "start_date": "Data de início"
-    }
+    },
+    "quick_create_title": "Criar com agente",
+    "quick_create_description": "Campos exibidos na barra de criação rápida.",
+    "manual_create_title": "Criar manualmente",
+    "manual_create_description": "Campos exibidos na barra de criação manual."
   },
   "mcp": {
     "description": "Depois de adicionar um servidor, atribua-o na aba MCP de um agente.",
@@ -659,7 +671,10 @@
     "removed_toast": "Servidor MCP compartilhado removido",
     "save_failed_toast": "Não foi possível salvar o servidor MCP compartilhado",
     "rename_failed_toast": "Não foi possível renomear o servidor MCP compartilhado",
-    "remove_failed_toast": "Não foi possível remover o servidor MCP compartilhado"
+    "remove_failed_toast": "Não foi possível remover o servidor MCP compartilhado",
+    "title": "MCP",
+    "empty_description": "Adicione um servidor aqui e depois atribua-o aos agentes que devem usá-lo na aba MCP de cada um.",
+    "admin_only_note": "Somente proprietários e administradores do espaço de trabalho podem alterar os servidores MCP compartilhados."
   },
   "page": {
     "title": "Configurações",
@@ -686,7 +701,10 @@
       "code": "Código",
       "channels": "Mensageria",
       "workflows": "Fluxos de trabalho",
-      "voice_input": "Entrada de voz"
+      "voice_input": "Entrada de voz",
+      "chat": "Chat",
+      "repositories": "Repositórios",
+      "integrations": "Integrações"
     },
     "groups": {
       "personal": "Pessoal",
@@ -701,7 +719,8 @@
     "search_empty": "Nenhuma configuração correspondente",
     "search_results_one": "{{count}} resultado",
     "search_results_other": "{{count}} resultados",
-    "admin_only": "Somente proprietários e administradores podem alterar isso"
+    "admin_only": "Somente proprietários e administradores podem alterar isso",
+    "device_scope": "Este dispositivo"
   },
   "plugins": {
     "title": "Plugins",
@@ -791,8 +810,12 @@
       "deleted": "Plugin publicado excluído",
       "installed_version": "Em uso",
       "review_install": "Revisar e instalar",
-      "review_upgrade": "Revisar e atualizar"
-    }
+      "review_upgrade": "Revisar e atualizar",
+      "description": "Envie um pacote de plugin. O Multica o armazena e disponibiliza, para que o autor não precise de um servidor próprio."
+    },
+    "description": "Publique plugins neste espaço de trabalho, instale uma versão específica e confira exatamente a que ela pode acessar.",
+    "read_only": "Acesso somente leitura",
+    "read_only_description": "Proprietários e administradores do espaço de trabalho podem instalar, configurar e remover plugins."
   },
   "properties": {
     "title": "Propriedades",
@@ -977,7 +1000,9 @@
         "submit": "Excluir conta permanentemente",
         "deleting": "Excluindo..."
       }
-    }
+    },
+    "toast_avatar_updated": "Avatar atualizado",
+    "toast_profile_updated": "Perfil atualizado"
   },
   "notifications": {
     "title": "Caixa de entrada",
@@ -1073,7 +1098,8 @@
     },
     "system": {
       "title": "Notificações do sistema",
-      "label": "Mostrar notificações do sistema quando o Multica estiver em segundo plano"
+      "label": "Mostrar notificações do sistema quando o Multica estiver em segundo plano",
+      "hint": "Exibir uma notificação do sistema operacional para novos itens da Caixa de entrada quando o aplicativo não estiver em foco."
     },
     "browser": {
       "label": "Notificações do navegador",
@@ -1127,7 +1153,13 @@
       "done": "Concluído"
     },
     "purpose": "Autenticar a CLI e a API.",
-    "usage_help": "Uso"
+    "usage_help": "Uso",
+    "desktop_rotation": {
+      "title": "Gerar novamente o token de API do aplicativo para desktop?",
+      "description": "Este aplicativo usa o token para autenticar seu daemon. Gerar um novo e reconectar? O token antigo só será revogado depois que o novo estiver conectado. Aguarde primeiro a conclusão das tarefas em andamento. Cancelar mantém o token atual.",
+      "confirm": "Gerar novamente e reconectar",
+      "success": "Token do aplicativo para desktop substituído e daemon reconectado."
+    }
   },
   "workspace": {
     "section_general": "Detalhes do espaço de trabalho",
@@ -1174,7 +1206,12 @@
     "prefix_new_label": "Novo prefixo",
     "prefix_rule": "Apenas letras e números, até 10 caracteres.",
     "prefix_confirm_action": "Alterar para {{prefix}}",
-    "prefix_external_warning": "Chaves antigas como {{oldExample}} em títulos de PR, nomes de branch, documentos e chat não são atualizadas, portanto esses links deixam de funcionar."
+    "prefix_external_warning": "Chaves antigas como {{oldExample}} em títulos de PR, nomes de branch, documentos e chat não são atualizadas, portanto esses links deixam de funcionar.",
+    "toast_logo_updated": "Logo do espaço de trabalho atualizado",
+    "prefix_confirm_title": "Alterar o prefixo das tarefas?",
+    "prefix_confirm_description": "Todas as tarefas serão renumeradas de {{oldPrefix}}-N para {{newPrefix}}-N. Referências externas que usam {{oldPrefix}}-N, como títulos de pull requests, nomes de branches e links em documentos e chats, deixarão de funcionar.",
+    "manage_hint": "Somente administradores e proprietários podem atualizar as configurações do espaço de trabalho.",
+    "toast_saved": "Configurações do espaço de trabalho salvas"
   },
   "delete_workspace_dialog": {
     "title": "Excluir este espaço de trabalho?",
@@ -1228,7 +1265,22 @@
       "bad_workspace": "Não foi possível encontrar o espaço de trabalho desta conexão. Abra o espaço de trabalho desejado e tente novamente em Configurações → Código.",
       "verification_failed": "Não foi possível verificar o acesso à sua instalação do GitHub. Tente conectar novamente; se o erro se repetir, peça ao operador do Multica para verificar a configuração do GitHub App.",
       "persist_failed": "Não foi possível salvar a conexão do GitHub. Tente novamente em Configurações → Código; se o erro se repetir, entre em contato com o operador do Multica."
-    }
+    },
+    "page_description": "Conecte um aplicativo GitHub, controle como os pull requests aparecem no Multica e decida o que seus agentes deixam no histórico de commits.",
+    "section_master": "Ativar recursos do GitHub",
+    "master_description_on": "Quando desativado, todos os recursos do GitHub na interface ficam ocultos e nenhuma nova alteração é feita. Os dados existentes são mantidos no servidor. Sua equipe não desenvolve software? Basta desativar aqui.",
+    "section_connection": "Conexão",
+    "connection_title": "Aplicativo GitHub",
+    "connection_description_prefix": "Vincule tarefas a pull requests automaticamente. Um pull request é vinculado quando",
+    "connection_description_suffix": "está no nome ou no título da branch, ou quando sua descrição contém Closes MUL-123. Fazer o merge de um pull request com essa palavra-chave também move a tarefa para",
+    "connection_description_done": "Concluído",
+    "connection_identifier_example": "MUL-123",
+    "connect_disabled_tooltip": "O aplicativo GitHub não está configurado neste servidor",
+    "read_only_hint": "Visualização somente leitura. Somente administradores e proprietários do espaço de trabalho podem conectar ou desconectar o GitHub.",
+    "section_features": "Recursos",
+    "section_repositories": "Repositórios",
+    "repositories_shortcut_label": "Os URLs dos repositórios ficam na aba Repositórios",
+    "repositories_shortcut_link": "Gerenciar repositórios →"
   },
   "vcs": {
     "section_title": "Git auto-hospedado",
@@ -1271,7 +1323,9 @@
     "hosts_hint": "GitLab, Gitea ou Forgejo.",
     "connect_another": "Conectar outro",
     "connection_actions": "Ações para {{url}}",
-    "webhook_done": "Já salvei"
+    "webhook_done": "Já salvei",
+    "toast_connected": "Provedor conectado",
+    "toast_rotated": "Segredo do webhook gerado novamente"
   },
   "lark": {
     "section_title": "Lark",
@@ -1366,7 +1420,8 @@
     "toast_disconnect_failed": "Falha ao desconectar",
     "byo_dialog_title": "Conectar um bot do DingTalk",
     "byo_appkey_label": "AppKey (Client ID)",
-    "byo_appsecret_label": "AppSecret (Client Secret)"
+    "byo_appsecret_label": "AppSecret (Client Secret)",
+    "groups_overview_description": "Cada conexão mostra seu agente, bot do DingTalk e grupos observados recentemente."
   },
   "wecom": {
     "section_title": "WeCom",
@@ -1500,7 +1555,11 @@
     "url_label": "URL do repositório",
     "description_label": "Descrição",
     "duplicate": "Este repositório já foi adicionado.",
-    "actions_aria": "Ações para {{url}}"
+    "actions_aria": "Ações para {{url}}",
+    "url_empty": "(URL vazio)",
+    "complete_manual_entry_first": "Preencha ou remova o repositório manual vazio antes de importar.",
+    "delete_aria": "Excluir repositório",
+    "toast_saved": "Repositórios salvos"
   },
   "desktop": {
     "tabs": {
@@ -1540,7 +1599,18 @@
       "banner_title": "Atualização pronta",
       "banner_body": "A v{{version}} será aplicada na próxima abertura.",
       "banner_changelog": "Ver registro de alterações",
-      "banner_restart": "Reiniciar agora"
+      "banner_restart": "Reiniciar agora",
+      "available": "A atualização v{{version}} está disponível.",
+      "progress": "Baixando atualização: {{percent}}%",
+      "ready": "A atualização v{{version}} está pronta.",
+      "installing": "Instalando atualização...",
+      "unsupported": "As atualizações automáticas não estão disponíveis para esta instalação.",
+      "status_failed": "Não foi possível verificar o status da atualização.",
+      "restart_now": "Reiniciar agora",
+      "later": "Mais tarde",
+      "release_notes": "Notas da versão",
+      "defer_explanation": "Mais tarde adia a instalação durante esta sessão. Na próxima inicialização, o aplicativo verificará e baixará a atualização novamente; você também pode reiniciá-lo manualmente nas Configurações.",
+      "description": "Controle as atualizações automáticas em segundo plano ou verifique manualmente se há uma nova versão."
     },
     "daemon": {
       "title": "Daemon",
@@ -1615,7 +1685,12 @@
       "waiting_logs": "Aguardando logs...",
       "reconnect_failed": "Não foi possível reconectar o daemon",
       "try_again_moment": "Tente novamente em instantes.",
-      "try_again": "Tente novamente."
+      "try_again": "Tente novamente.",
+      "pinned_managed": "Este daemon é gerenciado de forma independente.",
+      "pinned_incompatible": "O daemon independente é incompatível com este aplicativo para desktop. Atualize o aplicativo ou o daemon.",
+      "description": "Configure como o daemon local de agentes funciona com o aplicativo para desktop.",
+      "diagnostics_description": "Detalhes de identificação e conexão. Úteis ao relatar um erro ou investigar por que um ambiente de execução não aparece.",
+      "waiting_logs_description": "Novos registros aparecerão em tempo real."
     },
     "errors": {
       "not_found_title": "Esta página não existe",
@@ -1765,13 +1840,29 @@
     "save_projects": "Salvar",
     "toast_projects_updated": "Projetos atualizados",
     "revoke_invitation_confirm": "Revogar convite",
-    "remove_member_confirm": "Remover membro"
+    "remove_member_confirm": "Remover membro",
+    "section_title": "Membros ({{count}})",
+    "pending_title": "Convites pendentes ({{count}})",
+    "pending_status": "Pendente",
+    "revoke_invitation_tooltip": "Revogar convite",
+    "share_links_title": "Links de compartilhamento",
+    "role_field": "Função:",
+    "expiry_field": "Expiração:"
   },
   "integrations": {
     "status_connected": "Conectado",
     "status_not_connected": "Não conectado",
     "status_loading": "Verificando...",
-    "status_unknown": "Status indisponível"
+    "status_unknown": "Status indisponível",
+    "description": "Conecte suas ferramentas e gerencie cada integração em um só lugar.",
+    "code_title": "Código e repositórios",
+    "messaging_title": "Canais de mensagens",
+    "apps_title": "Seus aplicativos conectados",
+    "apps_scope": "Essas conexões de aplicativos pertencem à sua conta. As conexões de canais do espaço de trabalho são gerenciadas acima.",
+    "github_hint": "Conecte o GitHub e configure a vinculação de pull requests.",
+    "vcs_hint": "Conecte GitLab, Gitea ou Forgejo.",
+    "back": "Todas as integrações",
+    "channel_hint": "Converse com agentes e crie tarefas pelo {{channel}}."
   },
   "pr_merge_status": {
     "label": "Após mesclar os PRs, mover a tarefa para",

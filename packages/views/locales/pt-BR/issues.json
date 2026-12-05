@@ -323,7 +323,10 @@
     "card_child_progress": "Progresso das subtarefas",
     "card_pull_requests": "Pull requests",
     "show_sub_issues": "Mostrar subtarefas",
-    "layout_options": "Opções de {{layout}}"
+    "layout_options": "Opções de {{layout}}",
+    "layout_section": "Layout",
+    "layout_compact": "Compacto",
+    "layout_default": "Padrão"
   },
   "view": {
     "tooltip_board": "Visualização em quadro",
@@ -625,7 +628,9 @@
       "created_for": "Criada por {{creator}} para {{requester}} · {{date}}",
       "created_at": "Criada {{time}}",
       "updated_at": "Atualizada {{time}}"
-    }
+    },
+    "discard_changes": "Descartar alterações",
+    "save_changes": "Salvar alterações"
   },
   "timeline": {
     "loading": "Carregando...",
@@ -1025,7 +1030,29 @@
     "detail_cache": "Acerto de cache",
     "cache_hit_value": "{{percent}} · economizou {{amount}}",
     "detail_time": "Horário",
-    "detail_branch": "Branch"
+    "detail_branch": "Branch",
+    "quota_title": "Registros de cota do provedor",
+    "quota_attribution_note": "Observações da conta; trabalhos simultâneos também podem afetar a variação.",
+    "quota_window": "Período",
+    "quota_before": "Antes",
+    "quota_after": "Depois",
+    "quota_delta": "Variação",
+    "quota_observed": "Observado",
+    "quota_reset": "Renovação",
+    "quota_state": "Estado",
+    "quota_state_comparable": "Comparável",
+    "quota_state_same_observation": "Mesma observação",
+    "quota_state_reset_crossed": "Renovação entre observações",
+    "quota_state_stale": "Snapshot desatualizado",
+    "quota_state_unavailable": "Provedor indisponível",
+    "quota_state_missing": "Incompleto",
+    "quota_show_all_one": "Mostrar mais {{count}} período",
+    "quota_show_all_other": "Mostrar mais {{count}} períodos",
+    "quota_requested_model": "Modelo solicitado",
+    "quota_overlap_one": "{{count}} execução simultânea",
+    "quota_overlap_other": "{{count}} execuções simultâneas",
+    "export_runs_csv": "CSV de execuções",
+    "export_quota_csv": "CSV de cotas"
   },
   "terminate_dialog": {
     "title": "Parar esta execução?",

@@ -203,7 +203,7 @@ describe("CallbackPage", () => {
       renderCallback("zh-Hans");
 
       expect(
-        await screen.findByText(/登录状态校验失败/),
+        await screen.findByText(/登入狀態驗證失敗/),
       ).toBeInTheDocument();
       expect(mockLoginWithGoogle).not.toHaveBeenCalled();
       expect(mockedApi.googleLogin).not.toHaveBeenCalled();
@@ -216,8 +216,8 @@ describe("CallbackPage", () => {
 
     renderCallback("zh-Hans");
 
-    expect(await screen.findByText("登录失败")).toBeInTheDocument();
-    expect(screen.getByText("缺少授权码")).toBeInTheDocument();
+    expect(await screen.findByText("登入失敗")).toBeInTheDocument();
+    expect(screen.getByText("缺少授權碼")).toBeInTheDocument();
     expect(screen.getByText("返回登录")).toBeInTheDocument();
   });
 
@@ -227,8 +227,8 @@ describe("CallbackPage", () => {
 
     renderCallback("zh-Hans");
 
-    expect(await screen.findByText("访问被拒绝")).toBeInTheDocument();
-    expect(screen.queryByText("缺少授权码")).not.toBeInTheDocument();
+    expect(await screen.findByText("存取遭拒")).toBeInTheDocument();
+    expect(screen.queryByText("缺少授權碼")).not.toBeInTheDocument();
     expect(mockLoginWithGoogle).not.toHaveBeenCalled();
   });
 
@@ -239,7 +239,7 @@ describe("CallbackPage", () => {
 
     renderCallback("zh-Hans");
 
-    expect(await screen.findByText("无法完成登录，请重试。")).toBeInTheDocument();
+    expect(await screen.findByText("無法完成登入，請重試。")).toBeInTheDocument();
     expect(
       screen.queryByText("upstream authentication failed"),
     ).not.toBeInTheDocument();
@@ -279,7 +279,7 @@ describe("CallbackPage", () => {
 
     const view = renderCallback("zh-Hans");
     expect(
-      await screen.findByText("Google 未提供本次登录所需的邮箱地址。"),
+      await screen.findByText("Google 未提供本次登入所需的電子郵件地址。"),
     ).toBeInTheDocument();
 
     view.rerender(
@@ -305,7 +305,7 @@ describe("CallbackPage", () => {
 
     renderCallback("zh-Hans");
 
-    expect(await screen.findByText("无法完成登录，请重试。")).toBeInTheDocument();
+    expect(await screen.findByText("無法完成登入，請重試。")).toBeInTheDocument();
     expect(screen.queryByText("internal provider detail")).not.toBeInTheDocument();
   });
 

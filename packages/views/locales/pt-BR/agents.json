@@ -153,7 +153,45 @@
     "copy_link": "Copiar link",
     "copy_id": "Copiar ID do agente",
     "link_copied_toast": "Link copiado",
-    "id_copied_toast": "ID do agente copiado"
+    "id_copied_toast": "ID do agente copiado",
+    "usage": {
+      "title": "Uso e limites",
+      "source": "Fonte: {{source}}",
+      "source_official": "oficial",
+      "source_derived": "calculada",
+      "source_unavailable": "indisponível",
+      "refresh": "Atualizar uso",
+      "provider_quota": "Cota da conta no provedor",
+      "model": "Modelo: {{model}}",
+      "model_default": "padrão do runtime",
+      "current_model": "Modelo atual",
+      "updated_at": "Atualizado {{when}}",
+      "no_runtime": "Vincule um runtime para consultar o uso no provedor.",
+      "runtime_offline": "O runtime está offline. Não é possível atualizar o uso.",
+      "unavailable": "O provedor não retornou um snapshot de cota em formato legível por máquina.",
+      "auth_required": "Não há credenciais válidas para consultar a cota. Verifique a autorização do provedor ou a renovação das credenciais neste runtime.",
+      "claude_unavailable": "Ainda não há um snapshot da cota do Claude Code disponível. Execute uma tarefa do Claude com um daemon Multica compatível e atualize.",
+      "probe_error": "A CLI do runtime não conseguiu obter um snapshot da cota da conta.",
+      "refresh_hint": "Atualize agora; as consultas são limitadas a uma a cada 60 segundos ou mais, se o provedor exigir. O horário exibido é o da última consulta.",
+      "refresh_countdown": "Atualização disponível em {{seconds}}s",
+      "refresh_failed": "Falha ao atualizar. Os valores exibidos são da última consulta bem-sucedida.",
+      "stale": "Este snapshot está desatualizado; os valores são históricos e não representam a cota atual.",
+      "window_expired": "O horário de renovação já passou; o uso atual está indisponível.",
+      "multica_7d": "Este agente no Multica · 7 dias",
+      "tokens": "tokens",
+      "runs": "execuções",
+      "multica_scope_hint": "Apenas execuções registradas no Multica; este é o uso, não o limite da conta no provedor.",
+      "remaining_unknown": "restante —",
+      "used": "{{value}}% utilizado",
+      "remaining": "{{value}}% restante",
+      "window_5h": "Limite de 5 horas",
+      "window_weekly": "Limite semanal",
+      "antigravity_google": "Modelos Google · cota compartilhada",
+      "antigravity_third_party": "Claude / GPT · cota compartilhada",
+      "window_value_unavailable": "A fonte não forneceu uma porcentagem válida.",
+      "resets": "Renova {{when}}",
+      "reset_unknown": "Horário de renovação indisponível"
+    }
   },
   "inspector": {
     "section_profile": "Perfil",
@@ -174,7 +212,10 @@
     "rename_title": "Renomear agente",
     "rename_required": "O nome é obrigatório",
     "description_placeholder": "O que este agente faz?",
-    "cancel": "Cancelar"
+    "cancel": "Cancelar",
+    "section_profile_hint": "Defina como este agente aparece no espaço de trabalho.",
+    "discard_changes": "Descartar alterações",
+    "save_changes": "Salvar alterações"
   },
   "overview": {
     "attention_queued_one": "{{count}} execução está na fila enquanto o runtime está indisponível.",
@@ -489,7 +530,9 @@
       "save": "Salvar",
       "add": "Adicionar",
       "unsaved_changes": "Alterações não salvas",
-      "discard": "Descartar"
+      "discard": "Descartar",
+      "discard_changes": "Descartar alterações",
+      "save_changes": "Salvar alterações"
     },
     "instructions": {
       "intro": "Informe a este agente como trabalhar em cada execução. Compatível com Markdown.",

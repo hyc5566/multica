@@ -37,7 +37,7 @@
     "more": "{{title}} 的更多操作",
     "empty": "還沒有文件",
     "new_doc_in": "在\"{{title}}\"中新增文件",
-    "empty_folder": "空文件夹"
+    "empty_folder": "空資料夾"
   },
   "editor": {
     "placeholder": "開始寫，或輸入 / 叫出命令...",
@@ -100,48 +100,48 @@
   },
   "page": {
     "folder_empty": {
-      "title": "这个文件夹是空的",
-      "description": "在\"{{title}}\"里新建文档，或从侧栏把文档拖进来。"
+      "title": "這個資料夾是空的",
+      "description": "在\"{{title}}\"裡新增文件，或從側欄把文件拖進來。"
     },
     "folder_not_found": {
-      "title": "未找到该文件夹",
-      "description": "它可能已被删除。"
+      "title": "找不到該資料夾",
+      "description": "它可能已被刪除。"
     },
     "load_error": {
-      "title": "无法加载知识库",
-      "fallback": "出了点问题，请重试。"
+      "title": "無法載入知識庫",
+      "fallback": "發生問題，請重試。"
     }
   },
   "intro": {
-    "title": "和智能体一起维护团队知识",
-    "description": "把上手清单、项目决策和运维手册放在工作区里。成员和智能体都能读写，每次修改都能找回。",
+    "title": "和 AI 代理一起維護團隊知識",
+    "description": "把上手清單、專案決策和維運手冊放在工作區裡。成員和 AI 代理都能讀寫，每次修改都能找回。",
     "slides": {
       "library": {
-        "title": "团队知识放在一处",
-        "description": "文档和文件夹属于整个工作区，每个成员都能打开和编辑。"
+        "title": "團隊知識放在一處",
+        "description": "文件和資料夾屬於整個工作區，每位成員都能開啟和編輯。"
       },
       "agents": {
-        "title": "@智能体，让它接着写",
-        "description": "选中一段文字发起评论并 @智能体，它会在讨论里回复，也能直接修改文档。"
+        "title": "@AI 代理，讓它接著寫",
+        "description": "選取一段文字發起留言並 @AI 代理，它會在討論裡回覆，也能直接修改文件。"
       },
       "history": {
         "title": "每次修改都能找回",
-        "description": "历史里保留每个版本，看得到谁改了什么，随时恢复。"
+        "description": "歷史裡保留每個版本，看得到誰改了什麼，隨時還原。"
       }
     },
     "art": {
-      "folder": "团队",
-      "doc_title": "新人上手清单",
-      "doc_meta": "Mia · 编辑于 2 小时前",
-      "heading": "第一周",
-      "task_accounts": "开通 GitHub 和 Multica 账号",
-      "task_guide": "读完工程规范",
-      "task_issue": "领取第一个任务",
-      "quote": "回滚时先停掉 worker，再执行 migrate down。",
-      "comment": "把回滚步骤补完整，加上验证命令",
-      "edited_doc": "修改了文档",
-      "change": "运维手册 · 新增 4 个步骤",
-      "from_comment": "来自评论"
+      "folder": "團隊",
+      "doc_title": "新人上手清單",
+      "doc_meta": "Mia · 編輯於 2 小時前",
+      "heading": "第一週",
+      "task_accounts": "開通 GitHub 和 Multica 帳號",
+      "task_guide": "讀完工程規範",
+      "task_issue": "領取第一個任務",
+      "quote": "回滾時先停掉 worker，再執行 migrate down。",
+      "comment": "把回滾步驟補完整，加上驗證指令",
+      "edited_doc": "修改了文件",
+      "change": "維運手冊 · 新增 4 個步驟",
+      "from_comment": "來自留言"
     }
   }
 }
