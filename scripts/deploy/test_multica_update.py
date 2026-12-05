@@ -24,6 +24,37 @@ u = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(u)
 
 
+class ManifestVersionTests(unittest.TestCase):
+    def validate(self, version):
+        manifest = {
+            'source': 'hyc5566/multica',
+            'data_compatibility': 'multica-profile-v1',
+            'platform': 'linux-amd64',
+            'version': version,
+            'commit': 'a' * 40,
+            'assets': [{
+                'role': 'binary',
+                'url': f'https://10.1.24.90:45671/downloads/{version}/multica',
+                'size': 1,
+                'sha256': 'b' * 64,
+            }],
+        }
+        with mock.patch.object(u.platform, 'system', return_value='Linux'), \
+             mock.patch.object(u.platform, 'machine', return_value='x86_64'):
+            return u.validate_manifest(manifest)
+
+    def test_accepts_release_versions_with_upstream_commit(self):
+        for version in ('0.14.1-zh-tw.1+up.f789c9f', '0.13.0-zh-tw.1+up.1054347'):
+            with self.subTest(version=version):
+                self.assertEqual(self.validate(version)['version'], version)
+
+    def test_rejects_invalid_upstream_build_metadata(self):
+        for suffix in ('+xxx', '+up.F789C9F', '+up.f789c9', '+up.f789c9f0', '+up.'):
+            with self.subTest(suffix=suffix):
+                with self.assertRaisesRegex(u.updater.Refusal, 'invalid release version'):
+                    self.validate(f'0.14.1-zh-tw.1{suffix}')
+
+
 class AccountScopeTests(unittest.TestCase):
     def test_scope_downgrade_refuses_before_creating_lock(self):
         plan = {'inventory': {'inventory_scope': 'host', 'ledger': str(self.ledger)},

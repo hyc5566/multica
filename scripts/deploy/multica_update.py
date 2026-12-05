@@ -71,7 +71,7 @@ def validate_manifest(manifest):
     machine = {'x86_64': 'linux-amd64', 'aarch64': 'linux-arm64'}.get(platform.machine().lower()) if platform.system() == 'Linux' else None
     require(machine is not None and manifest.get('platform') == machine, 'release platform does not match this machine')
     version = manifest.get('version')
-    require(updater.known(version) and re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?', version) is not None, 'invalid release version')
+    require(updater.known(version) and re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?(?:\+up\.[0-9a-f]{7})?', version) is not None, 'invalid release version')
     require(isinstance(manifest.get('commit'), str) and re.fullmatch(r'[0-9a-f]{40}', manifest['commit']) is not None, 'full commit required')
     assets = manifest.get('assets')
     require(isinstance(assets, list) and len(assets) > 0, 'manifest assets required')
