@@ -17,13 +17,13 @@ import (
 func TestDesktopMachinePATIsolation(t *testing.T) {
 	router := chi.NewRouter()
 	router.Group(func(r chi.Router) {
-		r.Use(middleware.Auth(testHandler.Queries, nil, nil, nil))
+		r.Use(middleware.Auth(testHandler.Queries, nil, nil))
 		r.Post("/api/tokens", testHandler.CreatePersonalAccessToken)
 		r.Post("/api/tokens/current/renew", testHandler.RenewCurrentPersonalAccessToken)
 		r.Delete("/api/tokens/{id}", testHandler.RevokePersonalAccessToken)
 	})
 	router.Group(func(r chi.Router) {
-		r.Use(middleware.DaemonAuth(testHandler.Queries, nil, nil, nil))
+		r.Use(middleware.DaemonAuth(testHandler.Queries, nil, nil))
 		r.Post("/api/daemon/register", testHandler.DaemonRegister)
 		r.Post("/api/daemon/heartbeat", testHandler.DaemonHeartbeat)
 	})

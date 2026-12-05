@@ -11,7 +11,8 @@
     "running": "O Multica está trabalhando...",
     "unread_one": "{{count}} chat não lido",
     "unread_other": "{{count}} chats não lidos",
-    "default": "Perguntar ao Multica"
+    "default": "Perguntar ao Multica",
+    "move_hint": "Arraste para mover. Quando estiver selecionado, use as teclas de direção; Home restaura a posição."
   },
   "bar": {
     "history": "Histórico de chats",
@@ -110,7 +111,21 @@
     "quick_actions_regenerate": "Gerar novas sugestões",
     "quick_actions_regenerate_failed": "Não foi possível atualizar as sugestões. Tente novamente.",
     "quick_actions_edit": "Editar",
-    "quick_actions_send": "Enviar"
+    "quick_actions_send": "Enviar",
+    "quota_title": "Cota do provedor",
+    "quota_attribution_note": "Snapshots da conta; as alterações podem incluir outras execuções.",
+    "quota_no_window": "Nenhum período de cota comparável (antes: {{before}}, depois: {{after}}).",
+    "quota_overlap": "Outras execuções que ocorreram durante estas observações: {{count}}.",
+    "usage_missing": "Nenhum uso de tokens registrado para esta execução.",
+    "token_count": "{{value}} tokens",
+    "quota_state": {
+      "comparable": "Comparável",
+      "same_observation": "Mesma observação",
+      "reset_crossed": "Cota renovada entre as observações",
+      "stale": "Dados desatualizados",
+      "unavailable": "Indisponível",
+      "missing": "Registro de cota ausente"
+    }
   },
   "session_history": {
     "untitled": "Sem título",
@@ -262,7 +277,13 @@
     "rename": "Renomear chat",
     "archive": "Arquivar chat",
     "unarchive": "Desarquivar chat",
-    "delete": "Excluir chat"
+    "delete": "Excluir chat",
+    "quota_summary": "Resumo da cota da sessão",
+    "quota_summary_description": "Registros de cota do provedor para “{{title}}”.",
+    "quota_empty": "Nenhum registro de cota do provedor foi encontrado para esta sessão.",
+    "export_json": "JSON",
+    "export_csv": "CSV",
+    "run": "Execução"
   },
   "wakeup": {
     "panel_title": "Retomadas",
