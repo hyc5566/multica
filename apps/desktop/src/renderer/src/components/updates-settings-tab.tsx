@@ -160,7 +160,9 @@ export function UpdatesSettingsTab() {
             {state.status === "checking" || status?.phase === "checking" ? (
               <>
                 <Loader2 className="size-3.5 animate-spin motion-reduce:animate-none" />
-                {t(($) => $.desktop.updates.checking)}
+                {status?.phase === "downloading"
+                  ? t(($) => $.desktop.updates.progress, { percent: Math.round(status.percent ?? 0) })
+                  : t(($) => $.desktop.updates.checking)}
               </>
             ) : t(($) => $.desktop.updates.check_now)}
           </Button>

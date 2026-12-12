@@ -75,13 +75,13 @@ describe("wakeup timeline entries", () => {
       "靜默檢查 3 次 · 最近一次：進度 72%",
     );
     expect(read(entry("wakeup_disabled", { wakeup: reply }, { actor_type: "member", actor_id: "u" }))).toBe(
-      "停用了唤醒规则：当此任务有新评论时（由 Jiayuan 触发） · 唤醒 Emacs",
+      "停用了喚醒規則：當此任務有新留言時（由 Jiayuan 觸發） · 喚醒 Emacs",
     );
     expect(read(entry("wakeup_enabled", { wakeup: reply }, { actor_type: "member", actor_id: "u" }))).toBe(
-      "启用了唤醒规则：当此任务有新评论时（由 Jiayuan 触发） · 唤醒 Emacs",
+      "啟用了喚醒規則：當此任務有新留言時（由 Jiayuan 觸發） · 喚醒 Emacs",
     );
     expect(read(entry("wakeup_deleted", { wakeup: reply }, { actor_type: "member", actor_id: "u" }))).toBe(
-      "删除了唤醒规则：当此任务有新评论时（由 Jiayuan 触发） · 唤醒 Emacs",
+      "刪除了喚醒規則：當此任務有新留言時（由 Jiayuan 觸發） · 喚醒 Emacs",
     );
   });
 

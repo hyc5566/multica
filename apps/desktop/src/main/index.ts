@@ -1307,6 +1307,13 @@ if (!gotTheLock) {
     const updaterController = setupZhTWAppUpdate({
       getMainWindow: () => mainWindows.mostRecent(),
       getApiBaseUrl: getTargetApiBaseUrl,
+      onStatusChange: ({ phase, version }) => {
+        const state = phase === "ready" && version
+          ? { status: "downloaded" as const, version }
+          : { status: "idle" as const };
+        appMenuController?.setUpdateState(state);
+        daemonTrayController?.setUpdateState(state);
+      },
       preserveDaemonOnQuit: preserveDaemonOnNextQuit,
       withCoordinatedDaemon,
     });
@@ -1324,8 +1331,9 @@ if (!gotTheLock) {
         },
       },
     );
-    if (!process.argv.some((arg) => arg.startsWith("--zh-tw-update-token="))) watchCoordinatedStartup(releaseDaemonLifecycle);
-
+    if (!process.argv.some((arg) => arg.startsWith("--zh-tw-update-token="))) {
+      watchCoordinatedStartup(releaseDaemonLifecycle);
+    }
 
     const handleCheckForUpdates = () => {
       dispatchAppMenuCommand("open-updates-settings");

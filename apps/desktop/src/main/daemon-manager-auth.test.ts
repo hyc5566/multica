@@ -127,7 +127,7 @@ describe("Desktop daemon token synchronization", () => {
   it("registers IPC immediately and queues token synchronization until the transaction barrier opens", async () => {
     let release!: () => void;
     const barrier = new Promise<void>((resolve) => { release = resolve; });
-    setupDaemonManager(() => null, undefined, barrier);
+    setupDaemonManager(() => null, undefined, { lifecycleBarrier: barrier });
     const target = "https://next.example.test";
     await invoke("daemon:set-target-api-url", target);
     const reserved = machine.home + "/.multica/profiles/desktop-next.example.test/daemon-management.json";
@@ -530,8 +530,12 @@ describe("Desktop daemon token synchronization", () => {
   );
 
   it("defaults to manual startup while preserving an existing auto-start preference", async () => {
-    expect(await invoke("daemon:get-prefs")).toEqual({ autoStart: false, autoStop: false });
+    expect(await invoke("daemon:get-prefs")).toEqual({
+      autoStart: false, autoStop: false, showTrayTaskCount: false,
+    });
     files.set("/test-home/.multica/desktop_prefs.json", JSON.stringify({ autoStart: true }));
-    expect(await invoke("daemon:get-prefs")).toEqual({ autoStart: true, autoStop: false });
+    expect(await invoke("daemon:get-prefs")).toEqual({
+      autoStart: true, autoStop: false, showTrayTaskCount: false,
+    });
   });
 });

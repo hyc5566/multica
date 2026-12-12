@@ -286,7 +286,7 @@ Codex 原生子Agent同樣預設關閉：父執行緒結束時，Multica 就把�
 | `MULTICA_REPO_CHECKOUT_MODE` | 只在 Linux 和 Windows 的 Codex 執行中設為 `isolated`，讓 `multica repo checkout` 生成 `.git` 在工作目錄內的獨立克隆；其他執行不設定 | 僅供參考 |
 | `TMPDIR` | 當前 task 的私有臨時目錄；也會以 `TMP` 和 `TEMP` 提供，但在 Windows 上 task 會繼承使用者臨時路徑以維持 Git Bash 的共享 `/tmp`；Windows 上的 Claude Code 會將 `CLAUDE_CODE_TMPDIR` 預設設為 task 臨時目錄 | 僅供參考 |
 
-使用 `MULTICA_TOKEN` 發出請求時，作者身分由伺服器決定；任務留言等寫入操作會歸屬於受指派的 Agent 和目前任務。權杖的完整綁定關係、權限、歸屬方式、最長 24 小時的有效期限和清理規則，請參閱[Agent 執行時使用的暫時權杖](/auth-tokens#agent-執行時使用的暫時權杖)。
+使用 `MULTICA_TOKEN` 發出請求時，作者身分由伺服器決定；任務留言等寫入操作會歸屬於受指派的 Agent 和目前任務。權杖的完整綁定關係、權限、歸屬方式、最長 24 小時的有效期限和清理規則，請參閱[Agent 執行的臨時權杖](/auth-tokens#agent-執行的臨時權杖)。
 
 <Callout type="info">
 內建的 **Codex** 和 **Claude Code** 執行時預設開啟會話程序池以複用跟進輪程序。在程序池模式下，每輪都會變化的任務變數（`MULTICA_TOKEN`、`MULTICA_TASK_ID`、`MULTICA_TASK_CONFIG_ROOT`、`MULTICA_TASK_SLOT`）改由daemon透過私有的單輪覆蓋檔案提供給 `multica` CLI，不再寫入常駐程序的靜態環境變數，因此不保證出現在 provider 程序環境或任意子指令碼中。以 worktree 模式執行的本地目錄任務和自定義執行時配置命令會啟動新程序，並直接在程序環境中接收全部任務變數。如果內建 Codex 或 Claude Code 的工作流需要舊的直接環境變數行為，可在daemon環境中設定 `MULTICA_WARM_POOL=0`。

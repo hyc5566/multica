@@ -10,6 +10,7 @@ import { z } from "zod";
 import { loadUpdaterPreferences, saveUpdaterPreferences, updaterPreferencesPath } from "./updater-preferences";
 import { createZhTWUpdateController } from "./zh-tw-update-controller";
 import type { CoordinatedDaemonSnapshot } from "./daemon-manager";
+import type { UpdaterStatus } from "../shared/updater-types";
 import { managedCliPath } from "./cli-bootstrap";
 import { verifyCLIEntries } from "./zh-tw-cli-entry";
 export { SWAP_SCRIPT } from "./zh-tw-update-swap";
@@ -261,6 +262,7 @@ export async function stageUpdate(
 export type ZhTWAppUpdateDeps = {
   getMainWindow: () => BrowserWindow | null;
   getApiBaseUrl: () => string | null;
+  onStatusChange?: (status: UpdaterStatus) => void;
   /** Keep the daemon (and its running tasks) alive through the update quit. */
   preserveDaemonOnQuit: () => (() => void) | void;
   withCoordinatedDaemon: <T>(work: (snapshot: CoordinatedDaemonSnapshot) => Promise<T>) => Promise<T>;
@@ -462,6 +464,7 @@ export function setupZhTWAppUpdate(deps: ZhTWAppUpdateDeps) {
     findUpdate: (manifest) => findAppUpdate(manifest, currentVersion, key),
     stage: (update, progress, signal) => stageUpdate(update, currentBundle!, workDir, progress, signal),
     publish: (status) => {
+      deps.onStatusChange?.(status);
       for (const window of BrowserWindow.getAllWindows()) {
         if (!window.isDestroyed() && !window.webContents.isDestroyed()) window.webContents.send("updater:status", status);
       }

@@ -267,11 +267,11 @@ describe("UpdateNotification", () => {
       await vi.advanceTimersByTimeAsync(UPDATE_PROMPT_SETTLE_MS);
     });
 
-    expect(screen.getByText("更新已就绪")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "查看更新日志" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "稍后" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "立即重启" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "关闭" })).toBeInTheDocument();
+    expect(screen.getByText("更新已就緒")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "查看更新日誌" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "稍後" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "立即重新啟動" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "關閉" })).toBeInTheDocument();
   });
 
   it("closes an auto-opened popover on Escape without moving focus to the rail trigger", async () => {
