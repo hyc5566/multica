@@ -259,7 +259,7 @@ server.serve_forever()
                         return [{'pid': pid, 'uid': os.getuid()}] if os.path.samefile('/proc/%d/exe' % pid, executable) else []
                     except FileNotFoundError:
                         return []
-                with mock.patch.dict(os.environ, env, clear=True), mock.patch.object(u.pwd, 'getpwuid', return_value=account), mock.patch.object(u.signal, 'signal'), mock.patch.object(u, 'cgroup_members', return_value=[]), mock.patch.object(u, 'process_inventory', return_value=[]), mock.patch.object(u, 'executable_users', side_effect=fixture_executable_users), mock.patch.object(u.ssl, 'create_default_context'):
+                with mock.patch.dict(os.environ, env, clear=True), mock.patch.object(u.pwd, 'getpwuid', return_value=account), mock.patch.object(u.signal, 'signal'), mock.patch.object(u, 'cgroup_members', return_value=[]), mock.patch.object(u, 'process_inventory', return_value=[]), mock.patch.object(u, 'executable_users', side_effect=fixture_executable_users), mock.patch.object(u.ssl, 'create_default_context'), mock.patch.object(u, 'task_marker_present', return_value=False):
                     def operation(target, version, evidence, legacy_mode=False, legacy_target=False):
                         s = wrapper.stat()
                         legacy_baseline = {'entrypoint': {'path': str(wrapper), 'sha256': u.sha(str(wrapper)),
@@ -370,9 +370,10 @@ server.serve_forever()
                     with mock.patch.object(coordinator, 'target_machine_fingerprint', return_value='e' * 64), \
                          mock.patch.object(coordinator, 'scan_roots', return_value=[]), \
                          mock.patch.object(coordinator, 'scan_programs', return_value=[]), \
-                         mock.patch.object(coordinator, 'process_inventory', side_effect=lambda uid: [{'pid': int(pidfile.read_text()), 'exe': str(current)}]), \
+                         mock.patch.object(coordinator, 'process_inventory', side_effect=lambda *args, **kwargs: [{'pid': int(pidfile.read_text()), 'exe': str(current)}]), \
                          mock.patch.object(coordinator.updater, 'executable_users', side_effect=fixture_executable_users), \
                          mock.patch.object(coordinator.updater, 'process_inventory', return_value=[]), \
+                         mock.patch.object(coordinator.updater, 'task_marker_present', return_value=False), \
                          mock.patch.object(coordinator.os.path, 'commonpath', side_effect=fixture_commonpath), \
                          mock.patch.object(coordinator.updater, 'Updater', FastUpdater):
                         plan, manifest = coordinator.rollback_plan(str(ledger_path), str(root / 'evidence-real-rollback'))

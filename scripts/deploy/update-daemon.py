@@ -63,9 +63,12 @@ def path_clean(value, kind=None):
     return value
 
 
-def sha(path):
+def sha(path, *, expected_inode=None):
     h = hashlib.sha256()
     with open(path, 'rb') as f:
+        if expected_inode is not None:
+            image = os.fstat(f.fileno())
+            require((image.st_dev, image.st_ino) == expected_inode, 'process executable changed during inventory')
         for block in iter(lambda: f.read(1024 * 1024), b''):
             h.update(block)
     return h.hexdigest()
@@ -595,10 +598,11 @@ def _account_unverified(scope, proc, identity, error, operation, image=None):
     return True
 
 
-def process_inventory(account_scope=None):
+def process_inventory(account_scope=None, *, managed_inodes=(), managed_hashes=(), unrelated_deleted_images=None):
     """Inspect visible process identities without excluding other owners."""
     if account_scope is not None:
         _account_guard(account_scope)
+        managed_inodes = set(managed_inodes) | account_scope.process_managed_inodes
     require_visible_proc()
     try:
         names = os.listdir('/proc')
@@ -635,16 +639,36 @@ def process_inventory(account_scope=None):
                 if account_scope is None or not _account_unverified(account_scope, proc, identity_before, error, 'readlink', image):
                     raise
                 continue
-            require(not executable.endswith(' (deleted)'), 'process has deleted executable')
-            identity = executable.casefold()
-            if identity.endswith('.appimage'):
+            deleted = executable.endswith(' (deleted)')
+            path = executable[:-len(' (deleted)')] if deleted else executable
+            identity = path.casefold()
+            basename = os.path.basename(identity)
+            appimage = identity.endswith('.appimage')
+            electron = 'electron' in basename
+            if deleted:
+                inode = (image.st_dev, image.st_ino)
+                require('multica' not in identity and not appimage and not electron and inode not in managed_inodes,
+                        'process has deleted executable')
+                with open(proc + '/comm', 'rb') as f:
+                    comm = os.fsdecode(f.read()).rstrip('\n')
+                with open(proc + '/cmdline', 'rb') as f:
+                    argv0 = os.fsdecode(f.read().split(b'\0', 1)[0]).casefold()
+                require('multica' not in comm.casefold() and 'multica' not in argv0 and
+                        not argv0.endswith('.appimage') and 'electron' not in os.path.basename(argv0),
+                        'process has deleted executable')
+                if managed_hashes:
+                    def hash_image(exe):
+                        return sha(exe, expected_inode=inode)
+                    digest = hash_image(proc + '/exe') if account_scope is None else _account_image_access(proc, identity_before, hash_image)
+                    require(digest not in managed_hashes, 'process has deleted executable')
+            elif appimage:
                 require('multica' in identity, 'cannot identify AppImage process')
-            if 'electron' in os.path.basename(identity):
+            if electron:
                 with open(proc + '/cmdline', 'rb') as f:
                     command = f.read()
                 identity += ' ' + os.fsdecode(command).casefold()
                 require(bool(command) and 'multica' in identity, 'cannot identify Electron process')
-            app = 'multica' in identity and ('.appimage' in identity or 'electron' in os.path.basename(executable).casefold() or os.path.basename(executable).casefold() in ('multica-desktop', '@multicadesktop') or '.app/' in identity)
+            app = 'multica' in identity and ('.appimage' in identity or electron or basename in ('multica-desktop', '@multicadesktop') or '.app/' in identity)
             try:
                 image_after = os.stat(proc + '/exe') if account_scope is None else _account_image_access(proc, identity_before, os.stat)
             except PermissionError as error:
@@ -670,14 +694,18 @@ def process_inventory(account_scope=None):
             raise Refusal('live process executable or identity is unavailable')
         except OSError as error:
             raise Refusal('cannot inspect every process executable or identity') from error
-        if 'multica' in identity or executable.casefold().endswith('.appimage') or 'electron' in os.path.basename(executable).casefold():
-            result.append({'pid': int(name), 'uid': before.st_uid if account_scope is None else account_scope.uid, 'exe': executable,
+        uid = before.st_uid if account_scope is None else account_scope.uid
+        if deleted:
+            if unrelated_deleted_images is not None:
+                unrelated_deleted_images.append({'pid': int(name), 'uid': uid, 'comm': comm, 'exe': path})
+        elif 'multica' in identity or appimage or electron:
+            result.append({'pid': int(name), 'uid': uid, 'exe': executable,
                            'device': image.st_dev, 'inode': image.st_ino, 'app': app})
     return sorted(result, key=lambda item: item['pid'])
 
 
-def require_no_running_app(account_scope=None):
-    processes = process_inventory() if account_scope is None else process_inventory(account_scope)
+def require_no_running_app(account_scope=None, **inventory_options):
+    processes = process_inventory(account_scope, **inventory_options)
     require(not any(item['app'] for item in processes), 'desktop application running; update through the application')
 
 
@@ -1252,7 +1280,7 @@ class Updater:
             self.inspect_legacy(self.health(), expected_pid=pid, idle=True)
         if first:
             guard = getattr(self.a, 'account_guard', None)
-            require_no_running_app() if guard is None else require_no_running_app(guard)
+            require_no_running_app(guard, **getattr(self.a, 'managed_process_images', {}))
             path_info = os.stat(self.exe)
             require((path_info.st_dev, path_info.st_ino) == self.original_executable_identity, 'original executable path changed')
             if guard is None:
@@ -1478,7 +1506,7 @@ class Updater:
         require(not users, 'original executable remains in use after unit stop')
         path_info = os.stat(self.exe)
         require((path_info.st_dev, path_info.st_ino) == self.original_executable_identity, 'original executable path changed during inventory')
-        require_no_running_app() if guard is None else require_no_running_app(guard)
+        require_no_running_app(guard, **getattr(self.a, 'managed_process_images', {}))
         self.account_check()
         if guard is None:
             self.changed = True
