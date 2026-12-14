@@ -1,5 +1,6 @@
 import copy
 import errno
+import hashlib
 import io
 import os
 import unittest
@@ -114,6 +115,37 @@ class AccountUidPolicyTests(unittest.TestCase):
         with mock.patch.object(v, '_account_image_access', side_effect=access):
             with self.assertRaisesRegex(v.Refusal, 'executable changed'): self.run_inventory(v.process_inventory)
 
+    def test_deleted_multica_identity_refuses(self):
+        for path, comm, argv0 in (
+            ('/opt/multica', b'other', b'other'),
+            ('/opt/other', b'Multica', b'other'),
+            ('/opt/other', b'other', b'/opt/multica'),
+            ('/opt/other.AppImage', b'other', b'other'),
+            ('/opt/electron', b'other', b'other'),
+        ):
+            self.path = path + ' (deleted)'
+            with self.subTest(path=path, comm=comm, argv0=argv0), \
+                 mock.patch('builtins.open', side_effect=[io.BytesIO(comm + b'\n'), io.BytesIO(argv0 + b'\0')]):
+                with self.assertRaisesRegex(v.Refusal, 'process has deleted executable'):
+                    self.run_inventory(v.process_inventory)
+
+    def test_deleted_renamed_binary_is_matched_by_open_image_hash(self):
+        self.path = '/opt/renamed (deleted)'
+        binary = b'previous release bytes'
+        digest = hashlib.sha256(binary).hexdigest()
+        image = io.BytesIO(binary)
+        image.fileno = lambda: -1
+        with mock.patch('builtins.open', side_effect=[io.BytesIO(b'renamed\n'), io.BytesIO(b'/opt/renamed\0'), image]) as opened, \
+             mock.patch.object(v.os, 'fstat', return_value=self.image):
+            with self.assertRaisesRegex(v.Refusal, 'process has deleted executable'):
+                self.run_inventory(lambda guard: v.process_inventory(guard, managed_hashes={digest}))
+        self.assertEqual(opened.call_args, mock.call('/proc/91/exe', 'rb'))
+
+    def test_deleted_managed_inode_refuses_with_unrelated_name(self):
+        self.path = '/opt/renamed (deleted)'
+        with self.assertRaisesRegex(v.Refusal, 'process has deleted executable'):
+            self.run_inventory(lambda guard: v.process_inventory(guard, managed_inodes={(2, 10)}))
+
     def test_missing_uid_field_refuses(self):
         def fixture(path, *args, **kwargs):
             return io.StringIO('Uid:\t1001\t0\t0\n')
@@ -128,22 +160,41 @@ class AccountPlanEvidenceTests(unittest.TestCase):
         # files and synthetic systemd/health. Interpose only the proc scan.
         real_build = u.build_plan
         real_inventory = v.process_inventory
+        real_sha = v.sha
         calls = []
         def build(config, manifest, *args, **kwargs):
-            def processes(uid, guard):
+            def processes(uid, guard, **inventory_options):
                 proc = SimpleNamespace(st_dev=1, st_ino=91, st_uid=uid + 1)
                 identity = (1, 91, uid + 1, (uid, uid + 1, uid + 1, uid + 1), '123')
+                dbus_proc = SimpleNamespace(st_dev=1, st_ino=92, st_uid=uid)
+                dbus_image = SimpleNamespace(st_dev=2, st_ino=20)
+                dbus_identity = (1, 92, uid, (uid,) * 4, '124')
                 original_stat, original_listdir = os.stat, os.listdir
+                original_open, original_readlink, original_fstat = open, os.readlink, os.fstat
+                dbus_files = {'/proc/92/comm': b'dbus-daemon\n', '/proc/92/cmdline': b'/usr/bin/dbus-daemon\0--private\0',
+                              '/proc/92/exe': b'old dbus'}
+                def open_process(path, *args, **kwargs):
+                    if path not in dbus_files:
+                        return original_open(path, *args, **kwargs)
+                    file = io.BytesIO(dbus_files[path])
+                    file.fileno = lambda: -1
+                    return file
                 def stat(path, *a, **kw):
                     if path == '/proc/91': return proc
                     if path == '/proc/91/exe': raise PermissionError(errno.EACCES, 'denied')
+                    if path == '/proc/92': return dbus_proc
+                    if path == '/proc/92/exe': return dbus_image
                     return original_stat(path, *a, **kw)
                 with mock.patch.object(v, 'require_visible_proc'), \
-                     mock.patch.object(v, '_process_account_identity', return_value=identity), \
+                     mock.patch.object(v, '_process_account_identity', side_effect=lambda path, info: identity if path == '/proc/91' else dbus_identity), \
                      mock.patch.object(v, 'process_inventory', side_effect=real_inventory), \
                      mock.patch.object(os, 'stat', side_effect=stat), \
-                     mock.patch.object(os, 'listdir', side_effect=lambda path: ['91'] if path == '/proc' else original_listdir(path)):
-                    self.assertEqual(real_inventory(guard), [])
+                     mock.patch.object(os, 'readlink', side_effect=lambda path: '/usr/bin/dbus-daemon (deleted)' if path == '/proc/92/exe' else original_readlink(path)), \
+                     mock.patch.object(os, 'listdir', side_effect=lambda path: ['91', '92'] if path == '/proc' else original_listdir(path)), \
+                     mock.patch('builtins.open', side_effect=open_process), \
+                     mock.patch.object(v, 'sha', real_sha), \
+                     mock.patch.object(os, 'fstat', side_effect=lambda fd: dbus_image if fd == -1 else original_fstat(fd)):
+                    self.assertEqual(real_inventory(guard, **inventory_options), [])
                 return [{'pid': fixture_pid[0], 'uid': uid, 'exe': str(fixture.binary), 'app': False}]
             # The enclosing fixture supplies the current daemon PID in health.
             fixture_pid[0] = v.Updater.health(None)['pid']
@@ -156,7 +207,10 @@ class AccountPlanEvidenceTests(unittest.TestCase):
             self.assertEqual(observations[0]['uids'], [config['owner_uid'], *([config['owner_uid'] + 1] * 3)])
             self.assertEqual(observations[0]['operation'], 'stat')
             self.assertIn('unverified', observations[0]['status'])
+            self.assertEqual(plan['unrelated_deleted_images'],
+                             [{'pid': 92, 'uid': config['owner_uid'], 'comm': 'dbus-daemon', 'exe': '/usr/bin/dbus-daemon'}])
             digest = u.fingerprint(plan)
+            self.assertEqual(digest, u.fingerprint(dict(plan, unrelated_deleted_images=[])))
             changed = copy.deepcopy(plan)
             changed['unverified_process_images'][0]['pid'] += 1
             self.assertNotEqual(digest, u.fingerprint(changed))

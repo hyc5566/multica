@@ -320,7 +320,7 @@ class AccountScopeTests(unittest.TestCase):
             manifest = {'version': '3.0.0', 'commit': third_commit, 'data_compatibility': 'multica-profile-v1',
                         'assets': [{'role': 'binary', 'size': len(b'third binary'), 'sha256': third_hash}]}
             cfg2 = dict(cfg, staged=str(third), cli=str(observer2), evidence_dir=str(self.asset / 'evidence-second'))
-            def processes(uid, guard=None):
+            def processes(uid, guard=None, **inventory_options):
                 return [{'pid': state['pid'], 'uid': uid, 'exe': str(self.binary), 'app': False}]
             with mock.patch.object(u, 'build_plan', side_effect=real_build_plan), \
                  mock.patch.object(u, 'target_machine_fingerprint', return_value='e' * 64), \
