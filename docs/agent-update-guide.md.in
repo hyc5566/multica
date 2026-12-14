@@ -252,6 +252,22 @@ App 會自動下載及驗證新版。
 
 ## 5. 無 App：由跨機 Agent 更新
 
+### Linux 上的 Antigravity（agy）token 存放
+
+Linux 主機若啟用了 Antigravity runtime，請讓 Multica daemon 和手動執行 `agy` 的互動 shell 都使用 `AGY_CLI_FORCE_FILE_TOKEN_STORAGE=1`。agy 預設先讀系統 keyring。在沒有 keyring 的 Linux 上，透過 SSH 執行 `agy login` 會把 token 寫到檔案。systemd 啟動的 daemon 沒有 SSH 環境，可能找不到該 token，讓任務卡在 Google 登入，約 60 秒後回報 `authentication failed or timed out`。
+
+1. 在 daemon unit 已引用的 `EnvironmentFile` 新增一行 `AGY_CLI_FORCE_FILE_TOKEN_STORAGE=1`，省略 `export`。若安裝方式支援 systemd drop-in，也可在 drop-in 的 `[Service]` 加入 `Environment=AGY_CLI_FORCE_FILE_TOKEN_STORAGE=1`，再重新載入 unit 設定。使用帳號範圍（`inventory_scope: "account"`）的 updater 會拒絕含 drop-in 的 unit，請使用既有的 `EnvironmentFile`。
+2. 手動執行 `agy` 或 `agy login` 前，在同一個互動 shell 執行 `export AGY_CLI_FORCE_FILE_TOKEN_STORAGE=1`。這樣互動 shell 和 daemon 會使用同一個 token 檔。此開關值固定為 `1`，重新登入時沿用。
+3. 設定在 daemon 重啟後才生效。換版重啟後，以原帳號查該 unit 的新 `MainPID`，將它填入 `DAEMON_PID`。下列指令只輸出符合設定的筆數，預期為 `1`。接著在 Antigravity runtime 派一次最小任務，確認能登入並回報結果。
+
+   ```sh
+   grep -z -c -x 'AGY_CLI_FORCE_FILE_TOKEN_STORAGE=1' "/proc/$DAEMON_PID/environ"
+   ```
+
+此設定只適用 Linux。macOS 由 Keychain 保存 token，請勿設定這個變數，共用環境檔同步到 Mac 時也要排除這一行。若已誤設，移除後重新登入。
+
+### 規劃與換版
+
 本腳本的常態路徑適用 Linux 的單一、獨占安裝。
 從已核對的原生主機 shell 執行。
 預設 `inventory_scope` 為 `host`，必須確認完整 `/proc` 視圖；容器、隱藏程序的掛載或無法檢查其他 UID 時，只回報並停止。
