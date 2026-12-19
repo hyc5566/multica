@@ -69,9 +69,10 @@ INSERT INTO project (
     workspace_id, title, description, icon, status,
     lead_type, lead_id, priority, start_date, due_date, workflow_id,
     creator_type, creator_id
-) VALUES (
-    $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13
-) RETURNING id, workspace_id, title, description, icon, status, lead_type, lead_id, created_at, updated_at, priority, start_date, due_date, workflow_id, creator_type, creator_id, visibility, archived_at, archived_by_type, archived_by_id, folder_id
+)
+SELECT $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13
+WHERE EXISTS (SELECT 1 FROM workspace WHERE workspace.id = $1 FOR KEY SHARE)
+RETURNING id, workspace_id, title, description, icon, status, lead_type, lead_id, created_at, updated_at, priority, start_date, due_date, workflow_id, creator_type, creator_id, visibility, archived_at, archived_by_type, archived_by_id, folder_id
 `
 
 type CreateProjectParams struct {
@@ -90,6 +91,7 @@ type CreateProjectParams struct {
 	CreatorID   pgtype.UUID `json:"creator_id"`
 }
 
+// Takes the workspace write fence (see LockWorkspaceForDelete).
 func (q *Queries) CreateProject(ctx context.Context, arg CreateProjectParams) (Project, error) {
 	row := q.db.QueryRow(ctx, createProject,
 		arg.WorkspaceID,
@@ -488,6 +490,26 @@ func (q *Queries) ListProjects(ctx context.Context, arg ListProjectsParams) ([]P
 		return nil, err
 	}
 	return items, nil
+}
+
+const lockAutopilotProject = `-- name: LockAutopilotProject :one
+SELECT archived_at FROM project
+WHERE id = $1 AND workspace_id = $2
+FOR SHARE
+`
+
+type LockAutopilotProjectParams struct {
+	ID          pgtype.UUID `json:"id"`
+	WorkspaceID pgtype.UUID `json:"workspace_id"`
+}
+
+// Concurrent saves may share the lock, but archiving must wait until the
+// autopilot is visible to the archive transaction's pause sweep.
+func (q *Queries) LockAutopilotProject(ctx context.Context, arg LockAutopilotProjectParams) (pgtype.Timestamptz, error) {
+	row := q.db.QueryRow(ctx, lockAutopilotProject, arg.ID, arg.WorkspaceID)
+	var archived_at pgtype.Timestamptz
+	err := row.Scan(&archived_at)
+	return archived_at, err
 }
 
 const lockProjectForChatSessionCreate = `-- name: LockProjectForChatSessionCreate :one

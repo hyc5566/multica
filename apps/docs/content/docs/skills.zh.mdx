@@ -39,6 +39,8 @@ multica skill import --file ./review-helper.skill
 
 如果工作區已有同名 skill，匯入時可以取消、覆寫現有內容、另存新名稱或略過。只有 skill 建立者能透過匯入覆寫；即使工作區 `admin` 可以在應用程式中編輯，也不能透過匯入覆寫。若要更新已在工作區中的 skill，請使用[更新已匯入的 skill](#更新已匯入的-skill)。
 
+從 URL 匯入時，`HTTPS://` 與 `https://` 等效。倉庫名、分支名和檔案路徑的大小寫會保留。
+
 ## 更新已匯入的 skill
 
 從 GitHub、ClawHub 或 Skills.sh 匯入的 skill 會記住它的來源。要拉取最新版本，在 skill 頁面點選**更新**（或在列表行選單裡選"從來源更新"），也可以用 CLI：
@@ -81,7 +83,9 @@ scripts/check.sh
 
 ## 添加到Agent
 
-建立或匯入 skill 後，還要把它新增到具體的Agent：在 skill 頁面選擇 **新增到Agent**，或開啟Agent的 **Skills** 標籤頁點 **新增 skill**。Agent按 skill 的描述判斷什麼時候載入它。
+建立或匯入 skill 後，可以把它新增到具體的Agent以便常駐自動發現：在 skill 頁面選擇 **新增到Agent**，或開啟Agent的 **Skills** 標籤頁點 **新增 skill**。Agent按 skill 的描述判斷什麼時候載入它。也可以在私聊訊息或任務評論中輸入 `$` 選擇你有權檢視的工作區 skill，僅在本次執行臨時掛載，無需永久繫結（需同時滿足傳送者與本次執行的許可權要求）。
+
+請從 `$` 選單選中 skill，讓訊息帶上鍊接。只輸入名稱不會臨時載入 skill。任務描述、文件和自動化 Runbook 中的 skill 連結僅供引用。
 
 <SkillDemo />
 
@@ -104,7 +108,7 @@ Agent的 **Skills** 標籤頁可顯示連線電腦上已安裝的執行時本地
 
 ### 查看 skill 交付和工具調用 [#skill-execution]
 
-在任務的執行日誌中打開運行，點選 **上下文回執** 圖標。回執列出本次運行的工作區 skill。如果某個 skill 顯示文件路徑和 **未驗證**，說明 Multica 已將完整的 skill 包寫入該路徑，執行環境是否讀取或執行了該 skill 仍待確認。**未送達** 表示交付失敗。
+在任務的執行日誌中開啟執行，點選 **上下文回執**，檢視本次執行的工作區 skill。**已寫入** 表示 Multica 已將完整的 skill 包寫入所示路徑。回執在啟動前生成，無法確認執行時是否讀取或使用了該 skill。**未送達** 表示交付失敗。
 
 工具行顯示執行環境報告的調用。如果 OpenCode 直接執行 skill 中的腳本，日誌可能只顯示 shell 命令。查看工具輸出可瞭解實際執行了甚麼。
 

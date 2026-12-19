@@ -176,7 +176,7 @@ export const zhDemoCopy: DemoDict = {
       server: "Linux · Leo Park",
       laptop: "Mia 的 MacBook Pro",
       thisDevice: "本機",
-      sandboxes: "雲端沙箱",
+      sandboxes: "雲端沙箱 · 即將推出",
     },
     workflow: {
       breadcrumb: "工作流程",

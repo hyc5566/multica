@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   ArrowUpRight,
@@ -52,7 +52,6 @@ export function HelpLauncher() {
   const triggerRef = useRef<HTMLButtonElement>(null);
   const whatsNew = useWhatsNewMenuPanel();
   const [open, setOpen] = useState(false);
-  // Asked only once the menu opens, so closed sessions never call GitHub.
   const { data: stars } = useQuery({ ...githubStarsOptions(), enabled: open });
   return (
     <>

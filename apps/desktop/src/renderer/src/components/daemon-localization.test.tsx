@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "@multica/core/i18n/react";
@@ -26,6 +26,8 @@ function installDaemonAPI(status: DaemonStatus) {
       getPrefs: vi.fn().mockResolvedValue({ autoStart: true, autoStop: false }),
       setPrefs: vi.fn().mockResolvedValue({ autoStart: true, autoStop: false }),
       isCliInstalled: vi.fn().mockResolvedValue(true),
+      codexHooks: vi.fn(async (_profile: string, enabled = false) => ({ enabled, managed: false })),
+      restart: vi.fn().mockResolvedValue({ success: true }),
       getStatus: vi.fn().mockResolvedValue(status),
       onStatusChange: vi.fn(() => () => {}),
       startLogStream: vi.fn(),
@@ -80,6 +82,32 @@ describe("Desktop daemon localization with real zh-Hans resources", () => {
     expect(button).toBeEnabled();
     await act(async () => { fireEvent.click(button); });
     expect(startDaemonWithSession).toHaveBeenCalledOnce();
+  });
+
+  it("saves the active Codex profile without restarting during a run", async () => {
+    installDaemonAPI({ state: "running", profile: "desktop-local", activeTaskCount: 1, codexInheritUserHooks: false });
+    renderInTaiwanChinese(<DaemonSettingsTab />);
+    const toggle = await waitFor(() => {
+      const row = screen.getByRole("switch", { name: "繼承 Codex 使用者級 Hooks" });
+      expect(row).not.toHaveAttribute("data-disabled");
+      return row;
+    });
+    fireEvent.click(toggle);
+    expect(await screen.findByText(/待守護程序空閒後重啟生效/)).toBeInTheDocument();
+    expect(window.daemonAPI.codexHooks).toHaveBeenCalledWith("desktop-local", true);
+    expect(toggle).toHaveAttribute("aria-checked", "true");
+    expect(screen.queryByRole("button", { name: /重啟/ })).not.toBeInTheDocument();
+    expect(window.daemonAPI.restart).not.toHaveBeenCalled();
+  });
+
+  it("shows the environment override as read-only", async () => {
+    installDaemonAPI({ state: "running", profile: "desktop-local", codexInheritUserHooks: true, codexHooksEnvOverride: true });
+    vi.mocked(window.daemonAPI.codexHooks).mockResolvedValue({ enabled: true, managed: true });
+    renderInTaiwanChinese(<DaemonSettingsTab />);
+    expect(await screen.findByText("MULTICA_CODEX_INHERIT_USER_HOOKS")).toBeInTheDocument();
+    const toggle = screen.getByRole("switch", { name: "繼承 Codex 使用者級 Hooks" });
+    expect(toggle).toHaveAttribute("data-disabled");
+    expect(toggle).toHaveAttribute("aria-checked", "true");
   });
 
   it("renders repeated log messages with straight double quotes", async () => {

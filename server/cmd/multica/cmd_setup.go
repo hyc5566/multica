@@ -34,10 +34,8 @@ var setupCloudCmd = &cobra.Command{
 	Short: "Configure the CLI for Multica Cloud (multica.ai)",
 	Long: `Explicitly configures the CLI to connect to Multica Cloud (multica.ai).
 
-If you run this command over SSH on a remote machine, keep the localhost
-callback and follow the SSH tunnel hint printed during browser login. If your
-browser can reach this CLI directly on a private network address, pass
---callback-host <host-or-ip>.
+Over SSH, use --remote or follow the printed localhost tunnel hint. Use a
+private IP with --callback-host only if the browser can reach this CLI directly.
 
 The Taiwan edition's plain 'multica setup' uses the s90 server instead.`,
 	RunE: runSetupCloud,
@@ -51,9 +49,8 @@ var setupSelfHostCmd = &cobra.Command{
 By default, connects to http://localhost:8080 (backend) and http://localhost:3000 (frontend).
 Use --server-url and --app-url to specify a custom server (e.g. an on-premise deployment).
 
-If you run this command from a different machine than the server, also pass
---callback-host <host-or-ip-the-browser-can-reach-back-to-this-machine-on> so
-the OAuth login flow can return the token to the CLI.
+If the CLI and server run on different machines, use --remote or set
+--callback-host to a CLI address the browser can reach for the OAuth callback.
 
 Examples:
   multica setup self-host
@@ -75,6 +72,9 @@ func init() {
 	setupSelfHostCmd.Flags().Int("port", 8080, "Backend server port (used when --server-url is not set)")
 	setupSelfHostCmd.Flags().Int("frontend-port", 3000, "Frontend port (used when --app-url is not set)")
 	setupSelfHostCmd.Flags().String(callbackHostFlag, "", callbackHostFlagHelp)
+	for _, cmd := range []*cobra.Command{setupCmd, setupCloudCmd, setupSelfHostCmd} {
+		addRemoteLoginFlag(cmd)
+	}
 
 	setupCmd.AddCommand(setupCloudCmd)
 	setupCmd.AddCommand(setupSelfHostCmd)
