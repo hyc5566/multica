@@ -469,9 +469,8 @@ export function StarPrompt() {
     scheduleEvaluation(STAR_PROMPT_DELAY_MS);
   }, [moment, wsId, clearPendingWork, scheduleEvaluation]);
 
-  // Keep StarPrompt synchronized when the user stars from the Help menu (or
-  // another synced surface): cancel any deferred/claimed pending prompt AND
-  // retire an open card immediately so it can never appear or be clicked twice.
+  // A confirmed star can arrive through account synchronization. Cancel
+  // any deferred prompt and retire an open card when that happens.
   useEffect(() => {
     if (localStarStatus !== "starred" && !userStarredAt) return;
     clearPendingWork();

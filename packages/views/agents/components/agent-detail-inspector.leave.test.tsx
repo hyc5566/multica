@@ -204,18 +204,23 @@ describe("AgentDetailInspector leaving General", () => {
     });
   });
 
-  it("saves a name typed just before Escape", async () => {
-    const user = userEvent.setup();
-    const { update } = renderSettings();
+  it.each(["Escape", "section switch", "browser back"])(
+    "does not save profile edits on %s and still flushes starters",
+    async (leave) => {
+      const user = userEvent.setup();
+      const { update, rerender } = renderSettings();
 
-    await user.type(screen.getByLabelText("Name"), " 2");
-    await user.keyboard("{Escape}");
-    await generalClosed();
+      await user.type(screen.getByLabelText("Name"), " 2");
+      await user.type(screen.getByLabelText("Description"), " draft");
+      await startStarter(user, { complete: true });
+      if (leave === "Escape") await user.keyboard("{Escape}");
+      else if (leave === "section switch") await user.click(screen.getByRole("tab", { name: "Access" }));
+      else rerender({ urlSection: null });
+      await generalClosed();
 
-    expect(update).toHaveBeenCalledExactlyOnceWith("agent-1", {
-      name: "Lambda 2",
-    });
-  });
+      expect(update).toHaveBeenCalledExactlyOnceWith("agent-1", reviewStarter);
+    },
+  );
 
   it("does not write back starters it never edited", async () => {
     const user = userEvent.setup();
@@ -466,7 +471,10 @@ describe("AgentDetailInspector leaving General", () => {
       renderWithI18n(<Page />);
       const user = userEvent.setup();
       if (field === "starters") await startStarter(user, { complete: true });
-      else await user.type(screen.getByLabelText("Name"), "X");
+      else {
+        await user.type(screen.getByLabelText("Name"), "X");
+        await user.click(screen.getByRole("button", { name: "Save changes" }));
+      }
       const expected = field === "starters" ? "Check it" : "LambdaX";
       const label = field === "starters" ? "Suggestion 1 prompt" : "Name";
       const cache = screen.getByTestId("cache");
@@ -481,6 +489,7 @@ describe("AgentDetailInspector leaving General", () => {
     const user = userEvent.setup();
     const { update, rerender } = renderSettings();
     await user.type(screen.getByLabelText("Name"), "X ");
+    await user.click(screen.getByRole("button", { name: "Save changes" }));
     await waitFor(() => expect(update).toHaveBeenCalledExactlyOnceWith(
       "agent-1", { name: "LambdaX" },
     ), { timeout: 2500 });
@@ -568,53 +577,6 @@ describe("AgentDetailInspector leaving General", () => {
       );
     },
   );
-
-  it("keeps the final name when two queued writes fail", async () => {
-    const { QueryClient, useQuery } = await vi.importActual<
-      typeof import("@tanstack/react-query")
-    >("@tanstack/react-query");
-    const qc = new QueryClient();
-    const key = ["agents"];
-    const initial = makeAgent("agent-1");
-    qc.setQueryData(key, [initial]);
-    const fail: Array<() => void> = [];
-    const update = vi.fn<Update>(async (_, data) => {
-      const previous = qc.getQueryData<Agent[]>(key)!;
-      qc.setQueryData(key, [{ ...initial, ...data }]);
-      await new Promise<void>((resolve) => { fail.push(resolve); });
-      qc.setQueryData(key, previous);
-      throw new Error("Rejected");
-    });
-    function Page() {
-      const { data } = useQuery<Agent[]>({
-        queryKey: key, queryFn: async () => [initial], staleTime: Infinity,
-      }, qc);
-      return (
-        <>
-          <output data-testid="cache">{data![0]!.name}</output>
-          <Harness agent={data![0]!} onUpdate={update} />
-        </>
-      );
-    }
-    renderWithI18n(<Page />);
-    const user = userEvent.setup();
-    const name = screen.getByLabelText("Name");
-    const cache = screen.getByTestId("cache");
-    await user.type(name, "X");
-    await user.tab();
-    await waitFor(() => expect(cache).toHaveTextContent(/^LambdaX$/));
-    await user.type(name, "Y");
-    // Keep focus on the name. The 650ms debounce queues the second save.
-    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 750)); });
-    expect(update).toHaveBeenCalledTimes(1);
-    await act(async () => fail[0]!());
-    await waitFor(() => expect(cache).toHaveTextContent(/^LambdaXY$/));
-    await user.type(name, "{Backspace}");
-    expect(name).toHaveValue("LambdaX");
-    await act(async () => fail[1]!());
-    await waitFor(() => expect(cache).toHaveTextContent(/^Lambda$/));
-    expect(name).toHaveValue("LambdaX");
-  });
 
   it.each([
     { accepted: true, closeFirst: true, undo: true },

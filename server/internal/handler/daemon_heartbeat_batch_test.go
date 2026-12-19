@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/google/uuid"
 
@@ -50,6 +51,12 @@ func TestDaemonHeartbeatBatch_AnswersEachRuntime(t *testing.T) {
 		"issue_prefix": "HBF",
 	})
 	foreignRuntime := dbfx.Runtime(t, "Heartbeat Batch Foreign Runtime", testutil.Cols{"workspace_id": foreignWorkspace})
+
+	// Suppress automatic catalog warming for the runtime with no queued
+	// work so the assertion below exercises only batch queue isolation.
+	if ok, err := testHandler.ModelCatalogCache.ReserveRefresh(ctx, offline, time.Minute); err != nil || !ok {
+		t.Fatalf("reserve offline runtime catalog refresh: admitted=%v err=%v", ok, err)
+	}
 
 	models, err := testHandler.ModelListStore.Create(ctx, online)
 	if err != nil {

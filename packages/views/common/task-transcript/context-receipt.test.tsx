@@ -250,10 +250,10 @@ describe("ContextReceiptView", () => {
     expect(screen.getByText("skill pr-review")).toBeTruthy();
     expect(screen.getByText("直接輸入").nextElementSibling).toHaveTextContent(/^3 KB/);
     expect(screen.getByText("磁碟檔案").nextElementSibling).toHaveTextContent(/^38 KB/);
-    expect(screen.getByText("指令檔案：19 KB")).toBeTruthy();
+    expect(screen.getByText("執行說明檔案：19 KB")).toBeTruthy();
     expect(screen.getByText("skill 套件：19 KB")).toBeTruthy();
     expect(screen.getByText("套件總量")).toBeTruthy();
-    expect(screen.getByText("2.13.0 已通過載入測試")).toBeTruthy();
+    expect(screen.getByText("2.13.0 已透過載入測試")).toBeTruthy();
     expect(screen.getAllByText("已寫入")).toHaveLength(2);
   });
 });

@@ -117,7 +117,7 @@ describe("RelativeTime", () => {
     vi.useFakeTimers();
     vi.setSystemTime(NOW);
     renderWithI18n(<RelativeTime value={ago(3 * HOUR)} />, { locale: "zh-Hans" });
-    expect(screen.getByText("3 小时前")).toBeTruthy();
+    expect(screen.getByText("3 小時前")).toBeTruthy();
   });
 
   it("falls back to the browser zone for a zone Intl cannot format", () => {

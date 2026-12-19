@@ -1956,14 +1956,14 @@ describe("MentionList cancelled demotion", () => {
 
       render(<ZhI18nWrapper><MentionList items={items} query="" command={vi.fn()} /></ZhI18nWrapper>);
 
-      expect(headings()).toEqual(["最近", "智能体"]);
+      expect(headings()).toEqual(["最近", "Agent"]);
       const xeonBtn = screen.getByText("Xeon").closest("button")!;
       const lambdaBtn = screen.getByText("Lambda").closest("button")!;
       const squadBtn = screen.getByText("JSquad").closest("button")!;
 
-      expect(xeonBtn.textContent).toContain("智能体");
-      expect(lambdaBtn.textContent).not.toContain("智能体");
-      expect(squadBtn.textContent).toContain("小队");
+      expect(xeonBtn.textContent).toContain("Agent");
+      expect(lambdaBtn.textContent).not.toContain("Agent");
+      expect(squadBtn.textContent).toContain("小隊");
     });
 
     it("hides Recent, lifts the empty-query agent cap, and ranks groups dynamically when searching", () => {

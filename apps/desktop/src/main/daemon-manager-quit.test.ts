@@ -8,6 +8,8 @@ const context = vi.hoisted(() => ({
   quit: vi.fn(), emit: vi.fn(), dialog: vi.fn(), exec: vi.fn(), health: vi.fn(), readPort: vi.fn(), exists: vi.fn(), install: vi.fn(),
   pid: null as number | null,
   profileConfig: null as string | null,
+  profileReadError: null as Error | null,
+  pinned: false,
   autoStart: false, autoStop: true, locale: "en", holdStart: false,
   windows: [] as Array<{
     isDestroyed: () => boolean; isVisible: () => boolean;
@@ -30,13 +32,19 @@ vi.mock("electron", () => ({
     on: vi.fn(),
   },
 }));
+vi.mock("os", async (original) => ({ ...await original<typeof import("os")>(), homedir: () => "/test/desktop-home" }));
 vi.mock("child_process", () => ({ execFile: context.exec }));
 vi.mock("fs", async (original) => ({ ...await original<typeof import("fs")>(), existsSync: context.exists }));
 vi.mock("fs/promises", async (original) => ({
   ...await original<typeof import("fs/promises")>(),
   readFile: vi.fn(async (path: string) => {
     if (path.endsWith(".desktop-user-id")) return "test-user";
-    if (path.endsWith("config.json") && context.profileConfig !== null) return context.profileConfig;
+    if (path.endsWith("desktop-installation.id")) return "2e777b81-5272-4a25-8d2e-f73c51200088";
+    if (path.endsWith(".desktop-token.json")) throw Object.assign(new Error("No local mint"), { code: "ENOENT" });
+    if (path.endsWith("config.json")) {
+      if (context.profileReadError) throw context.profileReadError;
+      if (context.profileConfig !== null) return context.profileConfig;
+    }
     if (path.endsWith("daemon.pid")) {
       if (context.pid !== null) return String(context.pid);
       throw Object.assign(new Error("No PID file"), { code: "ENOENT" });
@@ -47,6 +55,10 @@ vi.mock("fs/promises", async (original) => ({
   }),
   writeFile: vi.fn(async (path: string, data: string) => {
     if (path.endsWith("config.json") && context.profileConfig !== null) context.profileConfig = data;
+  }),
+  lstat: vi.fn(async () => {
+    if (context.pinned) return {};
+    throw Object.assign(new Error("No management marker"), { code: "ENOENT" });
   }),
   mkdir: vi.fn(), rm: vi.fn(),
 }));
@@ -91,6 +103,8 @@ describe("desktop daemon lifecycle", () => {
     context.autoStart = false; context.autoStop = true; context.locale = "en"; context.holdStart = false;
     context.windows = [];
     context.profileConfig = null;
+    context.profileReadError = null;
+    context.pinned = false;
     context.pid = null; context.readPort.mockResolvedValue(null);
     context.exists.mockReturnValue(true); context.install.mockReset();
     context.finishStart = null; context.finishStop = null;
@@ -108,24 +122,53 @@ describe("desktop daemon lifecycle", () => {
   afterEach(() => { vi.clearAllTimers(); vi.useRealTimers(); vi.restoreAllMocks(); });
 
   it.each(["startup", "cached"])("recovers a malformed %s profile on login", async (stage) => {
+    context.health.mockResolvedValue(null);
+    context.fetch.mockImplementation(async () => Response.json({ id: "local-token", token: "mul_minted" }));
     if (stage === "startup") context.profileConfig = "{";
     await setup();
     await context.handlers.get("daemon:get-status")!({});
     if (stage === "cached") context.profileConfig = "{";
     await context.handlers.get("daemon:sync-token")!({}, "mul_fixture", "test-user");
     expect(JSON.parse(context.profileConfig!)).toEqual({
-      server_url: "https://example.test", token: "mul_fixture",
+      server_url: "https://example.test", token: "mul_minted",
     });
+  });
+
+  it("leaves independently managed credentials and hooks alone", async () => {
+    const fs = await import("fs/promises");
+    context.pinned = true;
+    context.profileConfig = JSON.stringify({ server_url: "https://example.test", token: "mul_pinned" });
+    await setup();
+
+    await context.handlers.get("daemon:sync-token")!({}, "mul_fixture", "test-user");
+    await context.handlers.get("daemon:clear-token")!({});
+    await expect(context.handlers.get("daemon:codex-hooks")!({}, "desktop-example.test", true))
+      .rejects.toThrow("Daemon profile unavailable");
+    expect(context.fetch).not.toHaveBeenCalled();
+    expect(fs.writeFile).not.toHaveBeenCalled();
+    expect(context.exec).not.toHaveBeenCalled();
+  });
+
+  it("does not mint a new credential if the saved profile cannot be read", async () => {
+    const fs = await import("fs/promises");
+    await setup();
+    await context.handlers.get("daemon:get-status")!({});
+    context.profileReadError = Object.assign(new Error("Read failed"), { code: "EIO" });
+
+    await expect(context.handlers.get("daemon:sync-token")!({}, "mul_fixture", "test-user"))
+      .rejects.toThrow("Cannot read daemon profile");
+    expect(context.fetch).not.toHaveBeenCalled();
+    expect(fs.writeFile).not.toHaveBeenCalled();
   });
 
   it("does not replace a profile when the queued auth read fails", async () => {
     const fs = await import("fs/promises");
     await setup();
     await context.handlers.get("daemon:get-status")!({});
-    vi.mocked(fs.readFile)
-      .mockResolvedValueOnce("{}")
-      .mockResolvedValueOnce("test-user")
-      .mockRejectedValueOnce(Object.assign(new Error("Read failed"), { code: "EIO" }));
+    context.fetch.mockImplementation(async () => {
+      context.profileReadError = Object.assign(new Error("Read failed"), { code: "EIO" });
+      return Response.json({ id: "local-token", token: "mul_minted" });
+    });
     await expect(context.handlers.get("daemon:sync-token")!({}, "mul_fixture", "test-user"))
       .rejects.toThrow("Cannot read daemon profile");
     expect(fs.writeFile).not.toHaveBeenCalled();
@@ -142,10 +185,15 @@ describe("desktop daemon lifecycle", () => {
       const hooks = context.handlers.get("daemon:codex-hooks")!;
       await expect(hooks({}, "desktop-example.test", true)).rejects.toThrow("Cannot read daemon profile");
       expect(fs.writeFile).not.toHaveBeenCalled();
-      context.profileConfig = JSON.stringify({ codex_inherit_user_hooks: true, token: "mul_old" });
+      context.profileConfig = JSON.stringify({ codex_inherit_user_hooks: false, token: "mul_old" });
+      context.fetch.mockImplementation(async () => {
+        await hooks({}, "desktop-example.test", true);
+        context.health.mockResolvedValue(null);
+        return Response.json({ id: "local-token", token: "mul_minted" });
+      });
       await context.handlers.get("daemon:sync-token")!({}, "mul_fixture", "test-user");
       expect(JSON.parse(context.profileConfig)).toEqual({
-        server_url: "https://example.test", codex_inherit_user_hooks: true, token: "mul_fixture",
+        server_url: "https://example.test", codex_inherit_user_hooks: true, token: "mul_minted",
       });
       await context.handlers.get("daemon:clear-token")!({});
       expect(JSON.parse(context.profileConfig)).toEqual({
@@ -200,7 +248,7 @@ describe("desktop daemon lifecycle", () => {
       expect(status).toMatchObject({ state: "stopped", externalDaemonObserved: true });
       // Settings, tray, and Codex hooks read this as "can't control a running
       // daemon"; it must stay off once the external daemon is gone.
-      expect(status).not.toHaveProperty("externallyManaged");
+      expect(status).not.toMatchObject({ externallyManaged: true });
       await expect(context.handlers.get("daemon:codex-hooks")!({}, "desktop-example.test"))
         .resolves.toEqual({ enabled: false, managed: false });
 

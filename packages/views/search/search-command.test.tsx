@@ -521,25 +521,22 @@ describe("SearchCommand", () => {
     });
 
     it("offers every workspace nav page, not a hand-maintained subset", async () => {
-      const user = userEvent.setup();
       renderSearch();
-      // The Pages group is generated from WORKSPACE_PAGES — the registry the
-      // sidebar and the desktop tab bar read (MUL-6272).
+      // The Pages group uses the same registry as the sidebar and tab bar.
       for (const [key, page] of Object.entries(WORKSPACE_PAGES)) {
-        await user.clear(input());
-        await user.type(input(), enLayout.nav[page.navKey]);
+        fireEvent.change(input(), { target: { value: enLayout.nav[page.navKey] } });
         await waitFor(() => expect(renderedValues()).toContain(`page:${key}`));
       }
     });
 
     it("leaves Apps out when the server has no connected apps", async () => {
       composio.available = false;
-      const user = userEvent.setup();
       renderSearch();
-      await user.type(input(), enLayout.nav.apps);
-      await waitFor(() => expect(renderedValues()).not.toContain("page:apps"));
-      await user.clear(input());
-      await user.type(input(), enLayout.nav.skills);
+      fireEvent.change(input(), { target: { value: enLayout.nav.apps } });
+      expect(input()).toHaveValue(enLayout.nav.apps);
+      expect(renderedValues()).not.toContain("page:apps");
+
+      fireEvent.change(input(), { target: { value: enLayout.nav.skills } });
       await waitFor(() => expect(renderedValues()).toContain("page:skills"));
     });
 

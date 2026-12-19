@@ -1232,7 +1232,7 @@ async function syncToken(
   if (!active) throw new Error("daemon profile is not resolved yet; token sync skipped");
   // Login remains usable without claiming the independent daemon credentials.
   if (await pinnedBoundary(active)) return { active, userChanged: false };
-  const config = await readProfileConfig(active.name);
+  const config = await readProfileConfig(active.name, "auth");
   const previousUserId = await readProfileUserId(active.name);
   const owner = await tokenOwner(userId);
   const minted = await selectDesktopToken(

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { fireEvent, screen } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useModalStore } from "@multica/core/modals";
 import { ModalRegistry } from "../../modals/registry";
@@ -7,16 +7,22 @@ import { renderWithI18n } from "../../test/i18n";
 import { InboxSnoozeMenu } from "./inbox-snooze-menu";
 
 vi.mock("../../modals/limit-recovery-dialog", () => ({ LimitRecoveryDialog: () => null }));
+// This suite exercises the real calendar interactions. Load the calendar
+// eagerly so its separate chunk cannot race the dialog assertions.
+vi.mock("@multica/ui/components/ui/lazy-calendar", async () => {
+  const { Calendar } = await import("@multica/ui/components/ui/calendar");
+  return { LazyCalendar: Calendar };
+});
 
 const onSnooze = vi.fn();
 
 async function findDay(date: Date): Promise<HTMLElement> {
   await screen.findByRole("dialog");
-  // The calendar loads lazily, which can take a while on a busy test run.
-  return vi.waitUntil(
-    () => document.querySelector<HTMLElement>(`button[data-day="${date.toLocaleDateString()}"]`),
-    { timeout: 10_000 },
-  );
+  return waitFor(() => {
+    const day = document.querySelector<HTMLElement>(`button[data-day="${date.toLocaleDateString()}"]`);
+    if (!day) throw new Error(`Calendar day is missing: ${date.toDateString()}`);
+    return day;
+  });
 }
 
 function Harness({ initialOpen = true }: { initialOpen?: boolean }) {
@@ -76,7 +82,7 @@ describe("InboxSnoozeMenu", () => {
     fireEvent.keyDown(input, { key: "Enter" });
     expect(onSnooze).toHaveBeenCalledTimes(1);
     expect(onSnooze).toHaveBeenCalledWith(new Date(2026, 10, 16, 16));
-    await vi.waitUntil(() => !screen.queryByRole("menu"));
+    await waitFor(() => expect(screen.queryByRole("menu")).not.toBeInTheDocument());
   });
 
   it("offers one action when the preview and a shortcut coincide", async () => {
@@ -95,7 +101,7 @@ describe("InboxSnoozeMenu", () => {
     fireEvent.keyDown(input, { key: "Enter" });
     expect(onSnooze).not.toHaveBeenCalled();
     fireEvent.change(input, { target: { value: "2 天后" } });
-    fireEvent.click(screen.getByRole("menuitem", { name: /延后到.*14:20/ }));
+    fireEvent.click(screen.getByRole("menuitem", { name: /延後到.*14:20/ }));
     expect(onSnooze).toHaveBeenCalledWith(new Date(2026, 10, 18, 14, 20));
   });
 
@@ -119,7 +125,7 @@ describe("InboxSnoozeMenu", () => {
     fireEvent.click(screen.getByRole("button", { name: "Apply" }));
     expect(onSnooze).toHaveBeenCalledTimes(1);
     expect(onSnooze).toHaveBeenCalledWith(new Date(2027, 0, 2, 15));
-    await vi.waitUntil(() => !screen.queryByRole("dialog"));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 
   it("blocks a past time and cancels without writing", async () => {
@@ -129,7 +135,7 @@ describe("InboxSnoozeMenu", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("Pick a time in the future, within a year.");
     expect(screen.getByRole("button", { name: "Apply" })).toBeDisabled();
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
-    await vi.waitUntil(() => !screen.queryByRole("dialog"));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect(onSnooze).not.toHaveBeenCalled();
   });
 
@@ -146,7 +152,7 @@ describe("InboxSnoozeMenu", () => {
     fireEvent.change(await screen.findByRole("textbox"), { target: { value: "2d" } });
     fireEvent.click(screen.getByText("Custom..."));
     fireEvent.keyDown(await screen.findByRole("button", { name: "Cancel" }), { key: "Escape" });
-    await vi.waitUntil(() => !screen.queryByRole("dialog"));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     fireEvent.click(screen.getByText("Open from outside"));
     expect(await screen.findByRole("textbox")).toHaveValue("");
     expect(onSnooze).not.toHaveBeenCalled();
