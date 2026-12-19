@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 import type { RuntimeProviderUsageWindow } from "@multica/core/types";
-import { prioritizeAntigravityWindows } from "./antigravity-usage";
+import { antigravityQuotaPool, isAntigravityClosestLimitPool, prioritizeAntigravityWindows } from "./antigravity-usage";
 
 const windows: RuntimeProviderUsageWindow[] = [
   { id: "3p-weekly", group: "Claude and GPT models", label: "Weekly", window_duration_mins: 10080, used_percent: 15, unit: "percent" },
@@ -60,5 +60,36 @@ describe("mixed daemon versions", () => {
     const rows = prioritizeAntigravityWindows([...windows, own], "gemini-special");
     expect(rows[0]?.window).toEqual(own);
     expect(rows.filter((row) => row.current)).toHaveLength(1);
+  });
+});
+
+describe("per-model summary pools", () => {
+  const pools: RuntimeProviderUsageWindow[] = [
+    { id: "pool-3p", group: "Claude / GPT", label: "Closest limit", used_percent: 75, remaining_percent: 25, unit: "percent" },
+    { id: "pool-gemini-flash", group: "Gemini Flash", label: "Closest limit", used_percent: 5, remaining_percent: 95, unit: "percent" },
+    { id: "pool-gemini-pro", group: "Gemini Pro", label: "Closest limit", used_percent: 60, remaining_percent: 40, unit: "percent" },
+  ];
+  it("maps the three closest-limit pools", () => {
+    expect(pools.map((w) => antigravityQuotaPool(w.id))).toEqual(["other", "gemini-flash", "gemini-pro"]);
+    expect(pools.every((w) => isAntigravityClosestLimitPool(w.id))).toBe(true);
+    expect(isAntigravityClosestLimitPool("gemini-5h")).toBe(false);
+  });
+  it.each([
+    ["gemini-3.8-flash-high", "pool-gemini-flash"],
+    ["gemini-3.1-pro-high", "pool-gemini-pro"],
+    ["gemini-4-neon-xhigh", "pool-gemini-pro"],
+    ["gemini-4-argon-high", "pool-gemini-pro"],
+    ["claude-opus-5-5-max", "pool-3p"],
+    ["gpt-oss-120b-medium", "pool-3p"],
+  ])("highlights the pool for %s without adding legacy placeholders", (model, pool) => {
+    const rows = prioritizeAntigravityWindows(pools, model);
+    expect(rows).toHaveLength(3);
+    expect(rows[0]!.window.id).toBe(pool);
+    expect(rows.map((r) => r.current)).toEqual([true, false, false]);
+  });
+  it("orders Pro, Flash, Claude/GPT when no model is selected", () => {
+    const rows = prioritizeAntigravityWindows(pools, "");
+    expect(rows.map((r) => r.window.id)).toEqual(["pool-gemini-pro", "pool-gemini-flash", "pool-3p"]);
+    expect(rows.some((r) => r.current)).toBe(false);
   });
 });

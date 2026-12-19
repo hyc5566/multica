@@ -383,10 +383,9 @@ func selectTaskQuotaWindows(snapshot *ProviderUsageSnapshot, provider, requested
 	model := strings.TrimSpace(requestedModel)
 	// Quota-summary buckets are provider pools, not model IDs. Keep both
 	// advertised windows without attributing the pool's usage to this run.
-	pool := antigravityTaskQuotaPool(model)
 	selected := []ProviderUsageWindow{}
 	for _, w := range snapshot.Windows {
-		if pool != "" && antigravityWindowPool(w.ID) == pool {
+		if antigravityModelUsesPool(model, antigravityWindowPool(w.ID)) {
 			w.Scope, w.ModelMatch = "provider", "shared"
 			selected = append(selected, w)
 		}
@@ -426,21 +425,39 @@ func selectTaskQuotaWindows(snapshot *ProviderUsageSnapshot, provider, requested
 	snapshot.Windows = []ProviderUsageWindow{}
 }
 
-func antigravityTaskQuotaPool(model string) string {
+// antigravityTaskQuotaPools lists the shared pools a model draws from. Legacy
+// summaries publish Gemini, Argon and Claude/GPT pools; newer summaries publish
+// per-model buckets that the probe groups into Gemini Pro, Gemini Flash and
+// Claude/GPT pools.
+func antigravityTaskQuotaPools(model string) []string {
 	switch {
 	case strings.HasPrefix(model, "gemini-") && strings.Contains(model, "-argon"):
-		return "gemini-argon"
+		return []string{"gemini-argon", "pool-gemini-pro"}
+	case strings.HasPrefix(model, "gemini-") && strings.Contains(model, "flash"):
+		return []string{"gemini", "pool-gemini-flash"}
 	case strings.HasPrefix(model, "gemini-"):
-		return "gemini"
+		return []string{"gemini", "pool-gemini-pro"}
 	case strings.HasPrefix(model, "claude-"), strings.HasPrefix(model, "gpt-"):
-		return "3p"
+		return []string{"3p", "pool-3p"}
 	default:
-		return ""
+		return nil
 	}
 }
 
+func antigravityModelUsesPool(model, pool string) bool {
+	if pool == "" {
+		return false
+	}
+	for _, candidate := range antigravityTaskQuotaPools(model) {
+		if candidate == pool {
+			return true
+		}
+	}
+	return false
+}
+
 // antigravityWindowPool maps a quota-summary bucket ID to its shared pool.
-// Argon has its own weekly-only group whose bucket IDs are not fixed.
+// Argon has its own weekly-only legacy group whose bucket IDs are not fixed.
 func antigravityWindowPool(id string) string {
 	switch {
 	case id == "gemini-5h", id == "gemini-weekly":
@@ -449,6 +466,8 @@ func antigravityWindowPool(id string) string {
 		return "3p"
 	case strings.HasPrefix(id, "gemini-argon-"):
 		return "gemini-argon"
+	case id == "pool-gemini-pro", id == "pool-gemini-flash", id == "pool-3p":
+		return id
 	default:
 		return ""
 	}
@@ -465,7 +484,7 @@ func annotateTaskQuotaWindows(snapshot *ProviderUsageSnapshot, provider, request
 		case "antigravity":
 			if pool := antigravityWindowPool(window.ID); pool != "" {
 				window.Scope, window.ModelMatch = "provider", "unknown"
-				if antigravityTaskQuotaPool(requestedModel) == pool {
+				if antigravityModelUsesPool(requestedModel, pool) {
 					window.ModelMatch = "shared"
 				}
 				continue
