@@ -827,9 +827,9 @@ describe("createElectronBusyInstallPrompt", () => {
       createElectronBusyInstallPrompt(showMessageBox, () => "zh-CN")(2),
     ).resolves.toBe(false);
     expect(showMessageBox).toHaveBeenCalledWith(expect.objectContaining({
-      title: "安装更新",
-      buttons: ["立即安装", "取消"],
-      message: "此设备上有 2 次运行尚未结束。",
+      title: "安裝更新",
+      buttons: ["立即安裝", "取消"],
+      message: "此裝置上有 2 次執行尚未結束。",
     }));
   });
 });

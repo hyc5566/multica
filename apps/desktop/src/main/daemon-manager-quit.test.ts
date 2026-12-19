@@ -315,7 +315,7 @@ describe("desktop daemon lifecycle", () => {
     context.locale = "zh-CN"; context.dialog.mockResolvedValue({ response: 0 });
     await setup(); requestQuit();
     await vi.waitFor(() => expect(context.emit).toHaveBeenCalledWith("activate"));
-    expect(context.dialog).toHaveBeenCalledWith(expect.objectContaining({ buttons: ["取消", "立即停止并退出"] }));
+    expect(context.dialog).toHaveBeenCalledWith(expect.objectContaining({ buttons: ["取消", "立即停止並結束"] }));
     expect(context.exec).not.toHaveBeenCalled(); expect(context.quit).not.toHaveBeenCalled();
   });
 

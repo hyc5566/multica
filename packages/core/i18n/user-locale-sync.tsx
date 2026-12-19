@@ -4,7 +4,8 @@ import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useAuthStore } from "../auth";
 import { useLocaleAdapter } from "./adapter-context";
-import { SUPPORTED_LOCALES, type SupportedLocale } from "./types";
+import { matchLocale } from "./pick-locale";
+import { SUPPORTED_LOCALES } from "./types";
 
 // Pulls the server-stored `user.language` into the local locale adapter on
 // login. Without this, switching device (macOS → Windows, browser → desktop)
@@ -24,11 +25,13 @@ export function UserLocaleSync() {
 
   useEffect(() => {
     if (!userLanguage) return;
-    if (!(SUPPORTED_LOCALES as readonly string[]).includes(userLanguage)) {
-      return;
-    }
-    if (userLanguage === i18n.language) return;
-    adapter.persist(userLanguage as SupportedLocale);
+    const stored = SUPPORTED_LOCALES.find((locale) => locale === userLanguage);
+    if (!stored) return;
+    // Compare resolved locales: a saved "zh-Hans" resolves to zh-Hant in the
+    // Taiwan edition, and a raw comparison would reload forever.
+    const target = matchLocale([userLanguage]);
+    if (target === matchLocale([i18n.language])) return;
+    adapter.persist(stored);
     if (typeof window !== "undefined") window.location.reload();
   }, [userLanguage, i18n.language, adapter]);
 

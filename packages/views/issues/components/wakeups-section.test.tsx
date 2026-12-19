@@ -153,7 +153,7 @@ describe("Wakeups sidebar", () => {
     expect(screen.getByRole("button", { name: /Every hour/ })).not.toHaveTextContent("Emacs");
   });
   it("describes hourly schedules without exposing interval seconds", () => {
-    renderWithI18n(<WakeupsSection issueId="issue" />, { locale: "zh-Hans" });
+    renderWithI18n(<WakeupsSection issueId="issue" />, { locale: "zh-Hant" });
     expect(screen.getByRole("button", { name: /喚醒 Emacs/ })).toHaveTextContent("每小時喚醒");
     expect(screen.queryByText(/3600/)).toBeNull();
   });
@@ -342,14 +342,14 @@ it("describes the source condition in Chinese, keeping instructions in details",
   wakeup.event_types = ["task.completed", "task.failed"];
   wakeup.filter_agent_name = "Grok";
   wakeup.filter_agent_id = "grok";
-  renderWithI18n(<WakeupsSection issueId="issue" />, { locale: "zh-Hans" });
+  renderWithI18n(<WakeupsSection issueId="issue" />, { locale: "zh-Hant" });
   const trigger = screen.getByRole("button", { name: /當 Grok 的執行成功結束時/ });
   expect(trigger).toHaveTextContent("喚醒 Emacs · 僅觸發一次");
   expect(screen.queryByText("Check CI")).not.toBeVisible();
   fireEvent.click(trigger);
   await waitFor(() => expect(screen.getByText("喚醒後要做什麼")).toBeVisible());
   expect(screen.getByText(/以下任一事件發生時/)).toHaveTextContent("當 Grok 的執行失敗時");
-  expect(screen.getByText(/監看範圍/)).toHaveTextContent("目前任務");
+  expect(screen.getByText(/監聽範圍/)).toHaveTextContent("當前任務");
 });
 
 it("shows a disabled rule without repeating its successful last run", () => {
@@ -383,11 +383,11 @@ it("names the monitored member in the condition and details", async () => {
   wakeup.filter_actor_type = "member";
   wakeup.filter_actor_id = "member-id";
   wakeup.filter_actor_name = "Jiayuan";
-  renderWithI18n(<WakeupsSection issueId="issue" />, { locale: "zh-Hans" });
+  renderWithI18n(<WakeupsSection issueId="issue" />, { locale: "zh-Hant" });
   const trigger = screen.getByRole("button", { name: /由 Jiayuan 觸發/ });
   expect(trigger).toHaveTextContent("Jiayuan");
   fireEvent.click(trigger);
-  await waitFor(() => expect(screen.getByText(/監看的成員或 Agent/)).toBeVisible());
+  await waitFor(() => expect(screen.getByText(/監聽的成員或 AI 代理/)).toBeVisible());
   expect(screen.getByText(/以下任一事件發生時/)).toHaveTextContent("由 Jiayuan 觸發");
 });
 
@@ -420,12 +420,12 @@ describe("v2 sidebar", () => {
         expires_at: "2026-09-27T06:00:00Z", expiry_seconds: 259200, on_timeout: "wake",
         created_by_agent: true, created_by_name: "Jiayuan", source_agent_name: "Emacs",
       });
-      renderWithI18n(<WakeupsSection issueId="issue" />, { locale: "zh-Hans" });
+      renderWithI18n(<WakeupsSection issueId="issue" />, { locale: "zh-Hant" });
       const row = screen.getByRole("button", { name: /由 Jiayuan 觸發/ });
       expect(row).toHaveTextContent("喚醒 Emacs · 僅觸發一次 · 還剩 2 天 22 小時");
       fireEvent.click(row);
       await waitFor(() => expect(screen.getByText(/來源/)).toHaveTextContent("Emacs 建立（代表 Jiayuan）"));
-      expect(screen.getByText(/有效期/)).toHaveTextContent("逾時後喚醒 Emacs 處理");
+      expect(screen.getByText(/有效期/)).toHaveTextContent("超時後喚醒 Emacs 處理");
     } finally {
       vi.useRealTimers();
     }
@@ -450,7 +450,7 @@ describe("conditions, limits and history", () => {
       kind: "event", mode: "once", event_types: ["issue.status_changed"], interval_seconds: null,
       condition: { type: "issue_field", field: "status", value: "in_review" },
     });
-    renderWithI18n(<WakeupsSection issueId="issue" />, { locale: "zh-Hans" });
+    renderWithI18n(<WakeupsSection issueId="issue" />, { locale: "zh-Hant" });
     const row = screen.getByRole("button", { name: /當狀態變為in_review時/ });
     fireEvent.click(row);
     await screen.findByRole("dialog");
@@ -478,12 +478,12 @@ describe("conditions, limits and history", () => {
       { id: "r2", status: "completed", created_at: "2026-09-24T01:00:00Z", started_at: null, completed_at: null, checkin_note: "Progress 38%", triggers: ["time.due"], commented: false },
       { id: "r1", status: "completed", created_at: "2026-09-23T01:00:00Z", started_at: null, completed_at: null, checkin_note: "", triggers: ["time.due"], commented: true },
     ];
-    renderWithI18n(<WakeupsSection issueId="issue" />, { locale: "zh-Hans" });
+    renderWithI18n(<WakeupsSection issueId="issue" />, { locale: "zh-Hant" });
     fireEvent.click(screen.getByRole("button", { name: /每小時喚醒/ }));
-    expect(await screen.findByText("觸發紀錄")).toBeVisible();
+    expect(await screen.findByText("觸發記錄")).toBeVisible();
     expect(screen.getByText("靜默檢查")).toBeVisible();
     expect(screen.getByText(/Progress 38%/)).toBeVisible();
-    expect(screen.getByText("執行成功 · 發表了留言")).toBeVisible();
+    expect(screen.getByText("執行成功 · 發表了評論")).toBeVisible();
   });
 
   it("wakes the agent now and deletes the rule after confirmation", async () => {

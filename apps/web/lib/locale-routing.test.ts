@@ -8,7 +8,7 @@ import {
 describe("locale routing", () => {
   it("accepts only app-supported locale identifiers", () => {
     expect(isSupportedLocale("en")).toBe(true);
-    expect(isSupportedLocale("zh-Hans")).toBe(true);
+    expect(isSupportedLocale("zh-Hant")).toBe(true);
     expect(isSupportedLocale("ko")).toBe(true);
     expect(isSupportedLocale("ja")).toBe(true);
     expect(isSupportedLocale("zh")).toBe(false);
@@ -16,15 +16,15 @@ describe("locale routing", () => {
   });
 
   it("defaults new visitors to Traditional Chinese", () => {
-    expect(resolveLocaleFromSignals({})).toBe("zh-Hans");
-    expect(resolveLocaleFromSignals({ cookieLocale: "" })).toBe("zh-Hans");
+    expect(resolveLocaleFromSignals({})).toBe("zh-Hant");
+    expect(resolveLocaleFromSignals({ cookieLocale: "" })).toBe("zh-Hant");
   });
 
   it("normalizes legacy landing zh cookies to the app locale", () => {
-    expect(resolveLocaleFromSignals({ cookieLocale: "zh" })).toBe("zh-Hans");
+    expect(resolveLocaleFromSignals({ cookieLocale: "zh" })).toBe("zh-Hant");
   });
 
-  it.each(["en", "zh-Hans", "ko", "ja"])(
+  it.each(["en", "zh-Hant", "ko", "ja"])(
     "preserves the saved %s preference",
     (locale) => {
       expect(resolveLocaleFromSignals({ cookieLocale: locale })).toBe(locale);

@@ -1,0 +1,258 @@
+{
+  "agents": {
+    "detail": {
+      "usage": {
+        "source_unavailable": "unavailable",
+        "tokens": "tokens",
+        "window_weekly": "Weekly limit",
+        "model": "Model: {{model}}",
+        "multica_scope_hint": "Captured Multica runs only; this is usage, not the provider account limit.",
+        "current_model": "Current model",
+        "remaining": "{{value}}% remaining",
+        "window_5h": "5 hour limit",
+        "claude_unavailable": "No Claude Code quota snapshot is available yet. Run one Claude task with a compatible Multica daemon, then refresh.",
+        "reset_unknown": "無法取得重置時間",
+        "runs": "runs",
+        "multica_7d": "This agent in Multica · 7 days",
+        "probe_error": "The runtime CLI could not provide an account-quota snapshot.",
+        "remaining_unknown": "remaining —",
+        "provider_quota": "Provider account quota",
+        "source": "Source: {{source}}",
+        "window_expired": "重置時間已過，尚無目前用量。",
+        "updated_at": "Updated {{when}}",
+        "no_runtime": "Bind a runtime to read provider usage.",
+        "source_derived": "derived",
+        "runtime_offline": "The runtime is offline. Usage cannot be refreshed.",
+        "title": "Usage & limits",
+        "used": "{{value}}% used",
+        "unavailable": "The provider did not return a machine-readable quota snapshot.",
+        "refresh": "Refresh usage",
+        "refresh_failed": "Refresh failed. Any values shown are from the last successful observation.",
+        "resets": "{{when}} 重置",
+        "refresh_hint": "Refresh now; checks are limited to once every 60 seconds, or longer if the provider requires it. The time shown is the last observation.",
+        "model_default": "runtime default",
+        "source_official": "official",
+        "antigravity_google": "Google models · shared pool",
+        "stale": "This snapshot is out of date; values are historical, not current quota.",
+        "window_value_unavailable": "Source did not provide a usable percentage.",
+        "antigravity_third_party": "Claude / GPT · shared pool",
+        "refresh_countdown": "Refresh available in {{seconds}}s",
+        "auth_required": "No usable quota credential is available. Check provider authorization or credential renewal on this runtime."
+      }
+    },
+    "inspector": {
+      "section_profile_hint": "Set how this Agent appears across the workspace.",
+      "discard_changes": "Discard changes",
+      "save_changes": "Save changes"
+    },
+    "tab_body": {
+      "common": {
+        "save_changes": "Save changes",
+        "discard_changes": "Discard changes"
+      }
+    }
+  },
+  "chat": {
+    "fab": {
+      "move_hint": "Drag to move. Use arrow keys when focused; Home resets the position."
+    },
+    "message_list": {
+      "quota_state": {
+        "missing": "Missing checkpoint",
+        "comparable": "Comparable",
+        "reset_crossed": "跨越額度重置",
+        "unavailable": "Unavailable",
+        "same_observation": "Same observation",
+        "stale": "Stale data"
+      },
+      "quota_overlap": "{{count}} other run(s) overlapped these observations.",
+      "quota_no_window": "No comparable quota window (before: {{before}}, after: {{after}}).",
+      "quota_title": "Provider quota",
+      "quota_attribution_note": "Account-level snapshots; changes may include other runs.",
+      "token_count": "{{value}} tokens",
+      "usage_missing": "No token usage recorded for this run."
+    },
+    "header": {
+      "export_csv": "CSV",
+      "quota_summary_description": "「{{title}}」的 Provider 額度 checkpoint。",
+      "export_json": "JSON",
+      "run": "Run",
+      "quota_empty": "No provider quota checkpoints were recorded for this session.",
+      "quota_summary": "Session quota summary"
+    }
+  },
+  "issues": {
+    "display": {
+      "layout_compact": "Compact",
+      "layout_default": "Default",
+      "layout_section": "Layout"
+    },
+    "detail": {
+      "save_changes": "Save changes",
+      "discard_changes": "Discard changes"
+    },
+    "runs_timeline": {
+      "quota_state_comparable": "Comparable",
+      "quota_delta": "Change",
+      "quota_show_all_other": "Show {{count}} other windows",
+      "quota_state_reset_crossed": "Reset crossed",
+      "quota_overlap_other": "{{count}} concurrent runs",
+      "quota_reset": "Resets",
+      "quota_title": "Provider quota checkpoints",
+      "quota_observed": "Observed",
+      "export_quota_csv": "Quota CSV",
+      "quota_attribution_note": "Account-level observations; concurrent work may also affect the change.",
+      "quota_state": "State",
+      "quota_window": "Window",
+      "quota_state_missing": "Incomplete",
+      "quota_state_unavailable": "Provider unavailable",
+      "quota_state_stale": "Stale snapshot",
+      "quota_requested_model": "Requested model",
+      "quota_state_same_observation": "Same observation",
+      "export_runs_csv": "Runs CSV",
+      "quota_before": "Before",
+      "quota_after": "After"
+    }
+  },
+  "settings": {
+    "issue_statuses": {
+      "description": "Organize issue statuses into four lifecycle categories."
+    },
+    "preferences": {
+      "sticky_comment_bar": {
+        "hint": "Keep the comment bar pinned to the bottom while scrolling an issue page."
+      },
+      "general_title": "General",
+      "device_hint": "Saved on this device.",
+      "issue_scope": "These preferences apply to this workspace on this device. They only change which fields you see when creating an issue.",
+      "issue_title": "Issue creation",
+      "description": "Customize how you work in Multica."
+    },
+    "chat": {
+      "floating_title": "Floating window"
+    },
+    "issue": {
+      "quick_create_description": "Fields shown in the quick create toolbar.",
+      "manual_create_description": "Fields shown in the manual create toolbar.",
+      "quick_create_title": "Create with agent",
+      "manual_create_title": "Create manually"
+    },
+    "mcp": {
+      "title": "MCP",
+      "empty_description": "Add a server here, then assign it to the agents that should use it from their own MCP tab.",
+      "admin_only_note": "Only workspace owners and admins can change the shared MCP servers."
+    },
+    "page": {
+      "tabs": {
+        "chat": "Chat",
+        "integrations": "Integrations",
+        "repositories": "Repositories"
+      },
+      "device_scope": "This device"
+    },
+    "plugins": {
+      "publish": {
+        "description": "Upload a plugin package. Multica stores and serves it, so a plugin author needs no server of their own."
+      },
+      "description": "Publish plugins into this workspace, then install a specific version and review exactly what it is allowed to reach.",
+      "read_only": "Read-only access",
+      "read_only_description": "Workspace owners and admins can install, configure, and remove Plugins."
+    },
+    "account": {
+      "toast_profile_updated": "Profile updated",
+      "toast_avatar_updated": "Avatar updated"
+    },
+    "notifications": {
+      "system": {
+        "hint": "Show a banner from your operating system for new inbox items when the app isn't focused."
+      }
+    },
+    "tokens": {
+      "desktop_rotation": {
+        "success": "Desktop token replaced and daemon reconnected.",
+        "confirm": "Regenerate and reconnect",
+        "title": "Regenerate Desktop API token?",
+        "description": "This App uses this token to sign in its daemon. Regenerate and reconnect? The old token is revoked only after the replacement is connected. Wait for running tasks to finish first. Cancel keeps the existing token."
+      }
+    },
+    "workspace": {
+      "prefix_confirm_description": "All issues will be renumbered from {{oldPrefix}}-N to {{newPrefix}}-N. External references — pull request titles, branch names, links in docs and chat — that use {{oldPrefix}}-N will stop resolving.",
+      "toast_logo_updated": "Workspace logo updated",
+      "prefix_confirm_title": "Change issue prefix?",
+      "manage_hint": "Only admins and owners can update workspace settings.",
+      "toast_saved": "Workspace settings saved"
+    },
+    "github": {
+      "master_description_on": "When off, every GitHub UI affordance is hidden and no new side-effects are written. Existing data is kept on the backend. Not a development team? Just turn it off here.",
+      "section_connection": "Connection",
+      "connection_description_prefix": "Link issues to pull requests automatically. A PR links when",
+      "connection_description_suffix": "is in its branch name or title, or its body says Closes MUL-123. Merging a PR with that closing keyword also moves the issue to",
+      "connection_identifier_example": "MUL-123",
+      "section_master": "Enable GitHub features",
+      "section_repositories": "Repositories",
+      "section_features": "Features",
+      "page_description": "連線 GitHub App、控制 Pull Request 如何出現在 Multica 中，並決定 Agent 在 commit 記錄裡留下哪些痕跡。",
+      "repositories_shortcut_label": "儲存庫 URL 仍在「程式碼儲存庫」標籤頁中管理",
+      "connect_disabled_tooltip": "GitHub App is not configured on this server",
+      "connection_title": "GitHub App",
+      "connection_description_done": "Done",
+      "repositories_shortcut_link": "Manage repositories →",
+      "read_only_hint": "Read-only view. Only workspace admins and owners can connect or disconnect GitHub."
+    },
+    "vcs": {
+      "toast_connected": "Provider connected",
+      "toast_rotated": "Webhook secret regenerated"
+    },
+    "dingtalk": {
+      "groups_overview_description": "Each connection shows its Agent, DingTalk bot, and recently observed groups."
+    },
+    "repositories": {
+      "delete_aria": "Delete repository",
+      "url_empty": "(empty URL)",
+      "toast_saved": "Repositories saved",
+      "complete_manual_entry_first": "Complete or remove the empty manual repository before importing."
+    },
+    "desktop": {
+      "updates": {
+        "description": "Control automatic background updates or check for a new version manually.",
+        "available": "Update v{{version}} is available.",
+        "progress": "Downloading update: {{percent}}%",
+        "ready": "Update v{{version}} is ready.",
+        "installing": "Installing update...",
+        "unsupported": "Automatic updates are unavailable for this installation.",
+        "status_failed": "Unable to read update status.",
+        "restart_now": "Restart now",
+        "later": "Later",
+        "release_notes": "Release notes",
+        "defer_explanation": "Later defers installation for this session. After the next launch, the App will check and download again; you can also restart manually from Settings."
+      },
+      "daemon": {
+        "waiting_logs_description": "New entries will appear in real time.",
+        "description": "Configure how the local agent daemon behaves with the desktop app.",
+        "diagnostics_description": "Identification and connection details. Useful when filing a bug report or investigating why a runtime isn't showing up.",
+        "pinned_managed": "This daemon is managed independently.",
+        "pinned_incompatible": "The independent daemon is incompatible with this Desktop app. Update the app or daemon."
+      }
+    },
+    "members": {
+      "revoke_invitation_tooltip": "Revoke invitation",
+      "share_links_title": "Share links",
+      "expiry_field": "Expiry:",
+      "section_title": "Members ({{count}})",
+      "role_field": "Role:",
+      "pending_status": "Pending",
+      "pending_title": "Pending invitations ({{count}})"
+    },
+    "integrations": {
+      "messaging_title": "Messaging channels",
+      "apps_title": "Your connected apps",
+      "vcs_hint": "Connect GitLab, Gitea, or Forgejo.",
+      "code_title": "Code & repositories",
+      "back": "All integrations",
+      "apps_scope": "These app connections belong to your account. Workspace channel connections are managed above.",
+      "channel_hint": "Chat with agents and create issues from {{channel}}.",
+      "github_hint": "Connect GitHub and configure pull request linking.",
+      "description": "Connect your tools and manage each integration in one place."
+    }
+  }
+}

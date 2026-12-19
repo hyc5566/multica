@@ -32,10 +32,10 @@ describe("resolveDialogLocale", () => {
     expect(resolveDialogLocale("pt_BR")).toBe("pt-BR");
   });
 
-  it("distinguishes Simplified and Traditional Chinese across hyphen and underscore separators", () => {
-    expect(resolveDialogLocale("zh-CN")).toBe("zh-Hans");
-    expect(resolveDialogLocale("zh_CN")).toBe("zh-Hans");
-    expect(resolveDialogLocale("zh-Hans-SG")).toBe("zh-Hans");
+  it("resolves all Chinese locales to Traditional Chinese", () => {
+    expect(resolveDialogLocale("zh-CN")).toBe("zh-Hant");
+    expect(resolveDialogLocale("zh_CN")).toBe("zh-Hant");
+    expect(resolveDialogLocale("zh-Hans-SG")).toBe("zh-Hant");
     expect(resolveDialogLocale("zh-TW")).toBe("zh-Hant");
     expect(resolveDialogLocale("zh_TW")).toBe("zh-Hant");
     expect(resolveDialogLocale("zh-Hant-HK")).toBe("zh-Hant");

@@ -10,7 +10,6 @@ import jaAgents from "../../../locales/ja/agents.json";
 import koAgents from "../../../locales/ko/agents.json";
 import zhHansAgents from "../../../locales/zh-Hans/agents.json";
 import ruAgents from "../../../locales/ru/agents.json";
-import zhHantAgents from "../../../locales/zh-Hant/agents.json";
 import ptBRAgents from "../../../locales/pt-BR/agents.json";
 // Generated from server/pkg/taskfailure AllReasons; the Go test
 // TestClientFailureReasonFixture keeps it in step with the backend.
@@ -25,6 +24,9 @@ import {
   isCancelledOutcome,
   runOutcomeLabel,
 } from "./task-failure";
+import zhHant from "../../../locales/zh-Hant";
+
+const zhHantAgents = zhHant["agents"];
 
 const AGENT_RESOURCES = {
   en: enAgents,
@@ -84,11 +86,11 @@ describe("cancellationActorLabel", () => {
     expect(cancellationActorLabel({
       status: "cancelled",
       cancelled_by: { type: "system" },
-    }, fixedT("zh-Hans"))).toBe("系統已取消");
+    }, fixedT("zh-Hant"))).toBe("已由系統取消");
     expect(cancellationActorLabel({
       status: "cancelled",
       cancelled_by: { type: "member", name: "Jiayuan" },
-    }, fixedT("zh-Hans"))).toBe("已由 Jiayuan 取消");
+    }, fixedT("zh-Hant"))).toBe("已由 Jiayuan 取消");
     expect(cancellationActorLabel({ status: "cancelled" }, enT)).toBeNull();
   });
 
@@ -144,7 +146,7 @@ describe("cancelReasonLabel", () => {
   it("localizes a generic system cancellation in every supported locale", () => {
     const expected: Record<SupportedLocale, string> = {
       en: "Cancelled by the system",
-      "zh-Hans": "系統已取消",
+      "zh-Hans": "已由系统取消",
       "zh-Hant": "已由系統取消",
       ja: "システムによってキャンセルされました",
       ko: "시스템에서 취소함",
@@ -225,7 +227,7 @@ describe("failureReasonLabel", () => {
     expect(failureReasonLabel("local_directory_missing", enT)).toBe(
       "Project's local folder no longer exists",
     );
-    expect(failureReasonLabel("local_directory_missing", fixedT("zh-Hans"))).toBe(
+    expect(failureReasonLabel("local_directory_missing", fixedT("zh-Hant"))).toBe(
       "專案的本地資料夾已不存在",
     );
   });
@@ -240,7 +242,7 @@ describe("failureReasonLabel", () => {
     expect(
       failureReasonLabel(
         "agent_error.provider_quota_limit",
-        fixedT("zh-Hans"),
+        fixedT("zh-Hant"),
       ),
     ).toBe("提供商配額已用盡");
     expect(

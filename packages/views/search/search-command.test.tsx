@@ -34,10 +34,12 @@ import {
 } from "@multica/core/workspace/queries";
 import { RESOURCES } from "../locales";
 import enLayout from "../locales/en/layout.json";
-import zhHansProjects from "../locales/zh-Hans/projects.json";
 import { registerComposerFocus } from "../issues/components/composer-focus";
 import { SearchCommand } from "./search-command";
 import { DOC_SEARCH_DEBOUNCE_MS } from "./use-doc-search";
+import zhHant from "../locales/zh-Hant";
+
+const zhHantProjects = zhHant["projects"];
 
 vi.mock("@multica/core/issue-statuses/hooks", () => ({
   useIssueStatuses: () => buildIssueStatusCatalog([]),
@@ -286,8 +288,8 @@ function I18nWrapper({ children }: { children: ReactNode }) {
 function ChineseI18nWrapper({ children }: { children: ReactNode }) {
   return (
     <I18nProvider
-      locale="zh-Hans"
-      resources={{ "zh-Hans": { ...RESOURCES.en, projects: zhHansProjects } }}
+      locale="zh-Hant"
+      resources={{ "zh-Hant": { ...RESOURCES.en, projects: zhHantProjects } }}
     >
       {children}
     </I18nProvider>

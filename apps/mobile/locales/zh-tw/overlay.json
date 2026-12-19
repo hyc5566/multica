@@ -1,0 +1,26 @@
+{
+  "overrides": {
+    "chat:banners.no_agent_action": {
+      "upstream": "在 \"更多 → AI 代理\" 中新增或啟用 AI 代理即可開始聊天。",
+      "translation": "在 「更多 → AI 代理」 中新增或啟用 AI 代理即可開始聊天。"
+    },
+    "inbox:body.autopilot_title_limit": {
+      "upstream": "自動化 \"{{title}}\" 未啟動，因為該工作區已達到當前週期 {{limit}} 次執行的上限。額度將在 {{resetAt}} 重置；工作區所有者或管理員也可以升級方案或加購執行次數。",
+      "translation": "自動化 「{{title}}」 未啟動，因為該工作區已達到當前週期 {{limit}} 次執行的上限。額度將在 {{resetAt}} 重置；工作區所有者或管理員也可以升級方案或加購執行次數。"
+    },
+    "issues:activity.title_changed": {
+      "upstream": "重新命名：\"{{from}}\" → \"{{to}}\"",
+      "translation": "重新命名：「{{from}}」 → 「{{to}}」"
+    },
+    "issues:picker.create_label": {
+      "upstream": "建立 \"{{name}}\"",
+      "translation": "建立 「{{name}}」"
+    },
+    "settings:language.chinese_simplified": {
+      "upstream": "简体中文",
+      "translation": "繁體中文"
+    }
+  },
+  "additions": {},
+  "simplifiedAdditions": {}
+}

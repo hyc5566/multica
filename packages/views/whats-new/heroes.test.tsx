@@ -2,16 +2,16 @@ import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { I18nProvider } from "@multica/core/i18n/react";
 import en from "../locales/en";
-import zhHans from "../locales/zh-Hans";
+import zhHant from "../locales/zh-Hant";
 import { HeroFrame } from "./heroes";
 import { WHATS_NEW_RELEASES } from "./releases";
 
 const withHeroes = WHATS_NEW_RELEASES.flatMap((r) => r.highlights).filter((h) => h.hero);
 
-function renderHero(id: string, locale: "en" | "zh-Hans") {
+function renderHero(id: string, locale: "en" | "zh-Hant") {
   const hero = withHeroes.find((h) => h.id === id)!.hero!;
   return render(
-    <I18nProvider locale={locale} resources={{ [locale]: locale === "en" ? en : zhHans }}>
+    <I18nProvider locale={locale} resources={{ [locale]: locale === "en" ? en : zhHant }}>
       <HeroFrame hero={hero} />
     </I18nProvider>,
   );
@@ -48,7 +48,7 @@ describe("What's new hero art", () => {
   });
 
   it("follows the locale", () => {
-    const { container } = renderHero("environment-controls", "zh-Hans");
+    const { container } = renderHero("environment-controls", "zh-Hant");
     expect(container).not.toHaveTextContent("Environments");
     expect(container).not.toHaveTextContent("environments.");
   });

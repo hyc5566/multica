@@ -8,8 +8,6 @@ import { TooltipProvider } from "@multica/ui/components/ui/tooltip";
 import type { Attachment, ChatQuickAction, TaskMessagePayload } from "@multica/core/types";
 import type { ReactElement } from "react";
 import enChat from "../../locales/en/chat.json";
-import zhHansAgents from "../../locales/zh-Hans/agents.json";
-import zhHansChat from "../../locales/zh-Hans/chat.json";
 
 // The live timeline is a real list row rather than Virtuoso chrome (MUL-4922),
 // so it shares one identity with the persisted assistant row and keeps its
@@ -51,6 +49,10 @@ vi.mock("react-virtuoso", () => ({
 }));
 
 import { ChatMessageList } from "./chat-message-list";
+import zhHant from "../../locales/zh-Hant";
+
+const zhHantAgents = zhHant["agents"];
+const zhHantChat = zhHant["chat"];
 
 const TEST_RESOURCES = { en: { chat: enChat } };
 const TASK_ID = "6af44cbe-80ab-4dfe-b07d-bd3cfd588f4d";
@@ -610,8 +612,8 @@ describe("ChatMessageList tool rows (#8835 regression)", () => {
 
     render(
       <I18nProvider
-        locale="zh-Hans"
-        resources={{ "zh-Hans": { chat: zhHansChat, agents: zhHansAgents } }}
+        locale="zh-Hant"
+        resources={{ "zh-Hant": { chat: zhHantChat, agents: zhHantAgents } }}
       >
         <QueryClientProvider client={qc}>
           <ChatMessageList

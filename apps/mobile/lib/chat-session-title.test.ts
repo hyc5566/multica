@@ -10,7 +10,6 @@ describe("chatSessionDisplayTitle", () => {
 
   it.each([
     ["en", "New chat"],
-    ["zh-Hans", "新建聊天"],
     ["zh-Hant", "新建聊天"],
   ] as const)(
     "falls back to the localized New chat for an empty channel-created Chat (%s)",
@@ -23,6 +22,6 @@ describe("chatSessionDisplayTitle", () => {
 
   it("preserves a stored or manually renamed title", () => {
     expect(display("en", "Investigate deploy")).toBe("Investigate deploy");
-    expect(display("zh-Hans", "Investigate deploy")).toBe("Investigate deploy");
+    expect(display("zh-Hant", "Investigate deploy")).toBe("Investigate deploy");
   });
 });

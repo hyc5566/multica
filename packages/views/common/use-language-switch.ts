@@ -20,7 +20,8 @@ export function useLanguageSwitch() {
 
   const options: { value: SupportedLocale; label: string }[] = [
     { value: "en", label: t(($) => $.preferences.language.english) },
-    { value: "zh-Hans", label: t(($) => $.preferences.language.chinese) },
+    // Taiwan edition: one Chinese option. zh-Hans is an upstream copy that
+    // matchLocale resolves to zh-Hant.
     { value: "zh-Hant", label: t(($) => $.preferences.language.chinese_traditional) },
     { value: "ko", label: t(($) => $.preferences.language.korean) },
     { value: "ja", label: t(($) => $.preferences.language.japanese) },

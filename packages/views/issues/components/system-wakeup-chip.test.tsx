@@ -55,7 +55,7 @@ describe("SystemWakeupChips", () => {
 
   it("names who is woken and keeps the rule's detail in its popover", async () => {
     rules = [childDone({ staged: true, stage: 1 })];
-    renderWithI18n(<SystemWakeupChips workspaceId="ws" issueId="issue" />, { locale: "zh-Hans" });
+    renderWithI18n(<SystemWakeupChips workspaceId="ws" issueId="issue" />, { locale: "zh-Hant" });
     fireEvent.click(screen.getByRole("button", { name: "結束後喚醒 Emacs" }));
     expect(await screen.findByText("當第 1 階段的子任務全部結束時")).toBeVisible();
     expect(screen.getByText("系統")).toBeVisible();

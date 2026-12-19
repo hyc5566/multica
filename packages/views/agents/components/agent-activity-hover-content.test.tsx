@@ -166,7 +166,7 @@ describe("AgentActivityHoverContent", () => {
 
   it("renders the Chinese run copy", () => {
     renderWithI18n(<AgentActivityHoverContent tasks={threeTasksTwoAgents} />, {
-      locale: "zh-Hans",
+      locale: "zh-Hant",
     });
 
     expect(screen.getByText("3 次執行進行中")).toBeInTheDocument();
@@ -250,7 +250,7 @@ describe("WorkspaceAgentActivityHoverContent", () => {
         }
         taskCount={2}
       />,
-      { locale: "zh-Hans" },
+      { locale: "zh-Hant" },
     );
 
     // issue is 任務 in Chinese; the agent execution is 執行, so the two

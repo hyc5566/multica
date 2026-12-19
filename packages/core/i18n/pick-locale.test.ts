@@ -17,7 +17,7 @@ describe("matchLocale", () => {
   });
 
   it("matches a clean supported tag", () => {
-    expect(matchLocale(["zh-Hans"])).toBe("zh-Hans");
+    expect(matchLocale(["zh-Hant"])).toBe("zh-Hant");
     expect(matchLocale(["ko"])).toBe("ko");
     expect(matchLocale(["ja"])).toBe("ja");
     expect(matchLocale(["en"])).toBe("en");
@@ -29,7 +29,7 @@ describe("matchLocale", () => {
 
   it("collapses region-tagged BCP-47 to the supported base", () => {
     expect(matchLocale(["en-US"])).toBe("en");
-    expect(matchLocale(["zh-Hans-CN"])).toBe("zh-Hans");
+    expect(matchLocale(["zh-Hans-CN"])).toBe("zh-Hant");
     expect(matchLocale(["ko-KR"])).toBe("ko");
     expect(matchLocale(["ja-JP"])).toBe("ja");
     expect(matchLocale(["fr-FR"])).toBe("fr");
@@ -46,15 +46,17 @@ describe("matchLocale", () => {
     expect(matchLocale(["it", "de"])).toBe("en");
   });
 
-  it("Traditional-script and TW/HK tags resolve to zh-Hant, mainland tags to zh-Hans", () => {
+  it("resolves all Chinese tags to zh-Hant", () => {
     expect(matchLocale(["zh-Hant"])).toBe("zh-Hant");
     expect(matchLocale(["zh-TW"])).toBe("zh-Hant");
     expect(matchLocale(["zh-HK"])).toBe("zh-Hant");
-    expect(matchLocale(["zh-CN"])).toBe("zh-Hans");
+    expect(matchLocale(["zh-CN"])).toBe("zh-Hant");
+    expect(matchLocale(["zh_CN"])).toBe("zh-Hant");
+    expect(matchLocale(["zh-Hans"])).toBe("zh-Hant");
   });
 
   it("uses the first supported candidate when multiple appear", () => {
-    expect(matchLocale(["it", "zh-Hans", "en"])).toBe("zh-Hans");
+    expect(matchLocale(["it", "zh-Hant", "en"])).toBe("zh-Hant");
     expect(matchLocale(["it", "ko-KR", "en"])).toBe("ko");
     expect(matchLocale(["it", "ja-JP", "en"])).toBe("ja");
     expect(matchLocale(["it", "pt-BR", "en"])).toBe("pt-BR");
@@ -69,17 +71,17 @@ describe("matchLocale", () => {
 describe("pickLocale", () => {
   it("prefers explicit user choice over system signal", () => {
     const adapter = makeAdapter({
-      getUserChoice: () => "zh-Hans",
+      getUserChoice: () => "zh-Hant",
       getSystemPreferences: () => ["en-US"],
     });
-    expect(pickLocale(adapter)).toBe("zh-Hans");
+    expect(pickLocale(adapter)).toBe("zh-Hant");
   });
 
   it("falls back to system preferences when no user choice", () => {
     const adapter = makeAdapter({
       getSystemPreferences: () => ["zh-Hans-CN", "en-US"],
     });
-    expect(pickLocale(adapter)).toBe("zh-Hans");
+    expect(pickLocale(adapter)).toBe("zh-Hant");
   });
 
   it("returns DEFAULT_LOCALE when neither choice nor preference yields a match", () => {
@@ -93,8 +95,8 @@ describe("pickLocale", () => {
   it("ignores empty-string user choice and falls through to system", () => {
     const adapter = makeAdapter({
       getUserChoice: () => "",
-      getSystemPreferences: () => ["zh-Hans"],
+      getSystemPreferences: () => ["zh-Hant"],
     });
-    expect(pickLocale(adapter)).toBe("zh-Hans");
+    expect(pickLocale(adapter)).toBe("zh-Hant");
   });
 });

@@ -67,7 +67,7 @@ describe("AgentStatusDot accessible name", () => {
 
   it("names the status in the active locale, prefix included", () => {
     presence.availability = "offline";
-    renderWithI18n(<AgentStatusDot agentId="agent-1" />, { locale: "zh-Hans" });
+    renderWithI18n(<AgentStatusDot agentId="agent-1" />, { locale: "zh-Hant" });
 
     expect(screen.getByLabelText("狀態：離線")).toBeInTheDocument();
     expect(screen.queryByLabelText(/Status:/)).not.toBeInTheDocument();
@@ -85,7 +85,7 @@ describe("AgentStatusDot accessible name", () => {
     ] as const) {
       presence.availability = availability;
       const { unmount } = renderWithI18n(<AgentStatusDot agentId="agent-1" />, {
-        locale: "zh-Hans",
+        locale: "zh-Hant",
       });
       expect(screen.getByLabelText(expected)).toBeInTheDocument();
       unmount();

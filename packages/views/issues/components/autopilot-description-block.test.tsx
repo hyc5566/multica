@@ -4,7 +4,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "@multica/core/i18n/react";
 import type { IssueAutopilotOrigin } from "@multica/core/types";
 import enIssues from "../../locales/en/issues.json";
-import zhHansIssues from "../../locales/zh-Hans/issues.json";
 
 const reducedMotionMock = vi.hoisted(() => ({ value: false }));
 
@@ -28,10 +27,13 @@ import {
   formatAutopilotTriggeredAt,
   roundApproxLength,
 } from "./autopilot-description-block";
+import zhHant from "../../locales/zh-Hant";
+
+const zhHantIssues = zhHant["issues"];
 
 function renderBlock(
   props: Partial<ComponentProps<typeof AutopilotDescriptionBlock>> & {
-    locale?: "en" | "zh-Hans";
+    locale?: "en" | "zh-Hant";
   } = {},
 ) {
   const { locale = "en", ...rest } = props;
@@ -46,7 +48,7 @@ function renderBlock(
 
   const resources = {
     en: { issues: enIssues },
-    "zh-Hans": { issues: zhHansIssues },
+    "zh-Hant": { issues: zhHantIssues },
   };
 
   const view = render(
@@ -111,19 +113,19 @@ describe("AutopilotDescriptionBlock", () => {
 
   it("falls back cleanly when autopilot metadata is hidden or link is disabled", () => {
     renderBlock({
-      locale: "zh-Hans",
+      locale: "zh-Hant",
       origin: { trigger_source: "schedule" },
       showAutopilotLink: false,
     });
 
-    expect(screen.getByText("由自动化触发")).toBeInTheDocument();
-    expect(screen.getByText("定时")).toBeInTheDocument();
+    expect(screen.getByText("由自動化觸發")).toBeInTheDocument();
+    expect(screen.getByText("排程")).toBeInTheDocument();
     expect(screen.queryByRole("link")).toBeNull();
   });
 
-  it("renders zh-Hans grammar with autopilot name inline", () => {
+  it("renders zh-Hant grammar with autopilot name inline", () => {
     renderBlock({
-      locale: "zh-Hans",
+      locale: "zh-Hant",
       origin: {
         autopilot_id: "ap-2",
         autopilot_title: "每日巡检",
@@ -132,17 +134,17 @@ describe("AutopilotDescriptionBlock", () => {
       description: "检查所有待合并的 PR 并汇总高风险变更。",
     });
 
-    expect(screen.getByText("由自动化")).toBeInTheDocument();
+    expect(screen.getByText("由自動化")).toBeInTheDocument();
     expect(screen.getByText("每日巡检")).toBeInTheDocument();
-    expect(screen.getByText("触发")).toBeInTheDocument();
-    expect(screen.getByText("约 20 字")).toBeInTheDocument();
+    expect(screen.getByText("觸發")).toBeInTheDocument();
+    expect(screen.getByText("約 20 字")).toBeInTheDocument();
   });
 
   it("switches to overflow-visible immediately on expand when reduced motion is enabled", () => {
     reducedMotionMock.value = true;
     const resources = {
       en: { issues: enIssues },
-      "zh-Hans": { issues: zhHansIssues },
+      "zh-Hant": { issues: zhHantIssues },
     };
     const origin: IssueAutopilotOrigin = {
       autopilot_id: "ap-1",
@@ -199,7 +201,7 @@ describe("autopilot description formatting helpers", () => {
   it("estimates length using chars for CJK and words for Latin locales", () => {
     expect(estimateAutopilotDescriptionLength("", "en")).toBeNull();
     expect(estimateAutopilotDescriptionLength("one two three four five six seven eight nine ten eleven twelve", "en")).toBe(10);
-    expect(estimateAutopilotDescriptionLength("一二三四五六七八九十十一十二十三十四十五", "zh-Hans")).toBe(20);
+    expect(estimateAutopilotDescriptionLength("一二三四五六七八九十十一十二十三十四十五", "zh-Hant")).toBe(20);
   });
 
   it("formats trigger timestamps safely and rejects invalid values", () => {

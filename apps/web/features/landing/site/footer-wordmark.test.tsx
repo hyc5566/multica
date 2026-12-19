@@ -101,7 +101,7 @@ describe("FooterWordmark", () => {
     const { container } = render(
       <FooterWordmark
         label="大家已经把这颗星吹转了 {count} 圈"
-        locale="zh-Hans"
+        locale="zh-Hant"
       />,
     );
 

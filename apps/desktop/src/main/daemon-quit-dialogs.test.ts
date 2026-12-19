@@ -14,8 +14,8 @@ describe("daemon quit dialog copy", () => {
   });
 
   it.each([
-    ["zh-CN", "退出 Multica"],
-    ["zh-SG", "退出 Multica"],
+    ["zh-CN", "結束 Multica"],
+    ["zh-SG", "結束 Multica"],
     ["zh-Hant", "結束 Multica"],
     ["zh-TW", "結束 Multica"],
     ["zh-HK", "結束 Multica"],

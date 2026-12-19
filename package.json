@@ -34,6 +34,7 @@
     "check:ui-tokens": "node scripts/check-ui-visual-tokens.mjs",
     "check:ui-transitions": "node scripts/check-ui-transition-properties.mjs",
     "check:deps-catalog": "node scripts/check-dependency-catalog.mjs",
+    "check:zh-tw": "pnpm --filter @multica/views test locales/copy-hygiene.test.ts locales/parity.test.ts && pnpm --filter @multica/mobile test lib/i18n/resources.test.ts",
     "check:test-inputs": "node scripts/check-test-cache-inputs.mjs",
     "theme:check": "node scripts/theme-check.mjs",
     "theme:preview": "node scripts/theme-preview.mjs",
