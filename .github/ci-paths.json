@@ -3,6 +3,8 @@
     ".github/actions/frontend-quality/**",
     "apps/web/**",
     "apps/desktop/**",
+    "apps/mobile/lib/i18n/resources.ts",
+    "apps/mobile/locales/**/*.json",
     "apps/collab/**",
     "packages/**",
     "server/internal/handler/testdata/quick_action_bodies.json",
