@@ -1,0 +1,258 @@
+{
+  "agents": {
+    "detail": {
+      "usage": {
+        "source_unavailable": "无法取得",
+        "tokens": "tokens",
+        "window_weekly": "每周额度",
+        "model": "模型：{{model}}",
+        "multica_scope_hint": "仅统计 Multica 执行的任务；这是使用量，不是供应商帐号额度。",
+        "current_model": "目前模型",
+        "remaining": "剩余 {{value}}%",
+        "window_5h": "5 小时额度",
+        "claude_unavailable": "目前还没有 Claude Code 额度快照。请使用相容的 Multica 守护程序执行一次 Claude task，再回来重新整理。",
+        "reset_unknown": "无法取得重置时间",
+        "runs": "执行次数",
+        "multica_7d": "此 Agent 在 Multica · 近 7 天",
+        "probe_error": "执行环境的 CLI 无法提供帐号额度快照。",
+        "remaining_unknown": "剩余 —",
+        "provider_quota": "供应商帐号额度",
+        "source": "来源：{{source}}",
+        "window_expired": "重置时间已过，尚无目前用量。",
+        "updated_at": "更新于 {{when}}",
+        "no_runtime": "请先绑定执行环境，才能读取供应商用量。",
+        "source_derived": "可靠推导",
+        "runtime_offline": "执行环境目前离线，无法重新整理用量。",
+        "title": "用量与额度",
+        "used": "已用 {{value}}%",
+        "unavailable": "供应商未回传可供程式读取的额度资料。",
+        "refresh": "重新整理用量",
+        "refresh_failed": "更新失败；若仍显示数值，皆为上次成功观测的资料。",
+        "resets": "{{when}} 重置",
+        "refresh_hint": "立即要求更新；每 60 秒最多查询一次，供应商可能要求更长的等待时间。显示时间为最后观测时间。",
+        "model_default": "执行环境预设模型",
+        "source_official": "官方",
+        "antigravity_google": "Google 模型 · 共用额度",
+        "stale": "快照已过期；数值为历史资料，并非目前额度。",
+        "window_value_unavailable": "来源未提供可用的百分比。",
+        "antigravity_third_party": "其他供应商（Claude／GPT）· 共用额度",
+        "refresh_countdown": "{{seconds}} 秒后可再次更新",
+        "auth_required": "目前无法取得有效的额度凭证，请检查此执行环境的供应商授权或凭证续期状态。"
+      }
+    },
+    "inspector": {
+      "section_profile_hint": "管理该 Agent 在工作区内的展示方式。",
+      "discard_changes": "放弃变更",
+      "save_changes": "保留变更"
+    },
+    "tab_body": {
+      "common": {
+        "save_changes": "保留变更",
+        "discard_changes": "放弃变更"
+      }
+    }
+  },
+  "chat": {
+    "fab": {
+      "move_hint": "拖曳可移动位置。聚焦后可用方向键移动，Home 键重设位置。"
+    },
+    "message_list": {
+      "quota_state": {
+        "missing": "缺少 checkpoint",
+        "comparable": "可比较",
+        "reset_crossed": "跨越额度重置",
+        "unavailable": "无法取得",
+        "same_observation": "同一次观测",
+        "stale": "资料已过期"
+      },
+      "quota_overlap": "观测期间另有 {{count}} 次执行重叠。",
+      "quota_no_window": "没有可比较的额度区间（执行前：{{before}}，执行后：{{after}}）。",
+      "quota_title": "Provider 额度",
+      "quota_attribution_note": "这是帐号层级快照，变化可能包含其他执行。",
+      "token_count": "{{value}} tokens",
+      "usage_missing": "这次执行尚无 token 用量纪录。"
+    },
+    "header": {
+      "export_csv": "CSV",
+      "quota_summary_description": "\"{{title}}\"的 Provider 额度 checkpoint。",
+      "export_json": "JSON",
+      "run": "执行",
+      "quota_empty": "此会话没有 Provider 额度 checkpoint。",
+      "quota_summary": "会话额度摘要"
+    }
+  },
+  "issues": {
+    "display": {
+      "layout_compact": "紧致",
+      "layout_default": "预设",
+      "layout_section": "版面"
+    },
+    "detail": {
+      "save_changes": "保留变更",
+      "discard_changes": "放弃变更"
+    },
+    "runs_timeline": {
+      "quota_state_comparable": "可比较",
+      "quota_delta": "变化",
+      "quota_show_all_other": "显示其余 {{count}} 个额度周期",
+      "quota_state_reset_crossed": "跨越重设时间",
+      "quota_overlap_other": "{{count}} 次同时执行",
+      "quota_reset": "重设时间",
+      "quota_title": "供应商额度观测纪录",
+      "quota_observed": "观测时间",
+      "export_quota_csv": "额度纪录 CSV",
+      "quota_attribution_note": "这是帐号层级的观测，同时进行的工作也可能影响变化。",
+      "quota_state": "状态",
+      "quota_window": "额度周期",
+      "quota_state_missing": "资料不完整",
+      "quota_state_unavailable": "供应商无法使用",
+      "quota_state_stale": "快照已过期",
+      "quota_requested_model": "请求的模型",
+      "quota_state_same_observation": "同一笔观测",
+      "export_runs_csv": "执行纪录 CSV",
+      "quota_before": "执行前",
+      "quota_after": "执行后"
+    }
+  },
+  "settings": {
+    "issue_statuses": {
+      "description": "以四个生命周期分类组织任务状态。"
+    },
+    "preferences": {
+      "sticky_comment_bar": {
+        "hint": "滚动任务页面时，评论栏始终固定在底部。"
+      },
+      "general_title": "常规",
+      "device_hint": "储存在目前装置上。",
+      "issue_scope": "这些偏好只对目前装置上的目前工作区生效，只影响建立任务时显示的栏位。",
+      "issue_title": "任务建立",
+      "description": "调整你在 Multica 中的使用偏好。"
+    },
+    "chat": {
+      "floating_title": "悬浮窗"
+    },
+    "issue": {
+      "quick_create_description": "快速建立工具栏中显示的栏位。",
+      "manual_create_description": "手动建立工具栏中显示的栏位。",
+      "quick_create_title": "透过 Agent 建立",
+      "manual_create_title": "手动建立"
+    },
+    "mcp": {
+      "title": "MCP",
+      "empty_description": "先在这里新增 MCP Server，再前往对应 Agent 的 MCP 页面完成分配。",
+      "admin_only_note": "只有工作区 owner 和 admin 可以管理共享 MCP Server。"
+    },
+    "page": {
+      "tabs": {
+        "chat": "聊天",
+        "integrations": "整合",
+        "repositories": "程式码储存库"
+      },
+      "device_scope": "目前装置"
+    },
+    "plugins": {
+      "publish": {
+        "description": "上传外挂产物包。Multica 负责储存和分发，作者不需要自己的伺服器。"
+      },
+      "description": "在这个工作区里释出外挂，然后安装某个具体版本，并逐条确认它能存取什么。",
+      "read_only": "只读存取",
+      "read_only_description": "工作区 owner 和 admin 可以安装、设定和移除 Plugin。"
+    },
+    "account": {
+      "toast_profile_updated": "资料已更新",
+      "toast_avatar_updated": "头像已更新"
+    },
+    "notifications": {
+      "system": {
+        "hint": "App 未获得焦点时，新的收件匣条目透过作业系统弹出通知横幅。"
+      }
+    },
+    "tokens": {
+      "desktop_rotation": {
+        "success": "Desktop token 已更新，daemon 已重新连线。",
+        "confirm": "重新生成并重新连线",
+        "title": "是否重新生成 Desktop API token？",
+        "description": "这台 App 的 daemon 正在使用此 token。是否重新生成并重新连线？新 token 连线成功后才会撤销旧 token。请先等待执行中的任务完成；取消会保留原 token。"
+      }
+    },
+    "workspace": {
+      "prefix_confirm_description": "所有任务将从 {{oldPrefix}}-N 重新命名为 {{newPrefix}}-N。任何使用旧编号的外部引用——PR 标题、分支名、文件与聊天中的连结——都会失效。",
+      "toast_logo_updated": "工作区图示已更新",
+      "prefix_confirm_title": "确认修改任务字首？",
+      "manage_hint": "只有管理员和所有者可以修改工作区设定。",
+      "toast_saved": "已储存工作区设定"
+    },
+    "github": {
+      "master_description_on": "关闭后，所有 GitHub 入口都会被隐藏，也不再产生新的副作用。后端既有资料不会被删除。团队不使用 GitHub？在这里直接关掉即可。",
+      "section_connection": "连线",
+      "connection_description_prefix": "自动将任务关联到 Pull Request。只要 PR 的分支名称或标题中出现",
+      "connection_description_suffix": "或正文中写了 Closes MUL-123，PR 就会关联到对应任务；只有带有关闭关键字的 PR 合并后，任务才会转为",
+      "connection_identifier_example": "MUL-123",
+      "section_master": "启用 GitHub 功能",
+      "section_repositories": "程式码储存库",
+      "section_features": "功能",
+      "page_description": "连线 GitHub App、控制 Pull Request 如何出现在 Multica 中，并决定 Agent 在 commit 记录里留下哪些痕迹。",
+      "repositories_shortcut_label": "储存库 URL 仍在\"程式码储存库\"标签页中管理",
+      "connect_disabled_tooltip": "伺服器端未设定 GitHub App",
+      "connection_title": "GitHub App",
+      "connection_description_done": "已完成",
+      "repositories_shortcut_link": "前往管理 →",
+      "read_only_hint": "只读检视。只有管理员和所有者可以连线或断开 GitHub。"
+    },
+    "vcs": {
+      "toast_connected": "已连线程式码托管",
+      "toast_rotated": "已重新生成 Webhook 金钥"
+    },
+    "dingtalk": {
+      "groups_overview_description": "每条连线显示 Agent、钉钉机器人和近期有互动的群。"
+    },
+    "repositories": {
+      "delete_aria": "删除储存库",
+      "url_empty": "（空 URL）",
+      "toast_saved": "已储存程式码储存库",
+      "complete_manual_entry_first": "请先补全或删除空的手动储存库设定，再从 GitHub 汇入。"
+    },
+    "desktop": {
+      "updates": {
+        "description": "控制背景自动更新，或手动检查新版本。",
+        "available": "更新 v{{version}} 已可下载。",
+        "progress": "正在下载更新：{{percent}}%",
+        "ready": "更新 v{{version}} 已准备就绪。",
+        "installing": "正在安装更新...",
+        "unsupported": "此安装方式不支援自动更新。",
+        "status_failed": "无法读取更新状态。",
+        "restart_now": "立即重新启动",
+        "later": "稍后",
+        "release_notes": "版本说明",
+        "defer_explanation": "\"稍后\"会将安装延至本次使用结束。下次启动时，App 会重新检查并下载；你也可以在设定中手动重新启动。"
+      },
+      "daemon": {
+        "waiting_logs_description": "新日志会即时显示在这里。",
+        "description": "设定本地 Agent 守护程序与桌面应用协同工作的方式。",
+        "diagnostics_description": "装置标识与连线详细资讯，可用于提交错误报告或诊断执行环境未显示的问题。",
+        "pinned_managed": "此 daemon 由独立程序管理。",
+        "pinned_incompatible": "独立 daemon 与此桌面 App 不相容。请更新 App 或 daemon。"
+      }
+    },
+    "members": {
+      "revoke_invitation_tooltip": "撤销邀请",
+      "share_links_title": "分享连结",
+      "expiry_field": "有效期：",
+      "section_title": "成员（{{count}}）",
+      "role_field": "角色：",
+      "pending_status": "待处理",
+      "pending_title": "待处理邀请（{{count}}）"
+    },
+    "integrations": {
+      "messaging_title": "讯息频道",
+      "apps_title": "我的应用程式连线",
+      "vcs_hint": "连线 GitLab、Gitea 或 Forgejo。",
+      "code_title": "程式码与储存库",
+      "back": "所有整合",
+      "apps_scope": "这些应用程式连线属于你的帐号。工作区的讯息频道连线在上方管理。",
+      "channel_hint": "在 {{channel}} 中与 Agent 对话、建立任务。",
+      "github_hint": "连线 GitHub，设定 PR 关联。",
+      "description": "连线常用工具，分别管理每项整合。"
+    }
+  }
+}

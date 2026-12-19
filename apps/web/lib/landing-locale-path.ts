@@ -9,7 +9,7 @@ import type { SupportedLocale } from "@multica/core/i18n";
  */
 
 /** Prefix → the locale its pages render in. */
-export const LANDING_PATH_PREFIXES = { zh: "zh-Hans", ko: "ko", ja: "ja" } as const satisfies Record<
+export const LANDING_PATH_PREFIXES = { zh: "zh-Hant", ko: "ko", ja: "ja" } as const satisfies Record<
   string,
   SupportedLocale
 >;
@@ -18,10 +18,10 @@ type LandingPathPrefix = keyof typeof LANDING_PATH_PREFIXES;
 /** The languages the marketing site has a URL for. */
 export type LandingPathLocale = "en" | (typeof LANDING_PATH_PREFIXES)[LandingPathPrefix];
 
-const PREFIX_FOR: Record<LandingPathLocale, string> = { en: "", "zh-Hans": "zh", ko: "ko", ja: "ja" };
+const PREFIX_FOR: Record<LandingPathLocale, string> = { en: "", "zh-Hant": "zh", ko: "ko", ja: "ja" };
 
 /** `hreflang` value (BCP 47) for each language's URL. */
-export const HREFLANG: Record<LandingPathLocale, string> = { en: "en", "zh-Hans": "zh-TW", ko: "ko", ja: "ja" };
+export const HREFLANG: Record<LandingPathLocale, string> = { en: "en", "zh-Hant": "zh-TW", ko: "ko", ja: "ja" };
 
 /** First path segments served by `app/(landing)`, besides the root. */
 export const LANDING_ROUTES: ReadonlySet<string> = new Set([
@@ -59,7 +59,7 @@ export function isLandingPath(pathname: string): boolean {
 
 /**
  * A language-prefixed marketing URL, split into its locale and the page path
- * it shows (`/zh/download` → zh-Hans, `/download`). Null when the path has no
+ * it shows (`/zh/download` → zh-Hant, `/download`). Null when the path has no
  * prefix or the rest is not a marketing page.
  */
 export function splitLandingLocale(pathname: string): { locale: LandingPathLocale; path: string } | null {
@@ -71,7 +71,7 @@ export function splitLandingLocale(pathname: string): { locale: LandingPathLocal
 
 /** The marketing-site language a locale reads: Traditional Chinese reads the Chinese pages, untranslated locales English. */
 export function landingPathLocale(locale: SupportedLocale): LandingPathLocale {
-  if (locale === "zh-Hans" || locale === "zh-Hant") return "zh-Hans";
+  if (locale === "zh-Hans" || locale === "zh-Hant") return "zh-Hant";
   if (locale === "ko" || locale === "ja") return locale;
   return "en";
 }

@@ -196,6 +196,7 @@
     "eslint": "catalog:",
     "eslint-plugin-i18next": "catalog:",
     "jsdom": "catalog:",
+    "opencc-js": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
   }

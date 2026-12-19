@@ -1,9 +1,12 @@
 // @vitest-environment node
 import fs from "node:fs";
 import path from "node:path";
-import { describe, expect, it } from "vitest";
-import { SUPPORTED_LOCALES } from "@multica/core/i18n";
+import { describe, expect, it, vi } from "vitest";
+import { Converter } from "opencc-js/cn2t";
+import { SUPPORTED_LOCALES, type LocaleResources } from "@multica/core/i18n";
+import type { GlossaryChange } from "@multica/core/i18n/locale-overlay";
 import { RESOURCES } from "./index";
+import { applyZhHantOverlay, zhHantBase } from "./zh-Hant";
 
 type LeafEntry = { key: string; value: string };
 
@@ -33,6 +36,26 @@ function placeholdersOf(text: string): string[] {
   return [...new Set([...text.matchAll(/\{\{\s*(\w+)\s*\}\}/g)].map((m) => m[1]!))].sort();
 }
 
+function interpolationTokens(text: string): string[] {
+  return Array.from(text.matchAll(/\{\{([^{}]+)\}\}/g), ([, token]) =>
+    token!.trim(),
+  ).sort();
+}
+
+const toTraditional = Converter({ from: "cn", to: "t" });
+// These characters also have established Traditional uses, such as 干擾 and 癸丑.
+const SHARED_HAN_CHARACTERS = new Set("丑占台干准游群");
+
+function simplifiedCharacters(value: string): string[] {
+  const prose = value.replace(/`[^`]*`|\{\{[^{}]+\}\}/g, "");
+  return [...new Set([...prose])].filter(
+    (character) =>
+      /\p{Script=Han}/u.test(character) &&
+      !SHARED_HAN_CHARACTERS.has(character) &&
+      toTraditional(character) !== character,
+  );
+}
+
 const PLURAL_SUFFIX_RE = /_(zero|one|two|few|many|other)$/;
 const FORBIDDEN_INTERNAL_TERMS = /\b(Composio|Bohan|PersonalAgent)\b|Богдан/i;
 const RAW_SNAKE_STATUS_RE = /\b(in_progress|in_review)\b/;
@@ -53,6 +76,61 @@ const ALLOWED_PLACEHOLDER_DIFFS = new Set<string>([
 
 describe("locale copy hygiene and parity", () => {
   const enNamespaces = Object.keys(RESOURCES.en).sort();
+
+  it("checks shipped Traditional Chinese and reports overlay drift", async () => {
+    // Load the other app's runtime entry through Vitest, outside the views TypeScript project.
+    const mobile = await vi.importActual<{
+      applyMobileZhHantOverlay: typeof applyZhHantOverlay;
+      zhHantBase: LocaleResources;
+      resources: { "zh-Hant": LocaleResources };
+    }>("../../../apps/mobile/lib/i18n/resources");
+    const simplified: { scope: string; key: string; characters: string[] }[] = [];
+    const interpolation: { scope: string; key: string; expected: string[]; actual: string[] }[] = [];
+    const overlays = [
+      { scope: "views", base: zhHantBase, shipped: RESOURCES["zh-Hant"], apply: applyZhHantOverlay },
+      { scope: "mobile", base: mobile.zhHantBase, shipped: mobile.resources["zh-Hant"], apply: mobile.applyMobileZhHantOverlay },
+    ];
+    const report = overlays.map(({ scope, base, shipped, apply }) => {
+      const glossaryChanges: GlossaryChange[] = [];
+      const { staleOverrides, orphanOverrides, collidingAdditions } = apply(
+        (change) => glossaryChanges.push(change),
+      );
+      const upstream = new Map(collectLeaves(base).leaves.map(({ key, value }) => [key, value]));
+      const shippedLeaves = collectLeaves(shipped).leaves;
+      for (const { key, value } of shippedLeaves) {
+        const characters = simplifiedCharacters(value);
+        if (characters.length) simplified.push({ scope, key, characters });
+        const original = upstream.get(key);
+        if (original === undefined) continue;
+        const expected = interpolationTokens(original);
+        const actual = interpolationTokens(value);
+        if (JSON.stringify(expected) !== JSON.stringify(actual)) {
+          interpolation.push({ scope, key, expected, actual });
+        }
+      }
+      return { scope, keys: shippedLeaves.length, staleOverrides, orphanOverrides, collidingAdditions, glossaryChanges };
+    });
+
+    const ee = JSON.parse(
+      fs.readFileSync(path.resolve(__dirname, "../../ee/project-folders/locales/zh-Hant.json"), "utf8"),
+    );
+    for (const { key, value } of collectLeaves(ee).leaves) {
+      const characters = simplifiedCharacters(value);
+      if (characters.length) simplified.push({ scope: "project-folders", key, characters });
+    }
+
+    const output = { simplified, interpolation, overlays: report };
+    if (process.env.ZH_TW_REPORT) {
+      fs.writeFileSync(path.resolve(process.env.INIT_CWD ?? process.cwd(), process.env.ZH_TW_REPORT), JSON.stringify(output, null, 2) + "\n");
+    }
+    for (const { scope, keys, staleOverrides, orphanOverrides, collidingAdditions, glossaryChanges } of report) {
+      console.info(`${scope}: ${keys} keys, ${glossaryChanges.length} glossary changes`, {
+        staleOverrides, orphanOverrides, collidingAdditions,
+      });
+    }
+    expect.soft(simplified, "Simplified characters in shipped zh-Hant").toEqual([]);
+    expect.soft(interpolation, "Overlay changed interpolation tokens").toEqual([]);
+  });
 
   it("ships identical namespace sets and zero dead empty objects across all supported locales", () => {
     for (const locale of SUPPORTED_LOCALES) {

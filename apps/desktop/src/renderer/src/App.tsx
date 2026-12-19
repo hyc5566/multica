@@ -64,7 +64,7 @@ import {
 // (`html[lang|="ja"]`) can take effect.
 const HTML_LANG: Record<SupportedLocale, string> = {
   en: "en",
-  "zh-Hans": "zh-TW",
+  "zh-Hans": "zh-CN",
   "zh-Hant": "zh-TW",
   ko: "ko-KR",
   ja: "ja-JP",
@@ -605,11 +605,7 @@ export default function App() {
   useEffect(() => {
     return window.desktopAPI.onSystemLocaleChanged((nextSystemLocale) => {
       if (localeAdapter.getUserChoice()) return;
-      const next = pickLocale({
-        ...localeAdapter,
-        getSystemPreferences: () =>
-          nextSystemLocale ? [nextSystemLocale] : [],
-      });
+      const next = pickLocale(createDesktopLocaleAdapter(nextSystemLocale));
       if (next === locale) return;
       localeAdapter.persist(next);
       window.location.reload();

@@ -436,10 +436,10 @@ describe("TaskCommentCoverage", () => {
           coalesced_comment_ids: ["comment-1", "comment-2"],
         })}
       />,
-      { locale: "zh-Hans" },
+      { locale: "zh-Hant" },
     );
 
-    expect(screen.getByText("包含 3 則留言")).toBeInTheDocument();
+    expect(screen.getByText("包含 3 條評論")).toBeInTheDocument();
   });
 });
 
@@ -464,7 +464,7 @@ describe("execution log failure reasons", () => {
       <QueryClientProvider client={failedLogClient()}>
         <ExecutionLogSection issueId="issue-1" />
       </QueryClientProvider>,
-      { locale: "zh-Hans" },
+      { locale: "zh-Hant" },
     );
 
     // The latest past runs are listed without a toggle.
@@ -484,7 +484,7 @@ describe("execution log failure reasons", () => {
       <QueryClientProvider client={failedLogClient()}>
         <ExecutionLogSection issueId="issue-1" />
       </QueryClientProvider>,
-      { locale: "zh-Hans" },
+      { locale: "zh-Hant" },
     );
 
     expect(screen.queryByTitle(/provider returned 402/)).not.toBeInTheDocument();
@@ -542,7 +542,7 @@ function quota(
 describe("per-run token usage", () => {
   it.each([
     ["en", "1.25 Qoder Cloud Agents credits"],
-    ["zh-Hans", "1.25 Qoder Cloud Agents 積分"],
+    ["zh-Hant", "1.25 Qoder Cloud Agents 點數"],
   ] as const)("names the provider's credits in %s", (locale, expected) => {
     const queryClient = new QueryClient({
       defaultOptions: { queries: { retry: false } },
@@ -717,14 +717,14 @@ describe("execution log header geometry", () => {
       <QueryClientProvider client={queryClient}>
         <ExecutionLogSection issueId="issue-1" identifier="HYCLV-30" />
       </QueryClientProvider>,
-      { locale: "zh-Hans" },
+      { locale: "zh-Hant" },
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "開啟時間軸" }));
+    fireEvent.click(screen.getByRole("button", { name: "開啟時間線" }));
 
     expect(screen.getByRole("dialog")).toBeInTheDocument();
-    expect(screen.getByText("執行紀錄")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /Provider 額度/ }));
+    expect(screen.getByText("執行記錄")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Provider quota|供應商額度/ }));
     expect(screen.getByText(/\+2\.0 pp/)).toBeInTheDocument();
   });
 });

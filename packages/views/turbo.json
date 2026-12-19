@@ -13,6 +13,8 @@
         "$TURBO_ROOT$/docs/theming.md",
         // locales/copy-hygiene.test.ts holds the EE locale files to the same rules.
         "$TURBO_ROOT$/packages/ee/project-folders/locales/*.json",
+        "$TURBO_ROOT$/apps/mobile/lib/i18n/resources.ts",
+        "$TURBO_ROOT$/apps/mobile/locales/**/*.json",
         // rich-content/package-exports.test.ts checks every workspace's export
         // targets; ee's are the only ones outside views' dependencies.
         "$TURBO_ROOT$/apps/*/package.json",

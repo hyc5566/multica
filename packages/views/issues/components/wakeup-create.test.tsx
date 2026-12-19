@@ -42,9 +42,9 @@ vi.mock("../../common/actor-avatar", () => ({ ActorAvatar: () => <span /> }));
 vi.mock("../../common/use-viewing-timezone", () => ({ useViewingTimezone: () => "Asia/Shanghai" }));
 
 async function renderForm(defaultAgentId = "emacs") {
-  renderWithI18n(<WakeupCreate workspaceId="ws" issueId="issue" defaultAgentId={defaultAgentId} />, { locale: "zh-Hans" });
-  fireEvent.click(screen.getByRole("button", { name: "新增喚醒" }));
-  await screen.findByRole("form", { name: "新增喚醒" });
+  renderWithI18n(<WakeupCreate workspaceId="ws" issueId="issue" defaultAgentId={defaultAgentId} />, { locale: "zh-Hant" });
+  fireEvent.click(screen.getByRole("button", { name: "新建喚醒" }));
+  await screen.findByRole("form", { name: "新建喚醒" });
 }
 
 async function chooseCondition(label: string) {
@@ -66,9 +66,9 @@ describe("WakeupCreate", () => {
     const onOpenChange = vi.fn();
     renderWithI18n(
       <WakeupCreate workspaceId="ws" issueId="issue" defaultAgentId="emacs" defaultOpen onOpenChange={onOpenChange} />,
-      { locale: "zh-Hans" },
+      { locale: "zh-Hant" },
     );
-    const form = await screen.findByRole("form", { name: "新增喚醒" });
+    const form = await screen.findByRole("form", { name: "新建喚醒" });
     fireEvent.keyDown(form, { key: "Escape" });
     await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
   });
@@ -77,12 +77,12 @@ describe("WakeupCreate", () => {
     const view = (defaultOpen: boolean) => (
       <WakeupCreate workspaceId="ws" issueId="issue" defaultAgentId="emacs" defaultOpen={defaultOpen} />
     );
-    const { rerender } = renderWithI18n(view(true), { locale: "zh-Hans" });
-    fireEvent.keyDown(await screen.findByRole("form", { name: "新增喚醒" }), { key: "Escape" });
-    await waitFor(() => expect(screen.queryByRole("form", { name: "新增喚醒" })).not.toBeInTheDocument());
+    const { rerender } = renderWithI18n(view(true), { locale: "zh-Hant" });
+    fireEvent.keyDown(await screen.findByRole("form", { name: "新建喚醒" }), { key: "Escape" });
+    await waitFor(() => expect(screen.queryByRole("form", { name: "新建喚醒" })).not.toBeInTheDocument());
     rerender(view(false));
     rerender(view(true));
-    expect(await screen.findByRole("form", { name: "新增喚醒" })).toBeInTheDocument();
+    expect(await screen.findByRole("form", { name: "新建喚醒" })).toBeInTheDocument();
   });
 });
 
@@ -90,14 +90,14 @@ describe("WakeupCreateForm", () => {
   it("says a reply wait for the assignee joins the run a comment already starts", async () => {
     await renderForm();
     await chooseCondition("有人回覆");
-    expect(screen.getByText(/Emacs 是負責人，成員發留言時本來就會被觸發/)).toBeVisible();
+    expect(screen.getByText(/Emacs 是負責人，成員發評論時本來就會被觸發/)).toBeVisible();
   });
 
   it("says nothing when the rule wakes someone other than the assignee", async () => {
     assigneeAgent = "grok";
     await renderForm();
     await chooseCondition("有人回覆");
-    expect(screen.queryByText(/是負責人，成員發留言時本來就會被觸發/)).toBeNull();
+    expect(screen.queryByText(/是負責人，成員發評論時本來就會被觸發/)).toBeNull();
   });
 
   it("asks for a condition before creating anything", async () => {
@@ -112,7 +112,7 @@ describe("WakeupCreateForm", () => {
     await chooseCondition("有人回覆");
     expect(screen.getByRole("radiogroup", { name: "觸發次數" })).toBeVisible();
     expect(screen.getByRole("button", { name: /最多等待: 7 天/ })).toBeVisible();
-    expect(screen.getByRole("button", { name: /逾時後: 喚醒 Emacs 處理/ })).toBeVisible();
+    expect(screen.getByRole("button", { name: /超時後: 喚醒 Emacs 處理/ })).toBeVisible();
     fireEvent.change(screen.getByLabelText("喚醒後要做什麼"), { target: { value: "按回覆繼續實現階段 2" } });
     fireEvent.click(screen.getByRole("radio", { name: "重複喚醒" }));
     // A repeating wait gets a cap on how many runs it may start.
@@ -130,7 +130,7 @@ describe("WakeupCreateForm", () => {
         on_timeout: "wake",
       }),
     );
-    await waitFor(() => expect(screen.queryByRole("form", { name: "新增喚醒" })).toBeNull());
+    await waitFor(() => expect(screen.queryByRole("form", { name: "新建喚醒" })).toBeNull());
   });
 
   it("requires an agent when the issue has no agent assignee", async () => {
@@ -138,20 +138,20 @@ describe("WakeupCreateForm", () => {
     await chooseCondition("在某個時間");
     fireEvent.change(screen.getByLabelText("喚醒後要做什麼"), { target: { value: "看一下 CI" } });
     fireEvent.click(screen.getByRole("button", { name: /建立/ }));
-    expect(screen.getByRole("alert")).toHaveTextContent("請選擇要喚醒的 Agent");
+    expect(screen.getByRole("alert")).toHaveTextContent("請選擇要喚醒的 AI 代理");
   });
 
   it("asks for an agent instead of preselecting an assignee this member cannot run", async () => {
     await renderForm("secret");
-    expect(screen.getByRole("button", { name: /選擇 Agent/ })).toBeVisible();
-    fireEvent.click(screen.getByRole("button", { name: /選擇 Agent/ }));
+    expect(screen.getByRole("button", { name: /選擇 AI 代理/ })).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: /選擇 AI 代理/ }));
     expect(await screen.findByText("Emacs")).toBeVisible();
     expect(screen.queryByText("Secret")).toBeNull();
     fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" });
     await chooseCondition("在某個時間");
     fireEvent.change(screen.getByLabelText("喚醒後要做什麼"), { target: { value: "看一下 CI" } });
     fireEvent.click(screen.getByRole("button", { name: /建立/ }));
-    expect(screen.getByRole("alert")).toHaveTextContent("請選擇要喚醒的 Agent");
+    expect(screen.getByRole("alert")).toHaveTextContent("請選擇要喚醒的 AI 代理");
     expect(create).not.toHaveBeenCalled();
   });
 
@@ -163,9 +163,9 @@ describe("WakeupCreateForm", () => {
     await chooseCondition("在某個時間");
     fireEvent.change(screen.getByLabelText("喚醒後要做什麼"), { target: { value: "看一下 CI" } });
     fireEvent.click(screen.getByRole("button", { name: /建立/ }));
-    expect(await screen.findByRole("alert")).toHaveTextContent("你無權執行這個 Agent");
+    expect(await screen.findByRole("alert")).toHaveTextContent("你無權執行這個 AI 代理");
     expect(screen.getByLabelText("喚醒後要做什麼")).toHaveValue("看一下 CI");
-    expect(screen.getByRole("form", { name: "新增喚醒" })).toBeVisible();
+    expect(screen.getByRole("form", { name: "新建喚醒" })).toBeVisible();
   });
 
   it("does not blame rule management for another refusal on create", async () => {
@@ -197,7 +197,7 @@ describe("WakeupCreateForm", () => {
     fireEvent.click(screen.getByRole("button", { name: /建立/ }));
     expect(await screen.findByRole("alert")).toHaveTextContent("已達上限");
     expect(screen.getByLabelText("喚醒後要做什麼")).toHaveValue("看一下 CI");
-    expect(screen.getByRole("form", { name: "新增喚醒" })).toBeVisible();
+    expect(screen.getByRole("form", { name: "新建喚醒" })).toBeVisible();
   });
 
   it("submits with Cmd+Enter", async () => {

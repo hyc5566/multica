@@ -39,8 +39,10 @@ describe("shared language switch", () => {
   it("offers every supported locale in Settings and the account menu", () => {
     const { result } = renderHook(() => useLanguageSwitch());
 
+    // Taiwan edition: zh-Hans is an upstream copy that resolves to zh-Hant,
+    // so the switcher offers a single Chinese option.
     expect(result.current.options.map(({ value }) => value)).toEqual(
-      [...SUPPORTED_LOCALES],
+      SUPPORTED_LOCALES.filter((locale) => locale !== "zh-Hans"),
     );
     expect(result.current.options.find(({ value }) => value === "ru")).toEqual({
       value: "ru",

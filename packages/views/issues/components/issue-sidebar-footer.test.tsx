@@ -25,7 +25,7 @@ const issue = (patch: Partial<Issue> = {}) =>
 
 describe("IssueSidebarFooter", () => {
   it("says who created the issue for whom, in the reader's own word order", () => {
-    renderWithI18n(<IssueSidebarFooter issue={issue()} />, { locale: "zh-Hans" });
+    renderWithI18n(<IssueSidebarFooter issue={issue()} />, { locale: "zh-Hant" });
     expect(screen.getByTestId("issue-sidebar-footer")).toHaveTextContent("Xeon 代表 Jiayuan 建立於 11月24日");
   });
 

@@ -18,7 +18,7 @@ export function createDesktopLocaleAdapter(systemLocale: string): LocaleAdapter 
       }
     },
     getSystemPreferences() {
-      return systemLocale ? [systemLocale] : [];
+      return systemLocale ? [systemLocale, "zh-Hant"] : ["zh-Hant"];
     },
     persist(locale: SupportedLocale) {
       try {

@@ -2,19 +2,12 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { resources } from "./resources";
 
 const LOCALES_ROOT = path.resolve(__dirname, "../../locales");
 
-function readLocale(locale: string): [string, unknown][] {
-  return fs
-    .readdirSync(path.join(LOCALES_ROOT, locale))
-    .filter((file) => file.endsWith(".json"))
-    .map((file): [string, unknown] => [
-      file,
-      JSON.parse(
-        fs.readFileSync(path.join(LOCALES_ROOT, locale, file), "utf8"),
-      ),
-    ]);
+function readLocale(locale: keyof typeof resources): [string, unknown][] {
+  return Object.entries(resources[locale]).map(([namespace, value]) => [`${namespace}.json`, value]);
 }
 
 function flattenEntries(
@@ -41,7 +34,7 @@ function placeholdersOf(text: string): string[] {
 }
 
 describe("mobile i18n resources", () => {
-  describe.each(["zh-Hans", "zh-Hant"])("%s", (locale) => {
+  describe.each(["zh-Hans", "zh-Hant"] as const)("%s", (locale) => {
     it("has the same namespaces as English", () => {
       const enNamespaces = fs
         .readdirSync(path.join(LOCALES_ROOT, "en"))
@@ -52,6 +45,8 @@ describe("mobile i18n resources", () => {
         .filter((file) => file.endsWith(".json"))
         .sort();
       expect(zhNamespaces).toEqual(enNamespaces);
+      expect(Object.keys(resources[locale]).map((namespace) => `${namespace}.json`).sort())
+        .toEqual(enNamespaces);
     });
 
     it("keeps keys and interpolation placeholders aligned with English", () => {

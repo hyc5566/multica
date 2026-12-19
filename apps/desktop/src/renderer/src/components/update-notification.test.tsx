@@ -107,7 +107,7 @@ function UpdateFlowTree({
   locale = "en",
   extra,
 }: {
-  locale?: "en" | "zh-Hans";
+  locale?: "en" | "zh-Hant";
   extra?: React.ReactNode;
 }) {
   return (
@@ -133,7 +133,7 @@ function UpdateFlowTree({
   );
 }
 
-function renderUpdateFlow(locale: "en" | "zh-Hans" = "en", extra?: React.ReactNode) {
+function renderUpdateFlow(locale: "en" | "zh-Hant" = "en", extra?: React.ReactNode) {
   return render(<UpdateFlowTree locale={locale} extra={extra} />);
 }
 
@@ -801,8 +801,8 @@ describe("UpdateNotification (two-stage bottom-right -> AppRail)", () => {
     expect(cornerCard).toHaveClass("bottom-[var(--chat-launcher-inset)]");
   });
 
-  it("renders localized Chinese copy when the locale is zh-Hans", async () => {
-    renderUpdateFlow("zh-Hans");
+  it("renders localized Chinese copy when the locale is zh-Hant", async () => {
+    renderUpdateFlow("zh-Hant");
     act(() =>
       promptStateListener({
         version: "0.18.2",

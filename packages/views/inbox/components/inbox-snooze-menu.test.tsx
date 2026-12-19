@@ -94,14 +94,14 @@ describe("InboxSnoozeMenu", () => {
   });
 
   it("does not submit an invalid duration and accepts a corrected one by click", async () => {
-    renderWithI18n(<Harness />, { locale: "zh-Hans" });
+    renderWithI18n(<Harness />, { locale: "zh-Hant" });
     const input = await screen.findByRole("textbox");
     fireEvent.change(input, { target: { value: "60 周后" } });
     expect(input).toHaveAttribute("aria-invalid", "true");
     fireEvent.keyDown(input, { key: "Enter" });
     expect(onSnooze).not.toHaveBeenCalled();
     fireEvent.change(input, { target: { value: "2 天后" } });
-    fireEvent.click(screen.getByRole("menuitem", { name: /延後到.*14:20/ }));
+    fireEvent.click(screen.getByRole("menuitem", { name: /延後到.*下午2:20/ }));
     expect(onSnooze).toHaveBeenCalledWith(new Date(2026, 10, 18, 14, 20));
   });
 

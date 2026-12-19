@@ -1,4 +1,6 @@
-import type { LocaleResources } from "@multica/core/i18n";
+import { applyLocaleOverlay, taiwanGlossary, type GlossaryChange } from "@multica/core/i18n/locale-overlay";
+import additions from "./zh-tw/additions.json";
+import overrides from "./zh-tw/overrides.json";
 import zhHantDocs from "./zh-Hant/docs.json";
 import zhHantCommon from "./zh-Hant/common.json";
 import zhHantAuth from "./zh-Hant/auth.json";
@@ -26,7 +28,7 @@ import zhHantUi from "./zh-Hant/ui.json";
 import zhHantSquads from "./zh-Hant/squads.json";
 import zhHantBilling from "./zh-Hant/billing.json";
 
-const resources: LocaleResources = {
+export const zhHantBase = {
   docs: zhHantDocs,
   common: zhHantCommon,
   auth: zhHantAuth,
@@ -55,4 +57,13 @@ const resources: LocaleResources = {
   billing: zhHantBilling,
 };
 
-export default resources;
+export function applyZhHantOverlay(onGlossaryChange?: (change: GlossaryChange) => void) {
+  return applyLocaleOverlay(
+    zhHantBase,
+    { glossary: taiwanGlossary, overrides, additions },
+    onGlossaryChange,
+  );
+}
+
+// The overlay preserves the upstream namespaces and leaf types.
+export default applyZhHantOverlay().resources as typeof zhHantBase;

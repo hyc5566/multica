@@ -375,7 +375,7 @@ describe("IssueAgentHeaderChip", () => {
     mockState.tasks = [makeTask({})];
 
     renderWithI18n(<IssueAgentHeaderChip issueId="issue-1" />, {
-      locale: "zh-Hans",
+      locale: "zh-Hant",
     });
 
     expect(screen.getByText("Walt 在工作")).toBeInTheDocument();
@@ -423,7 +423,7 @@ describe("IssueAgentHeaderChip", () => {
     ];
 
     renderWithI18n(<IssueAgentHeaderChip issueId="issue-1" />, {
-      locale: "zh-Hans",
+      locale: "zh-Hant",
     });
 
     expect(

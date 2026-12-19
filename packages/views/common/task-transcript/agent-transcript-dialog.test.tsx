@@ -325,7 +325,7 @@ describe("AgentTranscriptDialog", () => {
 
   it.each([
     { locale: "en", label: "Agent", model: "Model" },
-    { locale: "zh-Hans", label: "Agent", model: "模型" },
+    { locale: "zh-Hant", label: "AI 代理", model: "模型" },
     { locale: "ja", label: "エージェント", model: "モデル" },
     { locale: "ko", label: "에이전트", model: "모델" },
     { locale: "fr", label: "Agent", model: "Modèle" },
@@ -1105,7 +1105,7 @@ describe("AgentTranscriptDialog — cancel reason", () => {
 
   it("renders a server cancellation reason in the active locale", () => {
     renderDialog(items, {
-      locale: "zh-Hans",
+      locale: "zh-Hant",
       task: {
         ...baseTask,
         status: "cancelled",
@@ -1147,7 +1147,7 @@ describe("AgentTranscriptDialog — cancel reason", () => {
   // absolute path in it) is exactly the leak this issue reported.
   it("keeps the raw diagnostic off the status badge tooltip", () => {
     renderDialog(items, {
-      locale: "zh-Hans",
+      locale: "zh-Hant",
       task: {
         ...baseTask,
         status: "cancelled",
@@ -1188,7 +1188,7 @@ describe("AgentTranscriptDialog — reason vs raw diagnostics", () => {
 
   it("translates both headings and the reason, leaving the raw text verbatim", async () => {
     renderDialog(items, {
-      locale: "zh-Hans",
+      locale: "zh-Hant",
       task: {
         ...baseTask,
         status: "failed",
@@ -1197,7 +1197,7 @@ describe("AgentTranscriptDialog — reason vs raw diagnostics", () => {
       },
     });
 
-    await userEvent.click(screen.getByRole("button", { name: "執行詳細資訊" }));
+    await userEvent.click(screen.getByRole("button", { name: "執行詳情" }));
 
     expect(screen.getByText("原始診斷")).toBeInTheDocument();
     expect(screen.queryByText("Technical details")).not.toBeInTheDocument();

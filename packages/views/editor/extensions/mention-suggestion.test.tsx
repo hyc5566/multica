@@ -16,11 +16,14 @@ import enAuth from "../../locales/en/auth.json";
 import enSettings from "../../locales/en/settings.json";
 import enEditor from "../../locales/en/editor.json";
 import enIssues from "../../locales/en/issues.json";
-import zhCommon from "../../locales/zh-Hans/common.json";
-import zhAuth from "../../locales/zh-Hans/auth.json";
-import zhSettings from "../../locales/zh-Hans/settings.json";
-import zhEditor from "../../locales/zh-Hans/editor.json";
-import zhIssues from "../../locales/zh-Hans/issues.json";
+
+import zhHant from "../../locales/zh-Hant";
+
+const zhCommon = zhHant["common"];
+const zhAuth = zhHant["auth"];
+const zhSettings = zhHant["settings"];
+const zhEditor = zhHant["editor"];
+const zhIssues = zhHant["issues"];
 
 const TEST_RESOURCES = {
   en: {
@@ -30,7 +33,7 @@ const TEST_RESOURCES = {
     editor: enEditor,
     issues: enIssues,
   },
-  "zh-Hans": {
+  "zh-Hant": {
     common: zhCommon,
     auth: zhAuth,
     settings: zhSettings,
@@ -49,7 +52,7 @@ function I18nWrapper({ children }: { children: ReactNode }) {
 
 function ZhI18nWrapper({ children }: { children: ReactNode }) {
   return (
-    <I18nProvider locale="zh-Hans" resources={TEST_RESOURCES}>
+    <I18nProvider locale="zh-Hant" resources={TEST_RESOURCES}>
       {children}
     </I18nProvider>
   );
@@ -103,6 +106,7 @@ import {
   type MentionItem,
 } from "./mention-suggestion";
 import { recordMentionUsage } from "./mention-recency";
+
 
 function fakeQc(data: {
   members?: Array<{ user_id: string; name: string; role?: string }>;
@@ -1007,7 +1011,7 @@ describe("createMentionSuggestion", () => {
       </ZhI18nWrapper>,
     );
 
-    expect(screen.getByText("Agent")).toBeInTheDocument();
+    expect(screen.getByText("AI 代理")).toBeInTheDocument();
     expect(screen.getByText("小隊")).toBeInTheDocument();
     expect(screen.queryByText("智慧體")).not.toBeInTheDocument();
     expect(screen.queryByText("Squad")).not.toBeInTheDocument();
@@ -1956,13 +1960,13 @@ describe("MentionList cancelled demotion", () => {
 
       render(<ZhI18nWrapper><MentionList items={items} query="" command={vi.fn()} /></ZhI18nWrapper>);
 
-      expect(headings()).toEqual(["最近", "Agent"]);
+      expect(headings()).toEqual(["最近", "AI 代理"]);
       const xeonBtn = screen.getByText("Xeon").closest("button")!;
       const lambdaBtn = screen.getByText("Lambda").closest("button")!;
       const squadBtn = screen.getByText("JSquad").closest("button")!;
 
-      expect(xeonBtn.textContent).toContain("Agent");
-      expect(lambdaBtn.textContent).not.toContain("Agent");
+      expect(xeonBtn.textContent).toContain("AI 代理");
+      expect(lambdaBtn.textContent).not.toContain("AI 代理");
       expect(squadBtn.textContent).toContain("小隊");
     });
 

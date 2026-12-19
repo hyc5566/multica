@@ -21,7 +21,7 @@ const reply = { id: "w", kind: "event", mode: "once", event_types: ["comment.cre
 function helpers() {
   const { result } = renderHook(() => ({ t: useT("issues").t, text: useWakeupText() }), {
     wrapper: ({ children }) => (
-      <I18nProvider locale="zh-Hans" resources={getTestResources("zh-Hans")}>
+      <I18nProvider locale="zh-Hant" resources={getTestResources("zh-Hant")}>
         {children}
       </I18nProvider>
     ),
@@ -34,7 +34,7 @@ describe("wakeup timeline entries", () => {
     const { t, text } = helpers();
     const read = (e: TimelineEntry) => formatWakeupActivity(e, t, text, getActorName);
     expect(read(entry("wakeup_created", { wakeup: reply }, { actor_type: "agent", actor_id: "a" }))).toBe(
-      "新增了喚醒：當此任務有新留言時（由 Jiayuan 觸發）喚醒 Emacs",
+      "新增了喚醒：當此任務有新評論時（由 Jiayuan 觸發）喚醒 Emacs",
     );
     expect(read(entry("wakeup_triggered", { wakeup: { ...reply, condition: { type: "pull_request", event: "checks_finished" } } }))).toBe(
       "當關聯 PR 的 CI 結束時，喚醒了 Emacs",
@@ -64,24 +64,24 @@ describe("wakeup timeline entries", () => {
       "第 1 階段的 2 個子任務已全部結束，Emacs 正在處理，未重複喚醒",
     );
     expect(read(entry("wakeup_triggered", { wakeup: reply, outcome: "merged" }))).toBe(
-      "當此任務有新留言時（由 Jiayuan 觸發），併入了 Emacs 待開始的執行",
+      "當此任務有新評論時（由 Jiayuan 觸發），併入了 Emacs 待開始的執行",
     );
     expect(read(entry("wakeup_triggered", { wakeup: reply, outcome: "acknowledged" }))).toBe(
-      "當此任務有新留言時（由 Jiayuan 觸發），由 Emacs 自己觸發，未重複喚醒",
+      "當此任務有新評論時（由 Jiayuan 觸發），由 Emacs 自己觸發，未重複喚醒",
     );
-    expect(read(entry("wakeup_timed_out", { wakeup: reply, woke: true }))).toContain("喚醒了 Emacs 處理逾時");
+    expect(read(entry("wakeup_timed_out", { wakeup: reply, woke: true }))).toContain("喚醒了 Emacs 處理超時");
     expect(read(entry("wakeup_paused", { wakeup: reply, reason: "loop" }))).toBe("已暫停：與其他喚醒規則互相觸發");
     expect(read(entry("wakeup_checkin", { wakeup: reply, note: "進度 72%" }, { actor_type: "agent", actor_id: "g", coalesced_count: 3 }))).toBe(
       "靜默檢查 3 次 · 最近一次：進度 72%",
     );
     expect(read(entry("wakeup_disabled", { wakeup: reply }, { actor_type: "member", actor_id: "u" }))).toBe(
-      "停用了喚醒規則：當此任務有新留言時（由 Jiayuan 觸發） · 喚醒 Emacs",
+      "停用了喚醒規則：當此任務有新評論時（由 Jiayuan 觸發） · 喚醒 Emacs",
     );
     expect(read(entry("wakeup_enabled", { wakeup: reply }, { actor_type: "member", actor_id: "u" }))).toBe(
-      "啟用了喚醒規則：當此任務有新留言時（由 Jiayuan 觸發） · 喚醒 Emacs",
+      "啟用了喚醒規則：當此任務有新評論時（由 Jiayuan 觸發） · 喚醒 Emacs",
     );
     expect(read(entry("wakeup_deleted", { wakeup: reply }, { actor_type: "member", actor_id: "u" }))).toBe(
-      "刪除了喚醒規則：當此任務有新留言時（由 Jiayuan 觸發） · 喚醒 Emacs",
+      "刪除了喚醒規則：當此任務有新評論時（由 Jiayuan 觸發） · 喚醒 Emacs",
     );
   });
 

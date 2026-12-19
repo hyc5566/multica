@@ -431,9 +431,9 @@ describe("buildDaemonTrayMenuTemplate", () => {
       }),
     );
 
-    expect(items.some((i) => i.label?.includes("收件箱"))).toBe(false);
+    expect(items.some((i) => i.label?.includes("收件匣"))).toBe(false);
 
-    const recentItem = items.find((i) => i.label === "最近运行");
+    const recentItem = items.find((i) => i.label === "最近執行");
     expect(recentItem).toBeDefined();
     const submenu = recentItem?.submenu as MenuItemConstructorOptions[];
     expect(submenu).toHaveLength(3);
@@ -443,10 +443,10 @@ describe("buildDaemonTrayMenuTemplate", () => {
     });
     expect(submenu[1]).toMatchObject({
       label: "MUL-10912 · CSV export formatting",
-      sublabel: "Emacs · 失败 · 42s",
+      sublabel: "Emacs · 失敗 · 42s",
     });
     expect(submenu[2]).toMatchObject({
-      label: "对话会话",
+      label: "對話工作階段",
       sublabel: "Lambda · 已取消",
     });
 
@@ -527,8 +527,8 @@ describe("buildDaemonTrayMenuTemplate", () => {
       }),
     );
 
-    const startItem = items.find((i) => i.label === "启动本地 Daemon");
-    const updateItem = items.find((i) => i.label === "重启以安装更新 (v0.15.0)…");
+    const startItem = items.find((i) => i.label === "啟動本機 Daemon");
+    const updateItem = items.find((i) => i.label === "重新啟動以更新 (v0.15.0)…");
     expect(startItem).toBeDefined();
     expect(updateItem).toBeDefined();
     startItem?.click?.({} as Electron.MenuItem, undefined, {} as Electron.KeyboardEvent);
@@ -552,8 +552,8 @@ describe("stopDaemonConfirmationOptions", () => {
 
     const zh = stopDaemonConfirmationOptions("zh-Hans", 1);
     expect(zh).toMatchObject({
-      title: "停止本地 Daemon",
-      message: "当前有 1 个任务正在此设备上运行。",
+      title: "停止本機 Daemon",
+      message: "目前有 1 個任務正在此裝置上執行。",
       buttons: ["取消", "仍然停止"],
     });
   });
@@ -648,13 +648,13 @@ describe("setupDaemonTray", () => {
     controller.setUnreadInboxCount(3);
     expect(tray.setContextMenu).toHaveBeenCalledTimes(3);
     expect(
-      tray.menu?.template.some((i) => i.label === "收件箱（3 条未读）"),
+      tray.menu?.template.some((i) => i.label === "收件匣（3 則未讀）"),
     ).toBe(true);
     expect(
       tray.menu?.template.some((i) => i.label === "MUL-10965 · Fix macOS menu bar"),
     ).toBe(true);
     expect(
-      tray.menu?.template.some((i) => i.label === "最近运行"),
+      tray.menu?.template.some((i) => i.label === "最近執行"),
     ).toBe(true);
 
     // Clearing active tasks clears the macOS title.

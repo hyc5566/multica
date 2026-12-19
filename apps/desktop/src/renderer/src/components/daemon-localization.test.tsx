@@ -42,7 +42,7 @@ function installDaemonAPI(status: DaemonStatus) {
 
 function renderInTaiwanChinese(element: ReactNode) {
   return render(
-    <I18nProvider locale="zh-Hans" resources={RESOURCES}>
+    <I18nProvider locale="zh-Hant" resources={RESOURCES}>
       {element}
     </I18nProvider>,
   );
@@ -52,7 +52,7 @@ beforeEach(() => {
   emitLogLine = () => {};
 });
 
-describe("Desktop daemon localization with real zh-Hans resources", () => {
+describe("Desktop daemon localization with real zh-Hant resources", () => {
   it("lets the locale own the externally managed sentence ending", async () => {
     installDaemonAPI({ state: "running", externallyManaged: true });
 
@@ -67,11 +67,11 @@ describe("Desktop daemon localization with real zh-Hans resources", () => {
     expect(command.closest("p")).toHaveTextContent(/multica daemon stop。$/);
   });
 
-  it("shows the pinned protocol warning in Traditional Chinese", async () => {
+  it("shows the pinned protocol warning in the Traditional Chinese UI", async () => {
     installDaemonAPI({ state: "running", externallyManaged: true, pinnedDaemon: true, incompatibleDaemon: true });
     renderInTaiwanChinese(<DaemonSettingsTab />);
-    expect(await screen.findByRole("alert")).toHaveTextContent("獨立守護程序與此桌面應用程式不相容，請更新應用程式或守護程序。");
-    expect(screen.getByText("此守護程序由外部獨立管理。")).toBeInTheDocument();
+    expect(await screen.findByRole("alert")).toHaveTextContent("The independent daemon is incompatible with this Desktop app. Update the app or daemon.");
+    expect(screen.getByText("This daemon is managed independently.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "啟動" })).toBeDisabled();
   });
 
@@ -88,15 +88,15 @@ describe("Desktop daemon localization with real zh-Hans resources", () => {
     installDaemonAPI({ state: "running", profile: "desktop-local", activeTaskCount: 1, codexInheritUserHooks: false });
     renderInTaiwanChinese(<DaemonSettingsTab />);
     const toggle = await waitFor(() => {
-      const row = screen.getByRole("switch", { name: "繼承 Codex 使用者級 Hooks" });
+      const row = screen.getByRole("switch", { name: "繼承 Codex 使用者層級 Hooks" });
       expect(row).not.toHaveAttribute("data-disabled");
       return row;
     });
     fireEvent.click(toggle);
-    expect(await screen.findByText(/待守護程序空閒後重啟生效/)).toBeInTheDocument();
+    expect(await screen.findByText(/待常駐程式閒置後重新啟動即可套用/)).toBeInTheDocument();
     expect(window.daemonAPI.codexHooks).toHaveBeenCalledWith("desktop-local", true);
     expect(toggle).toHaveAttribute("aria-checked", "true");
-    expect(screen.queryByRole("button", { name: /重啟/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /重新啟動/ })).not.toBeInTheDocument();
     expect(window.daemonAPI.restart).not.toHaveBeenCalled();
   });
 
@@ -105,12 +105,12 @@ describe("Desktop daemon localization with real zh-Hans resources", () => {
     vi.mocked(window.daemonAPI.codexHooks).mockResolvedValue({ enabled: true, managed: true });
     renderInTaiwanChinese(<DaemonSettingsTab />);
     expect(await screen.findByText("MULTICA_CODEX_INHERIT_USER_HOOKS")).toBeInTheDocument();
-    const toggle = screen.getByRole("switch", { name: "繼承 Codex 使用者級 Hooks" });
+    const toggle = screen.getByRole("switch", { name: "繼承 Codex 使用者層級 Hooks" });
     expect(toggle).toHaveAttribute("data-disabled");
     expect(toggle).toHaveAttribute("aria-checked", "true");
   });
 
-  it("renders repeated log messages with straight double quotes", async () => {
+  it("renders repeated log messages with Traditional Chinese quotation marks", async () => {
     installDaemonAPI({ state: "running" });
     renderInTaiwanChinese(
       <DaemonPanel
@@ -127,7 +127,7 @@ describe("Desktop daemon localization with real zh-Hans resources", () => {
     });
 
     expect(
-      await screen.findByText('另有 1 條"poll complete"——點選展開'),
+      await screen.findByText('另有 1 條「poll complete」——點選展開'),
     ).toBeInTheDocument();
   });
 });

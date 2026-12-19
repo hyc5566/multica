@@ -1,4 +1,6 @@
 import type { LocaleResources } from "@multica/core/i18n";
+import { applyLocaleOverlay } from "@multica/core/i18n/locale-overlay";
+import additions from "./zh-tw/additions.zh-Hans.json";
 import zhHansDocs from "./zh-Hans/docs.json";
 import zhHansCommon from "./zh-Hans/common.json";
 import zhHansAuth from "./zh-Hans/auth.json";
@@ -55,4 +57,4 @@ const resources: LocaleResources = {
   billing: zhHansBilling,
 };
 
-export default resources;
+export default applyLocaleOverlay(resources, { additions }).resources;

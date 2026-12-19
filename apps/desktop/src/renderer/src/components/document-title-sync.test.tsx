@@ -39,7 +39,7 @@ beforeEach(() => {
 describe("DocumentTitleSync", () => {
   it("writes the localized page title and follows a language switch", async () => {
     const qc = makeClient();
-    const { rerender } = render(tree(qc, "zh-Hans", "/acme/projects"));
+    const { rerender } = render(tree(qc, "zh-Hant", "/acme/projects"));
     await waitFor(() => expect(document.title).toBe("專案"));
 
     rerender(tree(qc, "ja", "/acme/projects"));
@@ -48,7 +48,7 @@ describe("DocumentTitleSync", () => {
 
   it("uses the localized type label while a resource loads, then its name", async () => {
     const qc = makeClient();
-    render(tree(qc, "zh-Hans", "/acme/issues/MUL-1"));
+    render(tree(qc, "zh-Hant", "/acme/issues/MUL-1"));
     await waitFor(() => expect(document.title).toBe("任務"));
 
     qc.setQueryData(issueDetailOptions("ws1", "MUL-1").queryKey, {
@@ -61,7 +61,7 @@ describe("DocumentTitleSync", () => {
   });
 
   it("localizes creation flows", async () => {
-    render(tree(makeClient(), "zh-Hans", "/acme/agents/new/manual"));
+    render(tree(makeClient(), "zh-Hant", "/acme/agents/new/manual"));
     await waitFor(() => expect(document.title).toBe("建立 AI 代理"));
   });
 });
