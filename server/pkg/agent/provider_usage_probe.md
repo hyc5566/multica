@@ -9,24 +9,49 @@ Supported providers:
 | Provider | Local credential | Direct endpoint |
 |---|---|---|
 | Claude Code | `~/.claude/.credentials.json` (or `CLAUDE_CONFIG_DIR`), then macOS Keychain `Claude Code-credentials` | `https://api.anthropic.com/api/oauth/usage` |
-| Antigravity | macOS Keychain or `~/.gemini/...` OAuth files | `https://daily-cloudcode-pa.googleapis.com/v1internal:retrieveUserQuotaSummary` |
+| Antigravity | macOS Keychain `gemini` / `antigravity-unified` (then `antigravity`), `~/.gemini/antigravity-cli/agy-hud-token.json`, then `~/.gemini/antigravity-cli/antigravity-oauth-token*` | `https://daily-cloudcode-pa.googleapis.com/v1internal:retrieveUserQuotaSummary` |
 | Codex | `~/.codex/auth.json` (or `CODEX_HOME`) | `https://chatgpt.com/backend-api/wham/usage` |
 
 These endpoints are provider-owned client backends rather than a stable public
 quota API contract. Schema changes fail closed with a credential-free error;
 the probe never substitutes a local usage cache and labels it fresh.
 
-Antigravity uses explicit quota-summary groups/buckets: Google `gemini-5h` /
-`gemini-weekly`, the shared Claude/GPT pool `3p-5h` / `3p-weekly`, and the
-weekly-only Argon group (`gemini-argon-*`). A group's
-`Models within this group: ...` description becomes the window's `models`
-list; any other description is a plan note and is dropped.
-`remainingFraction` is remaining, not used; `window` identifies the period.
-Disabled, missing, invalid or amount-based values never become percentages.
-Do not infer periods from reset timestamps or fill a missing window with 100%.
+Antigravity credentials: agy 1.5.30 renamed its native credential to
+`antigravity-oauth-token-unified` (Keychain account `antigravity-unified`).
+The probe considers every `antigravity-oauth-token*` file but only selects one
+whose JSON holds an OAuth access token, preferring `-unified` over the legacy
+name; files such as `antigravity-oauth-token-unified-session` are ignored. The
+renewal hint reads the same selected file.
+
+Antigravity publishes two summary formats:
+
+- Per-model (current): one "All Models" group whose buckets are individual
+  models with only `remainingFraction`. The group description names three pools (Gemini
+  Pro, Gemini Flash, Claude/GPT), each with a 5-hour and a weekly cap, and
+  says each model shows the cap closest to being reached. The probe groups
+  `claude-*` / `gpt-*` into `pool-3p`, Gemini IDs containing `flash` into
+  `pool-gemini-flash`, other Gemini IDs into `pool-gemini-pro`, and reports
+  each pool's lowest remaining value with the member display names as
+  `models`. A model outside these families stays an independent window and
+  marks the snapshot partial. When the closest bucket has a `resetTime`, a
+  reset within 5 hours is reported as the 5-hour cap and one within a week as
+  the weekly cap; without it no period is invented.
+- Legacy explicit windows: Google `gemini-5h` / `gemini-weekly`, the shared
+  Claude/GPT pool `3p-5h` / `3p-weekly`, and the weekly-only Argon group
+  (`gemini-argon-*`). A group's `Models within this group: ...` description
+  becomes the window's `models` list; any other description is a plan note and
+  is dropped. `window` identifies the period. This parser is kept in case
+  Google returns to this format.
+
+`remainingFraction` is remaining, not used. Disabled, missing, invalid or
+amount-based values never become percentages, and a missing window is never
+filled with 100%.
 See [source evidence and rebuild rules](../../../docs/agy-quota.zh-tw.md).
 
-Send the agy CLI User-Agent (`antigravity/cli/<version> (aidev_client; ...)`)
+Send the agy CLI User-Agent (`antigravity/cli/<version> (aidev_client; ...)`),
+where `<version>` comes from `--version` of the daemon's registered agy
+executable (`MULTICA_ANTIGRAVITY_CLI_PATH`, else `agy` on `PATH`) and falls
+back to the bundled default when it cannot be read,
 to the `daily-cloudcode-pa.googleapis.com` host. Google omits every Gemini
 group for a generic IDE identity on either host, returning only the 3p group.
 agy itself only calls the daily host, so the production host's summary never
@@ -58,8 +83,10 @@ the fixed provider HTTPS endpoints, not to the daemon's Server transport.
 Codex responses without any usable numeric quota window are probe errors, not
 successful empty snapshots, so callers retain the last successful observation.
 
-The probe requires Python 3. It uses only the Python standard library. It does
-not execute `claude`, `agy`, `codex`, or any other agent executable.
+The probe requires Python 3. It uses only the Python standard library. Apart
+from `agy --version` (bounded to 5 seconds, no sign-in, no network, no model
+turn), it does not execute `claude`, `agy`, `codex`, or any other agent
+executable.
 
 ## Local request limit
 

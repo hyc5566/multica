@@ -264,6 +264,30 @@ describe("AgentUsageSummary Antigravity", () => {
     expect(current[0]).toHaveTextContent("Gemini 4 Argon");
     expect(current[0]?.querySelector("[data-quota-models]")).toBeNull();
   });
+  it("renders the three closest-limit pools with Taiwan copy", async () => {
+    snapshot = { ...snapshot, provider: "antigravity", windows: [
+      { id: "pool-gemini-pro", group: "Gemini Pro", label: "Closest limit", unit: "percent",
+        models: ["Gemini 4 Neon (High)", "Gemini 3.1 Pro (High)"], used_percent: 60, remaining_percent: 40 },
+      { id: "pool-gemini-flash", group: "Gemini Flash", label: "Closest limit", unit: "percent",
+        models: ["Gemini 3.8 Flash (Medium)"], used_percent: 5, remaining_percent: 95,
+        window_duration_mins: 300, resets_at: "2099-01-01T00:00:00Z" },
+      { id: "pool-3p", group: "Claude / GPT", label: "Closest limit", unit: "percent",
+        models: ["Claude Opus 5.5 (Max)"], used_percent: 75, remaining_percent: 25 },
+    ] };
+    mountSummary("antigravity", "gemini-3.8-flash-high", "zh-Hans");
+    await screen.findByText("剩餘 40%");
+    expect(screen.getByText(zhAgents.detail.usage.antigravity_gemini_pro)).toBeInTheDocument();
+    expect(screen.getByText(zhAgents.detail.usage.antigravity_gemini_flash)).toBeInTheDocument();
+    expect(screen.getByText(zhAgents.detail.usage.antigravity_third_party)).toBeInTheDocument();
+    expect(screen.getAllByText(zhAgents.detail.usage.window_closest)).toHaveLength(2);
+    expect(screen.getByText(zhAgents.detail.usage.window_closest_5h)).toBeInTheDocument();
+    expect(screen.queryByText(zhAgents.detail.usage.window_5h)).not.toBeInTheDocument();
+    expect(screen.getByText(zhAgents.detail.usage.antigravity_closest_hint)).toBeInTheDocument();
+    expect(screen.getByText("Gemini 4 Neon (High), Gemini 3.1 Pro (High)")).toBeInTheDocument();
+    const current = document.querySelectorAll('[data-current-model-usage="true"]');
+    expect(current).toHaveLength(1);
+    expect(current[0]).toHaveTextContent(zhAgents.detail.usage.antigravity_gemini_flash);
+  });
   it("shows unavailable and expired windows without inventing percentages", async () => {
     snapshot = { ...snapshot, provider: "antigravity", status: "partial", windows: [
       { ...codexWindows[0]!, id: "gemini-5h", group: "Gemini Models", resets_at: "2020-01-01T00:00:00Z" },

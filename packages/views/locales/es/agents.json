@@ -189,6 +189,12 @@
       "window_weekly": "Límite semanal",
       "antigravity_google": "Modelos de Google · cuota compartida",
       "antigravity_third_party": "Claude / GPT · cuota compartida",
+      "antigravity_gemini_pro": "Gemini Pro · cuota compartida",
+      "antigravity_gemini_flash": "Gemini Flash · cuota compartida",
+      "window_closest": "Límite más cercano (5 horas o semanal)",
+      "window_closest_5h": "Límite de 5 horas · el más cercano",
+      "window_closest_weekly": "Límite semanal · el más cercano",
+      "antigravity_closest_hint": "Cada grupo tiene un límite de 5 horas y otro semanal. Google solo informa el que está más cerca de agotarse, y cada tarjeta muestra cuánto queda de ese límite.",
       "window_value_unavailable": "La fuente no proporcionó un porcentaje utilizable.",
       "resets": "Se restablece {{when}}",
       "reset_unknown": "Hora de restablecimiento no disponible"

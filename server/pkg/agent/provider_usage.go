@@ -63,13 +63,14 @@ func RefreshAntigravityCredential(ctx context.Context, runtimeCmd Command) bool 
 }
 
 // ProbeProviderUsage runs the bundled deterministic direct-HTTP probe. The
-// helper reads the runtime user's local OAuth credential and never starts an
-// agent CLI, creates a model turn, or returns credential material.
+// helper reads the runtime user's local OAuth credential and never creates a
+// model turn, asks an agent to interpret provider output, or returns
+// credential material.
 //
-// The Command argument is retained for source compatibility with older daemon
-// callers. It is deliberately ignored: provider usage must not depend on an
-// agent executable or ask an agent to interpret provider output.
-func ProbeProviderUsage(ctx context.Context, provider string, _ Command) ProviderUsage {
+// For Antigravity, a non-empty runtimeCmd.Path names the registered agy
+// executable; the probe only runs its `--version` to send the same client
+// identity agy uses. Other providers ignore the command.
+func ProbeProviderUsage(ctx context.Context, provider string, runtimeCmd Command) ProviderUsage {
 	now := time.Now().UTC()
 	provider = strings.ToLower(strings.TrimSpace(provider))
 	switch provider {
@@ -83,7 +84,11 @@ func ProbeProviderUsage(ctx context.Context, provider string, _ Command) Provide
 			Message:    "This runtime does not expose a supported account-quota source.",
 		}
 	}
-	usage, err := runProviderUsageProbe(ctx, provider)
+	cliPath := ""
+	if provider == "antigravity" {
+		cliPath = strings.TrimSpace(runtimeCmd.Path)
+	}
+	usage, err := runProviderUsageProbe(ctx, provider, cliPath)
 	if err != nil {
 		return ProviderUsage{
 			Provider:   provider,
@@ -96,7 +101,7 @@ func ProbeProviderUsage(ctx context.Context, provider string, _ Command) Provide
 	return usage
 }
 
-func runProviderUsageProbe(ctx context.Context, provider string) (ProviderUsage, error) {
+func runProviderUsageProbe(ctx context.Context, provider, cliPath string) (ProviderUsage, error) {
 	python, err := providerUsagePython()
 	if err != nil {
 		return ProviderUsage{}, err
@@ -106,6 +111,9 @@ func runProviderUsageProbe(ctx context.Context, provider string) (ProviderUsage,
 	cmd := osexec.CommandContext(probeCtx, python, "-", provider)
 	cmd.Stdin = strings.NewReader(providerUsageProbeScript)
 	cmd.Stderr = io.Discard
+	if cliPath != "" {
+		cmd.Env = append(os.Environ(), "MULTICA_ANTIGRAVITY_CLI_PATH="+cliPath)
+	}
 	raw, err := cmd.Output()
 	if err != nil {
 		return ProviderUsage{}, err

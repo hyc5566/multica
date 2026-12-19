@@ -205,6 +205,12 @@
       "window_weekly": "Недельный лимит",
       "antigravity_google": "Модели Google · общий пул",
       "antigravity_third_party": "Claude / GPT · общий пул",
+      "antigravity_gemini_pro": "Gemini Pro · общий пул",
+      "antigravity_gemini_flash": "Gemini Flash · общий пул",
+      "window_closest": "Ближайший лимит (5 часов или неделя)",
+      "window_closest_5h": "Лимит на 5 часов · ближайший",
+      "window_closest_weekly": "Недельный лимит · ближайший",
+      "antigravity_closest_hint": "У каждого пула есть лимит на 5 часов и недельный лимит. Google сообщает только тот, что ближе к исчерпанию, и карточка показывает его остаток.",
       "window_value_unavailable": "Источник не предоставил корректное значение в процентах.",
       "resets": "Сброс {{when}}",
       "reset_unknown": "Время сброса неизвестно"
