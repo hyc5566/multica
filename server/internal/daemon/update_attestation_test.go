@@ -17,14 +17,15 @@ import (
 
 func TestUpdateAttestationHealthCountsAcknowledgedHeartbeats(t *testing.T) {
 	d, _ := pendingWorkHintDaemon(t, func(w http.ResponseWriter, _ *http.Request) {
-		w.Write([]byte(`{"runtime_id":"rt-1","status":"ok"}`))
+		w.Write([]byte(`{"status":"ok","runtimes":[{"runtime_id":"rt-1","status":"ok"}]}`))
 	})
 	d.wsHBLastAck = make(map[string]time.Time)
-	d.workspaces = map[string]*workspaceState{}
+	d.workspaces = map[string]*workspaceState{"ws-1": {runtimeIDs: []string{"rt-1"}}}
 	d.updateAttestation.binarySHA256 = strings.Repeat("a", 64)
-	d.runHeartbeatTick(context.Background(), "rt-1")
+	state := &heartbeatRoundState{interval: d.cfg.HeartbeatInterval}
+	d.runHeartbeatRound(context.Background(), state)
 	d.recordWSHeartbeatAck("rt-1")
-	d.runHeartbeatTick(context.Background(), "rt-1") // WS freshness skips HTTP
+	d.runHeartbeatRound(context.Background(), state) // WS freshness skips HTTP
 	start := time.Now().UTC().Truncate(time.Second)
 	r := httptest.NewRecorder()
 	d.healthHandler(start).ServeHTTP(r, httptest.NewRequest("GET", "/health", nil))

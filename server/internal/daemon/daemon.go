@@ -5283,6 +5283,7 @@ func (d *Daemon) handleHeartbeatBatchResponse(ctx context.Context, resp *Heartbe
 			// coalesces callers and uses the daemon root context.
 			go d.handleRuntimeGone(ack.RuntimeID)
 		case ack.Status == "ok":
+			d.updateAttestation.recordHeartbeat(ack.RuntimeID)
 			d.handleHeartbeatActions(ctx, ack.RuntimeID, ack)
 		default:
 			d.logger.Warn("heartbeat refused", "runtime_id", ack.RuntimeID, "status", ack.Status)

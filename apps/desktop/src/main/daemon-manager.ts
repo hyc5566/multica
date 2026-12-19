@@ -831,6 +831,7 @@ async function fetchHealth(): Promise<DaemonStatus> {
     return { state: "stopped", externallyManaged: pinned, pinnedDaemon: pinned };
   }
 
+  externalDaemonObserved = externallyManaged;
   return {
     state: "running",
     pid: data.pid,
