@@ -997,7 +997,7 @@
     "where": "在改\"{{section}}\"",
     "more_other": "還有 {{count}} 人：{{names}}",
     "name_separator": "、",
-    "jump_hint": "點名字跳到對方的遊標"
+    "jump_hint": "點名字跳到對方的游標"
   },
   "agent_live": {
     "is_working": "{{name}} 在工作",

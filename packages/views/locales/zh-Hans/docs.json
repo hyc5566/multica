@@ -174,12 +174,12 @@
     "private": "僅自己",
     "private_title": "僅自己可見",
     "private_description": "仅你本人及你授权运行的智能体可查看、评论与编辑此文档。",
-    "publish_to_workspace": "發佈到工作區",
-    "publish_destination": "發佈到工作區位置",
-    "publish_confirm_button": "發佈到工作區",
+    "publish_to_workspace": "發布到工作區",
+    "publish_destination": "發布到工作區位置",
+    "publish_confirm_button": "發布到工作區",
     "publish_confirm_into": "发布到\"{{folder}}\"",
     "publish_note": "发布后工作区所有成员均可查看与编辑，原文档链接与历史记录将完整保留。",
-    "publish_dialog_title": "將\"{{title}}\"發佈到工作區？",
+    "publish_dialog_title": "將\"{{title}}\"發布到工作區？",
     "publish_folder_dialog_title": "将文件夹\"{{title}}\"发布到工作区？",
     "publish_folder_note": "此文件夹及其中的全部文档都将对工作区所有成员可见并可编辑。",
     "make_private": "移至僅自己",
@@ -188,7 +188,7 @@
     "make_private_folder_title": "将文件夹\"{{title}}\"转为仅自己可见？",
     "make_private_folder_description": "此文件夹及其中的全部文档都将转为仅自己可见，其他正在协作的成员将立即断开连接。",
     "make_private_confirm": "移至僅自己",
-    "published_toast": "已發佈到工作區",
+    "published_toast": "已發布到工作區",
     "made_private_toast": "已轉為僅自己可見"
   }
 }
