@@ -24,7 +24,7 @@ App 與獨立 CLI 的 daemon 恢復工作樹需要 Git 2.40 以上。安裝或�
 1. 從 GitHub Release 下載 `multica-desktop-<version>-mac-arm64.zip`，核對 SHA-256，解壓縮後安裝 App。
 2. 預設連到 `https://10.1.24.90:45671`，繁體中文介面保留英文 Agent 用語，可切換英文。
 3. App 隨包提供公開 CA：Node 主程序、Chromium 及內嵌 Go CLI 都處理 LAN 信任，保留公用 CA，不修改系統信任、不關閉 TLS 驗證。Chromium 的憑證例外僅限固定 s90 入口，另外以 Node TLS 完整驗證鏈／主機名／效期並比對同一 leaf。
-4. 使用自己的 Email 收取一次性驗證碼，建立／加入自己的工作區。15 分鐘效期需要搭配本次 Server 版本與已設定寄信服務；舊 Server 不會因安裝新版 App 自動更新。
+4. 使用自己的 Email 收取一次性驗證碼，建立／加入自己的工作區。10 分鐘效期需要搭配本分支的 Server 版本與已設定寄信服務；舊 Server 不會因安裝新版 App 自動更新。
 5. 設定中手動啟動 daemon。使用 App 內嵌同版本 CLI，不需要 terminal PATH；不回退下載官方 CLI。
 6. 偵測本機 Codex、Claude Code、Antigravity（agy）、Hermes；AI 工具須各自安裝與登入，測試一個實際 Agent 議題。
 7. 刪除目前 Desktop token 時提供重新產生確認：先建立新 token、讓 daemon 使用並驗證，再撤銷舊 token。取消保留原狀；有執行中任務或無法確認 daemon 狀態時不強制輪替。失敗顯示原因、保留可恢復狀態。
@@ -125,7 +125,7 @@ bash install.sh --login
 
 ## 寄信與新使用者驗收
 
-管理員須設定公司 SMTP 或既有 Resend；`SMTP_HOST`、`SMTP_PORT`、`SMTP_USERNAME`、`SMTP_PASSWORD`、`SMTP_FROM_EMAIL`、`SMTP_TLS` 使用既有設定。密碼只進安全設定管道。驗證碼 15 分鐘有效、使用後失效，重寄／錯誤次數／過期均須驗證。
+管理員須設定公司 SMTP 或既有 Resend；`SMTP_HOST`、`SMTP_PORT`、`SMTP_USERNAME`、`SMTP_PASSWORD`、`SMTP_FROM_EMAIL`、`SMTP_TLS` 使用既有設定。密碼只進安全設定管道。驗證碼 10 分鐘有效、使用後失效，重寄／錯誤次數／過期均須驗證。
 
 不可公開 `show-login-code.sh` 或提供輸入任意 Email 的查碼頁。沒有寄信設定時，不能宣稱 Email 自助註冊已上線。
 
