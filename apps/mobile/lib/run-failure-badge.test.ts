@@ -54,7 +54,7 @@ describe("runFailureBadgeLabel", () => {
       "无运行时权限",
     );
     expect(runFailureBadgeLabel("runtime_access_denied", tZhHant)).toBe(
-      "無執行時權限",
+      "無執行環境權限",
     );
   });
 

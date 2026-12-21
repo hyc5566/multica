@@ -32,16 +32,41 @@ function createGlossaryTranslator(glossary: readonly GlossaryRule[]) {
     [INTERPOLATION.source, ...terms.map(escapeRegExp)].join("|"),
     "g",
   );
-  return (text: string) =>
-    text.replace(pattern, (term: string, index: number) => {
+  return (text: string) => {
+    let result = "";
+    let cursor = 0;
+    let endsWithInsertedLatin = false;
+
+    function append(part: string, replacement = false) {
+      if (!part) return;
+      const startsWithInsertedLatin = replacement && /^[A-Za-z0-9]/.test(part);
+      if (
+        (startsWithInsertedLatin && /\p{Script=Han}$/u.test(result)) ||
+        (endsWithInsertedLatin && (/^\p{Script=Han}/u.test(part) || startsWithInsertedLatin))
+      ) {
+        result += " ";
+      }
+      result += part;
+      endsWithInsertedLatin = replacement && /[A-Za-z0-9]$/.test(part);
+    }
+
+    for (const match of text.matchAll(pattern)) {
+      const term = match[0];
+      const index = match.index!;
       const rule = rules.get(term);
-      if (!rule) return term;
+      if (!rule) continue;
       const excluded = rule.except?.some((phrase) => {
         const start = text.lastIndexOf(phrase, index);
         return start !== -1 && index + term.length <= start + phrase.length;
       });
-      return excluded ? term : rule.to;
-    });
+      if (excluded) continue;
+      append(text.slice(cursor, index));
+      append(rule.to, true);
+      cursor = index + term.length;
+    }
+    append(text.slice(cursor));
+    return result;
+  };
 }
 
 function isDictionary(value: unknown): value is Record<string, unknown> {

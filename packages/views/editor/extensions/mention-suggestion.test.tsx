@@ -1011,7 +1011,7 @@ describe("createMentionSuggestion", () => {
       </ZhI18nWrapper>,
     );
 
-    expect(screen.getByText("AI 代理")).toBeInTheDocument();
+    expect(screen.getByText("Agent")).toBeInTheDocument();
     expect(screen.getByText("小隊")).toBeInTheDocument();
     expect(screen.queryByText("智慧體")).not.toBeInTheDocument();
     expect(screen.queryByText("Squad")).not.toBeInTheDocument();
@@ -1960,13 +1960,13 @@ describe("MentionList cancelled demotion", () => {
 
       render(<ZhI18nWrapper><MentionList items={items} query="" command={vi.fn()} /></ZhI18nWrapper>);
 
-      expect(headings()).toEqual(["最近", "AI 代理"]);
+      expect(headings()).toEqual(["最近", "Agent"]);
       const xeonBtn = screen.getByText("Xeon").closest("button")!;
       const lambdaBtn = screen.getByText("Lambda").closest("button")!;
       const squadBtn = screen.getByText("JSquad").closest("button")!;
 
-      expect(xeonBtn.textContent).toContain("AI 代理");
-      expect(lambdaBtn.textContent).not.toContain("AI 代理");
+      expect(xeonBtn.textContent).toContain("Agent");
+      expect(lambdaBtn.textContent).not.toContain("Agent");
       expect(squadBtn.textContent).toContain("小隊");
     });
 

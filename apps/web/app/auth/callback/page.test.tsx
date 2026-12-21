@@ -203,7 +203,7 @@ describe("CallbackPage", () => {
       renderCallback("zh-Hant");
 
       expect(
-        await screen.findByText(/登入狀態校驗失敗/),
+        await screen.findByText(/登入狀態驗證失敗/),
       ).toBeInTheDocument();
       expect(mockLoginWithGoogle).not.toHaveBeenCalled();
       expect(mockedApi.googleLogin).not.toHaveBeenCalled();
@@ -227,7 +227,7 @@ describe("CallbackPage", () => {
 
     renderCallback("zh-Hant");
 
-    expect(await screen.findByText("訪問被拒絕")).toBeInTheDocument();
+    expect(await screen.findByText("存取被拒絕")).toBeInTheDocument();
     expect(screen.queryByText("缺少授權碼")).not.toBeInTheDocument();
     expect(mockLoginWithGoogle).not.toHaveBeenCalled();
   });
@@ -255,7 +255,7 @@ describe("CallbackPage", () => {
     renderCallback("zh-Hant");
 
     expect(
-      await screen.findByText("此自託管例項已禁止使用者註冊。"),
+      await screen.findByText("此自行託管執行個體已禁止使用者註冊。"),
     ).toBeInTheDocument();
     expect(screen.queryByText("English fallback")).not.toBeInTheDocument();
   });
@@ -332,7 +332,7 @@ describe("CallbackPage", () => {
       renderCallback("zh-Hant");
 
       expect(
-        await screen.findByText("此自託管例項已禁止使用者註冊。"),
+        await screen.findByText("此自行託管執行個體已禁止使用者註冊。"),
       ).toBeInTheDocument();
       expect(mockedApi.googleLogin).toHaveBeenCalledTimes(1);
       expect(mockLoginWithGoogle).not.toHaveBeenCalled();

@@ -815,7 +815,7 @@ describe("UpdateNotification (two-stage bottom-right -> AppRail)", () => {
     });
 
     expect(screen.getByText("更新已就緒")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "查看更新日誌" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "檢視更新日誌" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "稍後" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "立即重新啟動" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "關閉" })).toBeInTheDocument();

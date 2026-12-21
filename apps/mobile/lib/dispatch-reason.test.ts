@@ -43,7 +43,7 @@ describe("sendFailureMessage", () => {
     expect(send("en", err)).toBe(
       "You no longer have permission to run this agent, so the message was not sent.",
     );
-    expect(send("zh-Hant", err)).toBe("你已無權執行該 AI 代理，訊息未傳送。");
+    expect(send("zh-Hant", err)).toBe("你已無權執行該 Agent，訊息未傳送。");
   });
 
   it("names the runtime for agent_runtime_required", () => {
@@ -51,7 +51,7 @@ describe("sendFailureMessage", () => {
     expect(send("en", err)).toBe(
       "Bind a runtime to this agent before sending a message.",
     );
-    expect(send("zh-Hant", err)).toBe("傳送訊息前，請先為該 AI 代理綁定執行時。");
+    expect(send("zh-Hant", err)).toBe("傳送訊息前，請先為該 Agent 綁定執行環境。");
   });
 
   // PUCK-89: a private-runtime owner mismatch never resolves by retrying. The
@@ -62,7 +62,7 @@ describe("sendFailureMessage", () => {
       "Message not sent — This agent's private runtime isn't accessible. Make the runtime public, or bind the agent to an accessible runtime.",
     );
     expect(send("zh-Hant", err)).toBe(
-      "訊息未傳送：無法存取該 AI 代理的私有執行時。請將該執行時設為公開，或將 AI 代理綁定到可用的執行時。",
+      "訊息未傳送：無法存取該 Agent 的私有執行環境。請將該執行環境設為公開，或將 Agent 綁定到可用的執行環境。",
     );
   });
 

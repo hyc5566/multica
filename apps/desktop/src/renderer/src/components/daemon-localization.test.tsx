@@ -60,7 +60,7 @@ describe("Desktop daemon localization with real zh-Hant resources", () => {
 
     expect(
       await screen.findByText(
-        "開啟 Multica 桌面端時自動啟動本機守護程序",
+        "開啟 Multica 桌面應用程式時自動啟動本機守護程式",
       ),
     ).toBeInTheDocument();
     const command = await screen.findByText("multica daemon stop");

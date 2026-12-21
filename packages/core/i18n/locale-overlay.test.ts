@@ -2,6 +2,27 @@
 import { expect, it } from "vitest";
 import { applyLocaleOverlay } from "./locale-overlay";
 
+it("spaces approved Latin terminology next to Han text and preserves punctuation", () => {
+  const result = applyLocaleOverlay({
+    common: {
+      mixed: "請為該 AI 代理綁定執行時，或開啟「智慧體技能」。",
+      interpolation: "更新{{技能}}",
+    },
+  }, {
+    glossary: [
+      { from: "AI 代理", to: "Agent" },
+      { from: "智慧體", to: "Agent" },
+      { from: "技能", to: "Skill" },
+      { from: "執行時", to: "執行環境" },
+    ],
+  });
+
+  expect(result.resources.common).toEqual({
+    mixed: "請為該 Agent 綁定執行環境，或開啟「Agent Skill」。",
+    interpolation: "更新{{技能}}",
+  });
+});
+
 it("applies glossary rules only to prose and gives complete overrides priority", () => {
   const base = {
     common: {

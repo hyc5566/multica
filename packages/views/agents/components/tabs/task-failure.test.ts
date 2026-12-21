@@ -228,7 +228,7 @@ describe("failureReasonLabel", () => {
       "Project's local folder no longer exists",
     );
     expect(failureReasonLabel("local_directory_missing", fixedT("zh-Hant"))).toBe(
-      "專案的本地資料夾已不存在",
+      "專案的本機資料夾已不存在",
     );
   });
 
