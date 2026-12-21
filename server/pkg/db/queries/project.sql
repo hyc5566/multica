@@ -45,13 +45,15 @@ WHERE id = $1 AND workspace_id = $2
 FOR UPDATE;
 
 -- name: CreateProject :one
+-- Takes the workspace write fence (see LockWorkspaceForDelete).
 INSERT INTO project (
     workspace_id, title, description, icon, status,
     lead_type, lead_id, priority, start_date, due_date, workflow_id,
     creator_type, creator_id
-) VALUES (
-    $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13
-) RETURNING *;
+)
+SELECT $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13
+WHERE EXISTS (SELECT 1 FROM workspace WHERE workspace.id = $1 FOR KEY SHARE)
+RETURNING *;
 
 -- name: UpdateProject :one
 UPDATE project SET
@@ -124,3 +126,10 @@ WHERE i.workspace_id = sqlc.arg('workspace_id')::uuid
   )
 ORDER BY a.created_at DESC, a.id DESC
 LIMIT sqlc.arg('row_limit');
+
+-- name: LockAutopilotProject :one
+-- Concurrent saves may share the lock, but archiving must wait until the
+-- autopilot is visible to the archive transaction's pause sweep.
+SELECT archived_at FROM project
+WHERE id = $1 AND workspace_id = $2
+FOR SHARE;

@@ -1,8 +1,9 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { Agent } from "@multica/core/types";
 import { renderWithI18n } from "../../test/i18n";
+import { signInForTest, signOutForTest } from "../../test/session";
 import { AgentDetailInspector } from "./agent-detail-inspector";
 
 vi.mock("@tanstack/react-query", async (importOriginal) => ({
@@ -46,8 +47,10 @@ const agent = {
 } as Agent;
 
 describe("AgentDetailInspector labels", () => {
+  beforeEach(() => { signInForTest(); });
   afterEach(() => {
     cleanup();
+    signOutForTest();
   });
 
   // Agent labels were removed from the product (MUL-5600). Label Settings no

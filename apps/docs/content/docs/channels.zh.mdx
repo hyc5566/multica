@@ -43,13 +43,13 @@ import { ChannelChatDemo } from "@/components/demos/channel-chat-demo";
 
 ## 訊息處理流程
 
-1. Multica 依 Bot 找到對應的工作區和 Agent。
-2. 在群組或頻道中，只有明確 @提及 Bot 的訊息會繼續處理；私訊不需要 @提及。
-3. Multica 會確認傳送者的帳號綁定和工作區成員身分。
-4. 訊息會進入一段 [Agent 聊天](/chat)，並建立一次執行。
-5. Agent 的回覆會送回原本的私訊或討論串。
+1. Multica 根據 Bot 找到對應的工作區和Agent。
+2. 在群聊或頻道中，@ Bot 即可。在 Telegram 中，也可以直接回復 Bot 發的訊息。私聊不需要 @。
+3. Multica 檢查傳送者是否已繫結賬號、是否屬於該工作區，以及是否有權執行這個Agent。
+4. 訊息進入一段[Agent對話](/chat)，並建立一次執行。
+5. Agent的回覆回到原來的私聊或討論串。
 
-沒有 @ Bot 的頻道訊息不會觸發Agent，也不會單獨成為對話的一輪。飛書和 Telegram 會在有人向 Bot 發出指令時，把群裡最近的幾條訊息作為只讀上下文附在這一輪前面，細節見各平臺頁面。
+群裡沒有發給 Bot 的訊息不會單獨觸發一輪對話。有人向 Bot 發出指令時，飛書和 Telegram 會把最近的群訊息作為只讀上下文一併傳給Agent。詳見各平臺的接入指南。
 
 `/issue` 是命令，不算對話的一輪：Multica 按訊息建立任務，負責人是這個 Bot 繫結的Agent，結果回到原來的聊天，命令本身不會出現在 Multica Chat 中。Slack 原生 slash 命令另走一條非同步建立任務的流程。
 
@@ -74,7 +74,7 @@ import { ChannelChatDemo } from "@/components/demos/channel-chat-demo";
 - Telegram 按聊天區分會話；forum 的每個 topic 分別隔離。
 - 微信按已連接的 Bot 和掃碼賬號保存會話。
 
-在頻道中繼續追問時仍需再次 @ Bot。除了上面提到的近期上下文，Agent不會自動讀取整個頻道的歷史。
+即使沿用同一段會話，每次追問也要明確發給 Bot。會話不會自動包含頻道的全部歷史訊息。
 
 ## 帳號綁定
 

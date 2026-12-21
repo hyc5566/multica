@@ -8,7 +8,13 @@ describe("mobile i18n singleton", () => {
     await i18n.changeLanguage("en");
   });
 
-  it("loads the English and Simplified Chinese bundles", async () => {
+  it.each(["zh-Hans", "zh-Hant"])("loads approved chat translations in %s", async (locale) => {
+    await i18n.changeLanguage(locale);
+    expect(i18n.t("chat:composer.message")).toBe("訊息…");
+    expect(i18n.t("chat:failure_reason.agent_error_context_overflow")).toBe("超出上下文視窗上限");
+  });
+
+  it("loads the English and Taiwan compatibility bundles", async () => {
     await i18n.changeLanguage("en");
     expect(i18n.t("actions.cancel")).toBe("Cancel");
     expect(i18n.t("common:actions.cancel")).toBe("Cancel");
@@ -17,7 +23,7 @@ describe("mobile i18n singleton", () => {
     await i18n.changeLanguage("zh-Hans");
     expect(i18n.t("actions.cancel")).toBe("取消");
     expect(i18n.t("common:actions.cancel")).toBe("取消");
-    expect(i18n.t("navigation:tabs.inbox")).toBe("收件箱");
+    expect(i18n.t("navigation:tabs.inbox")).toBe("收件匣");
   });
 
   it("formats counts with interpolation", async () => {

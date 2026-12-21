@@ -64,9 +64,56 @@ SSH，在 mycc 與 m5 以當地登入憑證直接 POST（未執行模型、未�
 模型對應：`gemini-*-argon*` → Argon 池，其餘 `gemini-*` → Gemini 池，`claude-*`／`gpt-*` → 第三方池。
 Task quota 依此只選取所用模型所屬池的窗口。
 
+## 2026-12-20：agy 1.5.30 憑證改名與逐模型額度格式
+
+更新到 0.15.0-zh-tw.1 之後，agy runtime 的額度顯示不出來，原因有兩個。
+
+**憑證改名。** agy 1.5.30 把 Linux 的 `antigravity-oauth-token` 改名為
+`antigravity-oauth-token-unified`，macOS Keychain 帳號從 `gemini`／`antigravity` 改為
+`gemini`／`antigravity-unified`。新檔欄位結構不變（`token.access_token`／`refresh_token`／`expiry`）。
+
+- Keychain 先找 `antigravity-unified`，找不到再找 `antigravity`；值可以是 `go-keyring-base64:` 或純 JSON。
+- 檔案搜尋 `~/.gemini/antigravity-cli/antigravity-oauth-token*`，只認內含 access token 的 JSON。
+  新舊檔都在時用 `-unified`；`antigravity-oauth-token-unified-session` 這類空檔或非憑證檔不採用。
+- 續期判斷（`antigravity_refresh_available`）讀同一份選中的檔。選中的 `-unified` 過期時不改用舊檔。
+- 順序仍是 Keychain → `agy-hud-token.json` → 選中的原生檔；只有全部都沒有可用憑證時才回 `auth_required`。
+
+**額度改成逐模型格式。** `retrieveUserQuotaSummary` 只回一個「All Models」群組，
+裡面是個別模型的 bucket，只有 `bucketId`／`displayName`／`remainingFraction`。群組說明：
+「Gemini Pro, Gemini Flash, and Claude/GPT models have separate quota pools, each with a per-week and
+per-5-hour cap; this shows the one closest to being reached.」
+
+- probe 把個別模型歸成三個額度池：`claude-*`／`gpt-*` → `pool-3p`（Claude／GPT）、
+  名稱含 `flash` 的 Gemini → `pool-gemini-flash`、其餘 Gemini（含 Gemini 4 Neon／Carbon／Hydrogen／Argon、
+  Gemini 3.1 Pro）→ `pool-gemini-pro`。其他系列的模型保留成獨立窗口，快照標 partial。
+- 每池顯示成員中剩餘最少的值，也就是「最接近用完的那個上限還剩多少」；`models` 列出成員的 displayName。
+- 若最接近用完的 bucket 帶 `resetTime`：距現在 5 小時內視為 5 小時上限，一週內視為每週上限，
+  其他不標週期。週上限即將在 5 小時內重置時會被判成 5 小時上限，這是已知限制。
+  2026-12-20 在 Linux 測試機查到的回應全部剩 100%，沒有 `resetTime`，這條路徑目前只有測試覆蓋。
+- 舊格式（`gemini-5h` 等帶 `window` 的 bucket）仍走原本的解析，Google 改回來時照常顯示。
+- 頁面上原本 5 小時／每週兩欄改為三張池卡片，標題「Gemini Pro／Gemini Flash／其他供應商（Claude／GPT）· 共用額度」，
+  窗口文字為「最接近用完的上限（5 小時或每週）」，有推斷週期時顯示「5 小時上限 · 最接近用完」或
+  「每週上限 · 最接近用完」，卡片下方加一行說明。
+- Task quota 依模型選池：新格式選上述三池之一，舊格式沿用 Gemini／Argon／第三方池。
+
+**未查證的歸類。** Google 公開文件（`antigravity.google/docs/models.md`、`plans.md`）沒有寫各 Gemini 4
+模型屬於 Pro 池還是 Flash 池。目前依名稱歸類，Gemini 4 全系列都算 Pro 池。同池成員在有消耗的帳號上
+應該顯示相同的 `remainingFraction`；若看到 Hydrogen 等模型跟 Pro 池其他成員數值不同，就要調整
+`antigravity_model_pool()` 與前端、handler 的對應。
+
+**版本號。** User-Agent 的版本改讀 daemon 註冊的 agy 執行檔（環境變數 `MULTICA_ANTIGRAVITY_CLI_PATH`，
+沒有就找 `PATH` 上的 `agy`）的 `--version`，5 秒逾時，讀不到用內建預設值（1.6.1）。
+`--version` 不登入、不連網、不執行模型。
+
+**查證紀錄（2026-12-20，Linux 測試機）。** agy 1.6.1；`~/.gemini/antigravity-cli/` 只有 `-unified` 檔與空的
+`-unified-session` 檔。用本機憑證 POST daily 端點（憑證只在程式內使用，未輸出），回應為 1 個群組、
+32 個模型 bucket，歸類後 Gemini Pro 15 個、Gemini Flash 9 個、Claude／GPT 8 個，三池都剩 100%。
+`v1internal:retrieveUserQuota` 回 38 個 `modelId`／`tokenType`／`remainingFraction`，同樣沒有週期與重置時間。
+
 ## 顯示與缺值規則
 
-- Agents 頁面顯示兩個共用池、各自 5 小時與每週窗口；目前模型所屬池的兩窗一起標示。
+- 舊格式：Agents 頁面顯示兩個共用池、各自 5 小時與每週窗口；目前模型所屬池的兩窗一起標示。
+  逐模型格式見上一節，三池各一張卡片。
 - Gemini model ID 前綴對應 Google；Claude／GPT model ID 前綴對應第三方池。
   未知模型不任意標成第一個池。未來其他供應商／獨立 bucket 原樣保留，不硬併進第三方池。
 - 缺失、非數字、布林值、非有限值、超過 0–1 的 fraction、disabled 或 remainingAmount

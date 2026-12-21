@@ -1,15 +1,16 @@
 -- name: CreateAttachment :one
+-- Takes the workspace write fence (see LockWorkspaceForDelete).
 WITH inserted AS (
   INSERT INTO attachment (
     id, workspace_id, issue_id, comment_id, chat_session_id, task_id, source_context_id,
     uploader_type, uploader_id, filename, url, content_type, size_bytes,
     width, height
   )
-  VALUES (
+  SELECT
     $1, $2, sqlc.narg(issue_id), sqlc.narg(comment_id), sqlc.narg(chat_session_id), sqlc.narg(task_id), sqlc.narg(source_context_id),
     $3, $4, $5, $6, $7, $8,
     sqlc.narg(width), sqlc.narg(height)
-  )
+  WHERE EXISTS (SELECT 1 FROM workspace WHERE workspace.id = $2 FOR KEY SHARE)
   RETURNING *
 ), bumped_issue AS (
   UPDATE issue
@@ -73,9 +74,18 @@ WHERE workspace_id = sqlc.arg(workspace_id)
 ORDER BY created_at ASC, id ASC;
 
 -- name: ListAttachmentURLsByIssueOrComments :many
+-- Runs once per deleted issue while the delete transaction holds the
+-- workspace's issue-blocker graph lock. Written as two index lookups: an OR of
+-- the issue and its comments' subquery made the planner scan the whole
+-- attachment table (MUL-11359). The second branch skips rows the first already
+-- returned, so each attachment appears once, as before.
 SELECT a.url FROM attachment a
 WHERE a.issue_id = $1
-   OR a.comment_id IN (SELECT c.id FROM comment c WHERE c.issue_id = $1);
+UNION ALL
+SELECT a.url FROM attachment a
+JOIN comment c ON c.id = a.comment_id
+WHERE c.issue_id = $1
+  AND a.issue_id IS DISTINCT FROM $1;
 
 -- name: DeleteCommentAttachments :many
 -- Part of the comment delete transaction: removes the deleted comment's
@@ -333,14 +343,16 @@ WHERE id = ANY(sqlc.arg(attachment_ids)::uuid[]) AND workspace_id = sqlc.arg(wor
 ORDER BY created_at ASC;
 
 -- name: CreateSourceContextAttachment :one
+-- Takes the workspace write fence (see LockWorkspaceForDelete).
 INSERT INTO attachment (
   id, workspace_id, source_context_id, uploader_type, uploader_id,
   filename, url, content_type, size_bytes
-) VALUES (
+)
+SELECT
   sqlc.arg(id), sqlc.arg(workspace_id), sqlc.arg(source_context_id),
   sqlc.arg(uploader_type), sqlc.arg(uploader_id), sqlc.arg(filename),
   sqlc.arg(url), sqlc.arg(content_type), sqlc.arg(size_bytes)
-)
+WHERE EXISTS (SELECT 1 FROM workspace WHERE workspace.id = sqlc.arg(workspace_id) FOR KEY SHARE)
 RETURNING *;
 
 -- name: ListAttachmentsBySourceContext :many

@@ -55,7 +55,9 @@ Agent 可以建立任務、發表留言和變更工作狀態，但沒有收件�
 | **整個工作區**（Entire workspace） | 角色為 `owner`、`admin` 或 `member` 的成員。 |
 | **指定成員**（Specific people） | Agent owner 和指定的成員。 |
 
-新建Agent預設使用 **僅自己**。下面的演示從"僅自己"開始，依次切到另外兩檔，同時列出每位成員在負責人選擇器和 @提及選單裡看到的結果。
+新建Agent預設使用 **僅自己**。在 Multica Cloud 上，**指定成員**需要 Business 套餐；沒有 Business 時，已有名單照常生效，也可以從中移除成員，但不能選擇**指定成員**或往名單里加人。見[套餐與計費](/billing#business-features)。
+
+下面的演示從"僅自己"開始，依次切到另外兩檔，同時列出每位成員在負責人選擇器和 @提及選單裡看到的結果。
 
 <AgentAccessDemo />
 
@@ -94,6 +96,8 @@ Agent 清單會並列顯示兩種狀態：
 </Callout>
 
 Agent owner 和工作區 `owner`、`admin` 都可以封存或還原 Agent。
+
+歸檔會釋放Agent的名稱，新Agent可以使用同名。恢復時如果已有未歸檔的Agent使用了這個名稱，需要先重新命名其中一個。
 
 ## 接下來
 

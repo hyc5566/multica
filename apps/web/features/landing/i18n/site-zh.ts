@@ -41,6 +41,12 @@ export const zhSiteCopy: Pick<LandingDict, "site" | "home" | "demo" | "meta"> = 
       ogTitle: "授權協議 — Multica",
       ogDescription: "在組織內部自行架設免費。把 Multica 作為代管服務提供給他人，需要商業授權。",
     },
+    pricing: {
+      title: "定价",
+      description: "小团队免费，Pro 和 Business 按成员计费，Enterprise 满足安全和私有化部署需求。所有套餐的智能体都不限数量。",
+      ogTitle: "定价 — Multica",
+      ogDescription: "按团队成员付费，智能体随便用。",
+    },
     privacy: {
       title: "隱私政策",
       description: "Multica 如何在 multica.ai 和 Multica Cloud 上收集、使用和保護個人資訊。",
@@ -79,6 +85,9 @@ export const zhSiteCopy: Pick<LandingDict, "site" | "home" | "demo" | "meta"> = 
     },
     header: {
       home: "Multica 首頁",
+      navigation: "主導覽",
+      docs: "文件",
+      menu: "選單",
       githubStars: "GitHub，{count} 顆星",
       logIn: "登入",
       getStarted: "開始使用",
@@ -138,9 +147,9 @@ export const zhSiteCopy: Pick<LandingDict, "site" | "home" | "demo" | "meta"> = 
       title: "為研發團隊使用的 Agent 打造",
       items: {
         runtimes: {
-          title: "可在你的機器或我們的雲端執行",
-          body: "一條命令即可連接筆電或伺服器，自動辨識 Antigravity、Claude Code、Codex 等工具。也可直接在代管的雲端沙箱中執行。",
-          alt: "執行環境頁面顯示兩台機器、Multica Cloud 與各環境找到的工具",
+          title: "連線團隊的每臺電腦和伺服器",
+          body: "一條命令即可連線筆電或團隊伺服器，並自動辨識 Antigravity、Claude Code、Codex 等程式開發工具。代管雲端沙箱即將推出。",
+          alt: "執行環境頁面列出兩臺團隊電腦及辨識到的工具，並標示即將推出的 Multica Cloud。",
         },
         workflows: {
           title: "工作流程把每一步交接好",

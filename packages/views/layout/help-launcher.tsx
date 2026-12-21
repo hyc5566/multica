@@ -25,16 +25,12 @@ import { TooltipHint } from "@multica/ui/components/common/tooltip-hint";
 import { useModalStore } from "@multica/core/modals";
 import { useConfigStore } from "@multica/core/config";
 import { formatStarCount, githubStarsOptions, MULTICA_GITHUB_URL } from "@multica/core/github/stars";
-import { createLogger } from "@multica/core/logger";
-import { markStarPromptStarred } from "@multica/core/star-prompt";
 import { isDesktopShell } from "../platform/local-directory";
 import { GitHubIcon } from "../onboarding/components/brand-icons";
 import { useT } from "../i18n";
 import { RAIL_ICON_BUTTON_CLASS } from "./rail-styles";
 import { CHANGELOG_URL, DOCS_URL, DOWNLOAD_URL } from "./help-links";
 import { useWhatsNewMenuPanel, WhatsNewMenuPanel } from "../whats-new/whats-new-menu-panel";
-
-const logger = createLogger("help-launcher");
 
 export function HelpLauncher() {
   const { t } = useT("layout");
@@ -52,7 +48,6 @@ export function HelpLauncher() {
   const triggerRef = useRef<HTMLButtonElement>(null);
   const whatsNew = useWhatsNewMenuPanel();
   const [open, setOpen] = useState(false);
-  // Asked only once the menu opens, so closed sessions never call GitHub.
   const { data: stars } = useQuery({ ...githubStarsOptions(), enabled: open });
   return (
     <>
@@ -134,9 +129,6 @@ export function HelpLauncher() {
             render={
               <a href={MULTICA_GITHUB_URL} target="_blank" rel="noopener noreferrer" />
             }
-            onClick={() => {
-              markStarPromptStarred().catch((err) => logger.warn("failed to record star click", err));
-            }}
           >
             <GitHubIcon className="h-3.5 w-3.5" />
             {t(($) => $.help.star_on_github)}

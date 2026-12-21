@@ -119,12 +119,20 @@ func (d *Daemon) observeQuota(ctx context.Context, rt Runtime, provider string, 
 	}
 	d.taskQuotaMu.Unlock()
 
-	snapshot := probe(ctx, provider, agent.Command{})
+	// The Antigravity probe reads the registered agy version for its client
+	// identity; it never runs a model turn with this command.
+	probeCmd := agent.Command{}
+	if provider == "antigravity" {
+		if entry, ok := d.agents()[provider]; ok && strings.TrimSpace(entry.Path) != "" {
+			probeCmd = agent.NewCommand(entry.Path, nil)
+		}
+	}
+	snapshot := probe(ctx, provider, probeCmd)
 	if allowRenewal && ctx.Err() == nil && provider == "antigravity" && rt.ProfileID == "" &&
 		snapshot.Status == "auth_required" && snapshot.CredentialRefreshNeeded {
 		if entry, ok := d.agents()[provider]; ok && strings.TrimSpace(entry.Path) != "" &&
 			agent.RefreshAntigravityCredential(ctx, agent.NewCommand(entry.Path, nil)) {
-			snapshot = probe(ctx, provider, agent.Command{})
+			snapshot = probe(ctx, provider, probeCmd)
 		}
 	}
 	probeErr := ctx.Err()

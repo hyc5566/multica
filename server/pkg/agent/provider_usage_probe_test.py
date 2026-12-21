@@ -156,6 +156,141 @@ class AntigravityCredentialTests(unittest.TestCase):
                 self.assertEqual(probe.antigravity_token(), "fixture")
 
 
+class AntigravityUnifiedCredentialTests(unittest.TestCase):
+    """agy 1.5.30 renamed its credential file and Keychain account to "-unified"."""
+
+    LIVE = "2026-08-31T11:00:00Z"
+    EXPIRED = "2026-08-31T09:00:00Z"
+
+    def run_with_files(self, files: Dict[str, Any]):
+        with tempfile.TemporaryDirectory() as directory:
+            home = pathlib.Path(directory)
+            folder = home / ".gemini" / "antigravity-cli"
+            folder.mkdir(parents=True)
+            for name, value in files.items():
+                (folder / name).write_text(value if isinstance(value, str) else json.dumps(value))
+            with mock.patch.object(probe.pathlib.Path, "home", return_value=home), mock.patch.object(
+                probe.sys, "platform", "linux"
+            ), mock.patch.object(probe, "utc_now", return_value=OBSERVED_AT), mock.patch.object(
+                probe, "http_json"
+            ) as http:
+                try:
+                    return probe.antigravity_token(), None
+                except probe.ProbeFailure as failure:
+                    http.assert_not_called()
+                    return None, failure
+
+    def native(self, access: str, expiry: str, refresh: str = "") -> Dict[str, Any]:
+        token: Dict[str, Any] = {"access_token": access, "token_type": "Bearer", "expiry": expiry}
+        if refresh:
+            token["refresh_token"] = refresh
+        return {"token": token, "auth_method": "consumer", "unified": True}
+
+    def test_only_legacy_file(self):
+        token, failure = self.run_with_files({"antigravity-oauth-token": self.native("legacy-fixture", self.LIVE)})
+        self.assertIsNone(failure)
+        self.assertEqual(token, "legacy-fixture")
+
+    def test_only_unified_file_ignores_session_file(self):
+        token, failure = self.run_with_files({
+            "antigravity-oauth-token-unified": self.native("unified-fixture", self.LIVE),
+            "antigravity-oauth-token-unified-session": "",
+        })
+        self.assertIsNone(failure)
+        self.assertEqual(token, "unified-fixture")
+
+    def test_unified_file_wins_when_both_exist(self):
+        token, failure = self.run_with_files({
+            "antigravity-oauth-token": self.native("legacy-fixture", self.LIVE),
+            "antigravity-oauth-token-unified": self.native("unified-fixture", self.LIVE),
+            "antigravity-oauth-token-unified-session": "",
+        })
+        self.assertIsNone(failure)
+        self.assertEqual(token, "unified-fixture")
+
+    def test_renewal_check_reads_the_selected_unified_file(self):
+        _, failure = self.run_with_files({
+            "antigravity-oauth-token": self.native("legacy-fixture", self.EXPIRED),
+            "antigravity-oauth-token-unified": self.native("unified-fixture", self.EXPIRED, "refresh-fixture"),
+        })
+        self.assertEqual(failure.status, "auth_required")
+        self.assertTrue(failure.credential_refresh_needed)
+        _, failure = self.run_with_files({
+            "antigravity-oauth-token": self.native("legacy-fixture", self.EXPIRED, "refresh-fixture"),
+            "antigravity-oauth-token-unified": self.native("unified-fixture", self.EXPIRED),
+        })
+        self.assertFalse(failure.credential_refresh_needed)
+
+    def test_auth_required_only_without_any_credential(self):
+        for files in [
+            {},
+            {"antigravity-oauth-token-unified-session": ""},
+            {"antigravity-oauth-token-unified": "{}", "antigravity-oauth-token-backup": '{"token":{}}'},
+        ]:
+            with self.subTest(files=sorted(files)):
+                token, failure = self.run_with_files(files)
+                self.assertIsNone(token)
+                self.assertEqual(failure.status, "auth_required")
+                self.assertFalse(failure.credential_refresh_needed)
+
+    def test_keychain_prefers_unified_account_then_falls_back(self):
+        import base64
+
+        def encoded(access: str) -> str:
+            value = {"token": {"access_token": access, "expiry": self.LIVE}}
+            return "go-keyring-base64:" + base64.b64encode(json.dumps(value).encode()).decode()
+
+        for stored, expected in [
+            ({"antigravity-unified": encoded("unified-fixture"), "antigravity": encoded("legacy-fixture")}, "unified-fixture"),
+            ({"antigravity": encoded("legacy-fixture")}, "legacy-fixture"),
+            ({"antigravity-unified": json.dumps({"token": {"access_token": "plain-fixture", "expiry": self.LIVE}})},
+             "plain-fixture"),
+        ]:
+            def run(args, **_kwargs):
+                account = args[args.index("-a") + 1]
+                value = stored.get(account)
+                return mock.Mock(returncode=0 if value else 44, stdout=value or "")
+
+            with self.subTest(accounts=sorted(stored)), tempfile.TemporaryDirectory() as directory, mock.patch.object(
+                probe.pathlib.Path, "home", return_value=pathlib.Path(directory)
+            ), mock.patch.object(probe.sys, "platform", "darwin"), mock.patch.object(
+                probe.subprocess, "run", side_effect=run
+            ) as security, mock.patch.object(probe, "utc_now", return_value=OBSERVED_AT):
+                self.assertEqual(probe.antigravity_token(), expected)
+                accounts = [call.args[0][call.args[0].index("-a") + 1] for call in security.call_args_list]
+                self.assertEqual(accounts[0], "antigravity-unified")
+
+
+class AntigravityCliVersionTests(unittest.TestCase):
+    def test_reads_installed_version_from_registered_executable(self):
+        completed = mock.Mock(returncode=0, stdout="1.6.1\n")
+        with mock.patch.dict(os.environ, {"MULTICA_ANTIGRAVITY_CLI_PATH": "/test/agy"}), mock.patch.object(
+            probe.subprocess, "run", return_value=completed
+        ) as run:
+            self.assertEqual(probe.antigravity_cli_version(), "1.6.1")
+        self.assertEqual(run.call_args.args[0], ["/test/agy", "--version"])
+        self.assertEqual(run.call_args.kwargs["timeout"], 5)
+        self.assertIn("antigravity/cli/1.6.1 ", probe.antigravity_user_agent("1.6.1"))
+
+    def test_falls_back_to_default_version(self):
+        with mock.patch.dict(os.environ, {"MULTICA_ANTIGRAVITY_CLI_PATH": ""}), mock.patch.object(
+            probe.shutil, "which", return_value=None
+        ), mock.patch.object(probe.subprocess, "run") as run:
+            self.assertEqual(probe.antigravity_cli_version(), probe.ANTIGRAVITY_CLI_VERSION)
+            run.assert_not_called()
+        for outcome in [
+            mock.Mock(returncode=1, stdout="1.6.1"),
+            mock.Mock(returncode=0, stdout="unknown"),
+            OSError("missing"),
+        ]:
+            with self.subTest(outcome=outcome), mock.patch.dict(
+                os.environ, {"MULTICA_ANTIGRAVITY_CLI_PATH": "/test/agy"}
+            ), mock.patch.object(
+                probe.subprocess, "run", **({"side_effect": outcome} if isinstance(outcome, Exception) else {"return_value": outcome})
+            ):
+                self.assertEqual(probe.antigravity_cli_version(), probe.ANTIGRAVITY_CLI_VERSION)
+
+
 class ProviderUsageNormalizerTests(unittest.TestCase):
     def test_codex_rejects_missing_or_unusable_windows(self) -> None:
         for payload in (
@@ -275,6 +410,83 @@ class ProviderUsageNormalizerTests(unittest.TestCase):
                             {"bucketId": "same"}, {"bucketId": "same"}]}):
             with self.subTest(payload=payload), self.assertRaises(probe.ProbeFailure):
                 probe.normalize_antigravity(payload, OBSERVED_AT)
+
+    def per_model_summary(self, overrides: Any = None) -> Dict[str, Any]:
+        overrides = overrides or {}
+        buckets = []
+        for bucket_id, name in [
+            ("gemini-4-neon-high", "Gemini 4 Neon (High)"),
+            ("gemini-4-hydrogen-low", "Gemini 4 Hydrogen (Low)"),
+            ("gemini-3.1-pro-high", "Gemini 3.1 Pro (High)"),
+            ("gemini-3.8-flash-medium", "Gemini 3.8 Flash (Medium)"),
+            ("gemini-3.7-flash-low", "Gemini 3.7 Flash (Low)"),
+            ("claude-opus-5-5-max", "Claude Opus 5.5 (Max)"),
+            ("gpt-oss-120b-medium", "GPT-OSS 120B (Medium)"),
+        ]:
+            bucket = {"bucketId": bucket_id, "displayName": name, "remainingFraction": 1}
+            bucket.update(overrides.get(bucket_id, {}))
+            buckets.append(bucket)
+        return {"groups": [{
+            "displayName": "All Models",
+            "description": "Gemini Pro, Gemini Flash, and Claude/GPT models have separate quota pools.",
+            "buckets": buckets,
+        }]}
+
+    def test_antigravity_per_model_summary_groups_three_pools(self) -> None:
+        result = probe.normalize_antigravity(self.per_model_summary({
+            "gemini-4-hydrogen-low": {"remainingFraction": 0.4},
+            "gemini-3.1-pro-high": {"remainingFraction": 0.7},
+            "gemini-3.7-flash-low": {"remainingFraction": 0.95},
+            "gpt-oss-120b-medium": {"remainingFraction": 0.25},
+        }), OBSERVED_AT)
+        self.assertEqual(result["status"], "available")
+        pools = {item["id"]: item for item in result["windows"]}
+        self.assertEqual(list(pools), ["pool-gemini-pro", "pool-gemini-flash", "pool-3p"])
+        self.assertEqual(pools["pool-gemini-pro"]["group"], "Gemini Pro")
+        self.assertEqual(pools["pool-gemini-pro"]["remaining_percent"], 40)
+        self.assertEqual(pools["pool-gemini-pro"]["used_percent"], 60)
+        self.assertEqual(pools["pool-gemini-pro"]["models"], [
+            "Gemini 4 Neon (High)", "Gemini 4 Hydrogen (Low)", "Gemini 3.1 Pro (High)"])
+        self.assertAlmostEqual(pools["pool-gemini-flash"]["remaining_percent"], 95)
+        self.assertEqual(pools["pool-3p"]["remaining_percent"], 25)
+        for item in result["windows"]:
+            self.assertEqual(item["label"], "Closest limit")
+            self.assertNotIn("window_duration_mins", item)
+            self.assertNotIn("resets_at", item)
+
+    def test_antigravity_per_model_reset_time_infers_the_closest_cap(self) -> None:
+        result = probe.normalize_antigravity(self.per_model_summary({
+            "gemini-4-neon-high": {"remainingFraction": 0.3, "resetTime": "2026-08-31T12:00:00Z"},
+            "gemini-3.8-flash-medium": {"remainingFraction": 0.5, "resetTime": "2026-09-03T10:00:00Z"},
+            "claude-opus-5-5-max": {"remainingFraction": 0.9, "resetTime": "2026-09-30T10:00:00Z"},
+        }), OBSERVED_AT)
+        pools = {item["id"]: item for item in result["windows"]}
+        self.assertEqual(pools["pool-gemini-pro"]["window_duration_mins"], 300)
+        self.assertEqual(pools["pool-gemini-pro"]["resets_at"], "2026-08-31T12:00:00Z")
+        self.assertEqual(pools["pool-gemini-flash"]["window_duration_mins"], 10080)
+        # Beyond a week cannot be either cap; keep the reset but no duration.
+        self.assertNotIn("window_duration_mins", pools["pool-3p"])
+        self.assertEqual(pools["pool-3p"]["resets_at"], "2026-09-30T10:00:00Z")
+
+    def test_antigravity_per_model_unknown_or_unusable_values_stay_partial(self) -> None:
+        summary = self.per_model_summary({
+            "gemini-3.8-flash-medium": {"remainingFraction": 1.5},
+            "gemini-3.7-flash-low": {"disabled": True, "remainingFraction": 0.1},
+        })
+        summary["groups"][0]["buckets"].append(
+            {"bucketId": "grok-5", "displayName": "Grok 5", "remainingFraction": 0.5})
+        result = probe.normalize_antigravity(summary, OBSERVED_AT)
+        self.assertEqual(result["status"], "partial")
+        windows = {item["id"]: item for item in result["windows"]}
+        self.assertNotIn("remaining_percent", windows["pool-gemini-flash"])
+        self.assertEqual(windows["grok-5"]["remaining_percent"], 50)
+        self.assertNotIn("models", windows["grok-5"])
+
+    def test_antigravity_per_model_rejects_duplicate_buckets(self) -> None:
+        summary = self.per_model_summary()
+        summary["groups"][0]["buckets"].append(dict(summary["groups"][0]["buckets"][0]))
+        with self.assertRaises(probe.ProbeFailure):
+            probe.normalize_antigravity(summary, OBSERVED_AT)
 
     def test_codex_keeps_primary_and_model_specific_limits(self) -> None:
         result = probe.normalize_codex(
@@ -534,6 +746,7 @@ class ProviderFetchTests(unittest.TestCase):
         limiter = mock.Mock()
         with (
             mock.patch.object(probe, "antigravity_token", return_value="test-token"),
+            mock.patch.object(probe, "antigravity_cli_version", return_value="1.6.1"),
             mock.patch.object(
                 probe,
                 "http_json",
@@ -549,7 +762,7 @@ class ProviderFetchTests(unittest.TestCase):
         self.assertEqual(kwargs["headers"]["Authorization"], "Bearer test-token")
         # Google omits the Gemini groups for a generic IDE identity.
         self.assertRegex(kwargs["headers"]["User-Agent"],
-                         r"^antigravity/cli/[0-9.]+ \(aidev_client; os_type=(darwin|linux|windows); arch=[a-z0-9_]+; auth_method=consumer\)$")
+                         r"^antigravity/cli/1\.6\.1 \(aidev_client; os_type=(darwin|linux|windows); arch=[a-z0-9_]+; auth_method=consumer\)$")
         self.assertEqual(kwargs["body"], {})
         self.assertEqual(result["windows"][0]["remaining_percent"], 80)
         self.assertEqual(result["status"], "partial")

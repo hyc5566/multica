@@ -182,8 +182,13 @@ curl -fsSL https://raw.githubusercontent.com/multica-ai/multica/main/scripts/ins
 multica setup self-host
 ```
 
-Windows 上先設 `$env:MULTICA_MODE="with-server"`，再跑 PowerShell 安裝指令碼：
-`irm https://raw.githubusercontent.com/multica-ai/multica/main/scripts/install.ps1 | iex`。
+在 Windows 上，開啟 PowerShell 安裝並連線自託管服務。
+
+```powershell
+$env:MULTICA_MODE="with-server"
+irm https://raw.githubusercontent.com/multica-ai/multica/main/scripts/install.ps1 | iex
+multica setup self-host
+```
 
 這會拉取 GHCR 上的官方映象，需要 Docker。詳見[自託管快速上手](https://multica.ai/docs/zh/self-host-quickstart)。
 如果你選的 GHCR 標籤還沒釋出，可以在程式碼目錄裡跑 `make selfhost-build` 兜底。
@@ -203,6 +208,8 @@ Windows 上先設 `$env:MULTICA_MODE="with-server"`，再跑 PowerShell 安裝�
 起個名字——或者選**透過 AI 建立**，描述幾句，設定自動生成。這個名字就是它之後在看板和留言裡的身份。
 
 **2. 連線一臺電腦。** *執行環境*就是 Agent 工作的機器，例如筆電或雲端主機。使用桌面版時會自動註冊並偵測已安裝的 Agent CLI；使用網頁版或要再連線一臺機器時，請開啟側邊欄的**執行環境**，選擇**新增電腦**，並在目標機器的終端機執行畫面中的命令。
+
+新工作區預設也會在指派待規劃任務時啟動 Agent。若在設定的工作流程狀態庫停用了該狀態的自動觸發，準備完成後再將任務移至待辦。
 
 **3. 建立 Agent。** 開啟側邊欄的**Agent**，選擇**建立 Agent**，挑選剛連線的執行環境和提供方並設定名稱；也可以選擇**透過 AI 建立**並描述需求，讓系統產生設定。
 
@@ -312,8 +319,8 @@ Multica 不自帶模型。它驅動的是你本來就裝好、登入好的那些
 make dev
 ```
 
-`make dev` 會自己認出你在主 checkout 還是 worktree 裡，然後建立 env 檔案、裝依賴、初始化資料庫、
-跑遷移，最後把所有服務拉起來。
+`make dev` 會識別主 checkout 和 worktree，按需建立環境檔案、安裝依賴，準備資料庫並執行遷移，
+然後啟動 API 和 Web 應用。要在文件中實時協作編輯，請用 [`make up`](CONTRIBUTING.md#environments) 啟動開發環境，它還會啟動協作服務。
 
 完整的開發流程、worktree 支援、測試和問題排除見 [CONTRIBUTING.md](CONTRIBUTING.md)。
 iOS 客戶端在 [`apps/mobile/`](apps/mobile/)，怎麼編譯裝到自己的裝置上見它的
