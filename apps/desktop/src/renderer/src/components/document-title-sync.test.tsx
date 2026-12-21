@@ -62,6 +62,6 @@ describe("DocumentTitleSync", () => {
 
   it("localizes creation flows", async () => {
     render(tree(makeClient(), "zh-Hans", "/acme/agents/new/manual"));
-    await waitFor(() => expect(document.title).toBe("建立 AI 代理"));
+    await waitFor(() => expect(document.title).toBe("建立 Agent"));
   });
 });
