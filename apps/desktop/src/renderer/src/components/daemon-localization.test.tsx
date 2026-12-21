@@ -60,7 +60,7 @@ describe("Desktop daemon localization with real zh-Hans resources", () => {
 
     expect(
       await screen.findByText(
-        "開啟 Multica 桌面端時自動啟動本機守護程序",
+        "開啟 Multica 桌面應用程式時自動啟動本機守護程式",
       ),
     ).toBeInTheDocument();
     const command = await screen.findByText("multica daemon stop");
@@ -70,8 +70,8 @@ describe("Desktop daemon localization with real zh-Hans resources", () => {
   it("shows the pinned protocol warning in Traditional Chinese", async () => {
     installDaemonAPI({ state: "running", externallyManaged: true, pinnedDaemon: true, incompatibleDaemon: true });
     renderInTaiwanChinese(<DaemonSettingsTab />);
-    expect(await screen.findByRole("alert")).toHaveTextContent("獨立守護程序與此桌面應用程式不相容，請更新應用程式或守護程序。");
-    expect(screen.getByText("此守護程序由外部獨立管理。")).toBeInTheDocument();
+    expect(await screen.findByRole("alert")).toHaveTextContent("獨立守護程式與此桌面應用程式不相容，請更新應用程式或守護程式。");
+    expect(screen.getByText("此守護程式由外部獨立管理。")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "啟動" })).toBeDisabled();
   });
 
@@ -93,7 +93,7 @@ describe("Desktop daemon localization with real zh-Hans resources", () => {
       return row;
     });
     fireEvent.click(toggle);
-    expect(await screen.findByText(/待守護程序空閒後重啟生效/)).toBeInTheDocument();
+    expect(await screen.findByText(/待守護程式空閒後重啟生效/)).toBeInTheDocument();
     expect(window.daemonAPI.codexHooks).toHaveBeenCalledWith("desktop-local", true);
     expect(toggle).toHaveAttribute("aria-checked", "true");
     expect(screen.queryByRole("button", { name: /重啟/ })).not.toBeInTheDocument();

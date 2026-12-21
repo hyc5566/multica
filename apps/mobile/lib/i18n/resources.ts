@@ -1,3 +1,5 @@
+import { applyLocaleOverlay, taiwanGlossary } from "@multica/core/i18n/locale-overlay";
+import approvedOverrides from "@/locales/zh-TW-overrides.json";
 import authEn from "@/locales/en/auth.json";
 import chatEn from "@/locales/en/chat.json";
 import commonEn from "@/locales/en/common.json";
@@ -42,7 +44,7 @@ export const resources = {
     settings: settingsEn,
     workspace: workspaceEn,
   },
-  "zh-Hans": {
+  "zh-Hans": applyLocaleOverlay({
     auth: authZh,
     chat: chatZh,
     common: commonZh,
@@ -53,8 +55,8 @@ export const resources = {
     projects: projectsZh,
     settings: settingsZh,
     workspace: workspaceZh,
-  },
-  "zh-Hant": {
+  }, { glossary: taiwanGlossary, overrides: approvedOverrides["zh-Hans"] }).resources,
+  "zh-Hant": applyLocaleOverlay({
     auth: authZhHant,
     chat: chatZhHant,
     common: commonZhHant,
@@ -65,5 +67,5 @@ export const resources = {
     projects: projectsZhHant,
     settings: settingsZhHant,
     workspace: workspaceZhHant,
-  },
+  }, { glossary: taiwanGlossary, overrides: approvedOverrides["zh-Hant"] }).resources,
 } as const;

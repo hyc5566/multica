@@ -116,8 +116,8 @@ describe("AutopilotDescriptionBlock", () => {
       showAutopilotLink: false,
     });
 
-    expect(screen.getByText("由自动化触发")).toBeInTheDocument();
-    expect(screen.getByText("定时")).toBeInTheDocument();
+    expect(screen.getByText("由自動化觸發")).toBeInTheDocument();
+    expect(screen.getByText("定時")).toBeInTheDocument();
     expect(screen.queryByRole("link")).toBeNull();
   });
 
@@ -132,10 +132,10 @@ describe("AutopilotDescriptionBlock", () => {
       description: "检查所有待合并的 PR 并汇总高风险变更。",
     });
 
-    expect(screen.getByText("由自动化")).toBeInTheDocument();
+    expect(screen.getByText("由自動化")).toBeInTheDocument();
     expect(screen.getByText("每日巡检")).toBeInTheDocument();
-    expect(screen.getByText("触发")).toBeInTheDocument();
-    expect(screen.getByText("约 20 字")).toBeInTheDocument();
+    expect(screen.getByText("觸發")).toBeInTheDocument();
+    expect(screen.getByText("約 20 字")).toBeInTheDocument();
   });
 
   it("switches to overflow-visible immediately on expand when reduced motion is enabled", () => {

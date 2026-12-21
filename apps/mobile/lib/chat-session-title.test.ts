@@ -10,8 +10,8 @@ describe("chatSessionDisplayTitle", () => {
 
   it.each([
     ["en", "New chat"],
-    ["zh-Hans", "新建聊天"],
-    ["zh-Hant", "新建聊天"],
+    ["zh-Hans", "新增聊天"],
+    ["zh-Hant", "新增聊天"],
   ] as const)(
     "falls back to the localized New chat for an empty channel-created Chat (%s)",
     (locale, expected) => {

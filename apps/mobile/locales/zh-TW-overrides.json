@@ -1,0 +1,18 @@
+{
+  "zh-Hans": {
+    "chat:composer.message": {
+      "upstream": "消息...",
+      "translation": "訊息…"
+    },
+    "chat:failure_reason.agent_error_context_overflow": {
+      "upstream": "上下文窗口已超限",
+      "translation": "超出上下文視窗上限"
+    }
+  },
+  "zh-Hant": {
+    "chat:failure_reason.agent_error_context_overflow": {
+      "upstream": "上下文視窗已超限",
+      "translation": "超出上下文視窗上限"
+    }
+  }
+}
