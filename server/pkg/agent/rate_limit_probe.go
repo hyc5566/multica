@@ -415,8 +415,9 @@ type antigravityRawBucket struct {
 }
 
 type antigravityRawGroup struct {
-	Name    string                 `json:"name"`
-	Buckets []antigravityRawBucket `json:"buckets"`
+	Name        string                 `json:"name"`
+	Description string                 `json:"description"`
+	Buckets     []antigravityRawBucket `json:"buckets"`
 }
 
 type antigravityEnvelope struct {
@@ -482,10 +483,8 @@ func parseAntigravityUsageStdout(stdout []byte, now time.Time) (*RateLimitSnapsh
 	// Safety guard: inspect the entire output first. If ANY envelope indicates
 	// agy ran a billed model turn, reject the snapshot and signal permanent skip
 	// even if an earlier line contained usage data.
-	for _, env := range envelopes {
-		if env.NumTurns > 0 || strings.TrimSpace(env.ConversationID) != "" || len(env.DeniedActions) > 0 {
-			return nil, true, nil
-		}
+	if antigravityRanModelTurn(envelopes) {
+		return nil, true, nil
 	}
 	for _, env := range envelopes {
 		if env.Status != "SUCCESS" || env.Command == nil || env.Command.Name != "usage" || env.Command.Data == nil {
@@ -550,34 +549,12 @@ func parseAntigravityUsageStdout(stdout []byte, now time.Time) (*RateLimitSnapsh
 }
 
 func probeAntigravityRateLimits(ctx context.Context, cmd Command) (*RateLimitSnapshot, error) {
-	probeCtx, cancel := context.WithTimeout(ctx, antigravityVersionTimeout+antigravityUsageTimeout)
-	defer cancel()
-	probeCmd, miseEnv, cleanup, err := prepareProbeCommand(probeCtx, cmd, "agy")
+	// runAntigravityUsage owns the safety checks shared with the agent usage card.
+	out, err := runAntigravityUsage(ctx, cmd)
 	if err != nil {
 		return nil, err
 	}
-	defer cleanup()
-
-	env := append([]string{"AGY_CLI_DISABLE_AUTO_UPDATE=true"}, miseEnv...)
-	verOut, _, err := runProbeCommand(probeCtx, antigravityVersionTimeout, env, probeCmd, "--version")
-	if err != nil {
-		return nil, err
-	}
-	verStr := strings.TrimSpace(string(verOut))
-	// Require >= 1.5.22 so background probing only ever uses the dedicated
-	// read-only `agy usage` subcommand and never risks sending `-p /usage` as a
-	// billed prompt when a wrapper or config disables slash commands.
-	if !semverAtLeast(verStr, 1, 5, 22) {
-		return nil, ErrRateLimitProbePermanentSkip
-	}
-	stdout, _, err := runProbeCommand(probeCtx, antigravityUsageTimeout, env, probeCmd, "usage", "--output-format", "json")
-	if errors.Is(err, errProbeOutputOverflow) {
-		// Stdout was truncated, so trailing billed-turn evidence may have been
-		// dropped. Fail closed: discard any partial snapshot and permanently
-		// skip further automatic retries.
-		return nil, ErrRateLimitProbePermanentSkip
-	}
-	snap, ranTurn, parseErr := parseAntigravityUsageStdout(stdout, time.Now())
+	snap, ranTurn, parseErr := parseAntigravityUsageStdout(out.stdout, time.Now())
 	if ranTurn {
 		return nil, ErrRateLimitProbePermanentSkip
 	}
@@ -587,7 +564,7 @@ func probeAntigravityRateLimits(ctx context.Context, cmd Command) (*RateLimitSna
 	if snap != nil {
 		return snap, nil
 	}
-	return nil, err
+	return nil, out.runErr
 }
 
 // --- Grok CLI (grok usage --json) ------------------------------------------

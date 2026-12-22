@@ -9,10 +9,13 @@ import (
 )
 
 const (
-	taskQuotaCacheFreshFor    = 30 * time.Second
-	taskQuotaProbeTimeout     = 3 * time.Second
-	providerQuotaProbeTimeout = 45 * time.Second
-	taskQuotaReportTimeout    = 2 * time.Second
+	taskQuotaCacheFreshFor = 30 * time.Second
+	taskQuotaProbeTimeout  = 3 * time.Second
+	// `agy usage` starts the CLI and asks Google, which regularly takes about
+	// four seconds, so the default budget would time out on every checkpoint.
+	antigravityTaskQuotaProbeTimeout = 8 * time.Second
+	providerQuotaProbeTimeout        = 45 * time.Second
+	taskQuotaReportTimeout           = 2 * time.Second
 )
 
 type taskQuotaCachedObservation struct {
@@ -64,17 +67,39 @@ func quotaErrorCode(status string) string {
 	}
 }
 
+func taskQuotaProbeBudget(provider string) time.Duration {
+	if strings.EqualFold(strings.TrimSpace(provider), "antigravity") {
+		return antigravityTaskQuotaProbeTimeout
+	}
+	return taskQuotaProbeTimeout
+}
+
+// antigravityQuotaCommand returns the agy command rt launches, resolved the
+// same way as the periodic rate-limit probe. An empty command means the runtime
+// has no usable executable.
+func (d *Daemon) antigravityQuotaCommand(ctx context.Context, rt Runtime) agent.Command {
+	if rt.ProfileID != "" {
+		spec, ok := d.customProfileLaunchForRuntime(rt.ID)
+		if !ok {
+			return agent.Command{}
+		}
+		return agent.NewCommand(spec.path, agent.FilterLaunchPrefix("antigravity", spec.fixedArgs, d.logger))
+	}
+	entry, ok := d.agents()["antigravity"]
+	if !ok || strings.TrimSpace(entry.Path) == "" {
+		return agent.Command{}
+	}
+	entry, _ = d.resolveAgentEntry(ctx, "antigravity", entry)
+	return agent.NewCommand(entry.Path, nil)
+}
+
 func (d *Daemon) observeTaskQuota(ctx context.Context, rt Runtime, provider string) taskQuotaProbeResult {
-	ctx, cancel := context.WithTimeout(ctx, taskQuotaProbeTimeout)
+	ctx, cancel := context.WithTimeout(ctx, taskQuotaProbeBudget(provider))
 	defer cancel()
-	return d.observeQuota(ctx, rt, provider, false)
+	return d.observeProviderQuota(ctx, rt, provider)
 }
 
 func (d *Daemon) observeProviderQuota(ctx context.Context, rt Runtime, provider string) taskQuotaProbeResult {
-	return d.observeQuota(ctx, rt, provider, true)
-}
-
-func (d *Daemon) observeQuota(ctx context.Context, rt Runtime, provider string, allowRenewal bool) taskQuotaProbeResult {
 	// Bound both new probes and callers joining an existing refresh. Task
 	// checkpoints supply their shorter deadline without limiting UI refreshes.
 	ctx, cancel := context.WithTimeout(ctx, providerQuotaProbeTimeout)
@@ -119,22 +144,11 @@ func (d *Daemon) observeQuota(ctx context.Context, rt Runtime, provider string, 
 	}
 	d.taskQuotaMu.Unlock()
 
-	// The Antigravity probe reads the registered agy version for its client
-	// identity; it never runs a model turn with this command.
 	probeCmd := agent.Command{}
 	if provider == "antigravity" {
-		if entry, ok := d.agents()[provider]; ok && strings.TrimSpace(entry.Path) != "" {
-			probeCmd = agent.NewCommand(entry.Path, nil)
-		}
+		probeCmd = d.antigravityQuotaCommand(ctx, rt)
 	}
 	snapshot := probe(ctx, provider, probeCmd)
-	if allowRenewal && ctx.Err() == nil && provider == "antigravity" && rt.ProfileID == "" &&
-		snapshot.Status == "auth_required" && snapshot.CredentialRefreshNeeded {
-		if entry, ok := d.agents()[provider]; ok && strings.TrimSpace(entry.Path) != "" &&
-			agent.RefreshAntigravityCredential(ctx, agent.NewCommand(entry.Path, nil)) {
-			snapshot = probe(ctx, provider, probeCmd)
-		}
-	}
 	probeErr := ctx.Err()
 	result := taskQuotaProbeResult{snapshot: snapshot, reportSnapshot: snapshot, state: "fresh", errorCode: quotaErrorCode(snapshot.Status)}
 	if probeErr != nil {

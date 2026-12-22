@@ -189,12 +189,6 @@
       "window_weekly": "Limite hebdomadaire",
       "antigravity_google": "Modèles Google · quota partagé",
       "antigravity_third_party": "Claude / GPT · quota partagé",
-      "antigravity_gemini_pro": "Gemini Pro · quota partagé",
-      "antigravity_gemini_flash": "Gemini Flash · quota partagé",
-      "window_closest": "Limite la plus proche (5 heures ou hebdomadaire)",
-      "window_closest_5h": "Limite de 5 heures · la plus proche",
-      "window_closest_weekly": "Limite hebdomadaire · la plus proche",
-      "antigravity_closest_hint": "Chaque groupe a une limite de 5 heures et une limite hebdomadaire. Google n’indique que celle qui est la plus proche d’être atteinte ; chaque carte affiche ce qu’il en reste.",
       "window_value_unavailable": "La source n’a pas fourni de pourcentage utilisable.",
       "resets": "Réinitialisation {{when}}",
       "reset_unknown": "Heure de réinitialisation indisponible"

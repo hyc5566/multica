@@ -189,12 +189,6 @@
       "window_weekly": "Limite semanal",
       "antigravity_google": "Modelos Google · cota compartilhada",
       "antigravity_third_party": "Claude / GPT · cota compartilhada",
-      "antigravity_gemini_pro": "Gemini Pro · cota compartilhada",
-      "antigravity_gemini_flash": "Gemini Flash · cota compartilhada",
-      "window_closest": "Limite mais próximo (5 horas ou semanal)",
-      "window_closest_5h": "Limite de 5 horas · mais próximo",
-      "window_closest_weekly": "Limite semanal · mais próximo",
-      "antigravity_closest_hint": "Cada grupo tem um limite de 5 horas e um semanal. O Google informa só o que está mais perto de acabar, e cada cartão mostra quanto resta desse limite.",
       "window_value_unavailable": "A fonte não forneceu uma porcentagem válida.",
       "resets": "Renova {{when}}",
       "reset_unknown": "Horário de renovação indisponível"

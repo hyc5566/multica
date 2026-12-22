@@ -182,12 +182,6 @@
       "stale": "快照已過期；數值為歷史資料，並非目前額度。",
       "window_value_unavailable": "來源未提供可用的百分比。",
       "antigravity_third_party": "其他供應商（Claude／GPT）· 共用額度",
-      "antigravity_gemini_pro": "Gemini Pro · 共用額度",
-      "antigravity_gemini_flash": "Gemini Flash · 共用額度",
-      "window_closest": "最接近用完的上限（5 小時或每週）",
-      "window_closest_5h": "5 小時上限 · 最接近用完",
-      "window_closest_weekly": "每週上限 · 最接近用完",
-      "antigravity_closest_hint": "每個額度池各有 5 小時與每週兩個上限。Google 只回報比較接近用完的那一個，卡片顯示的是這個上限還剩多少。",
       "refresh_countdown": "{{seconds}} 秒後可再次更新",
       "auth_required": "目前無法取得有效的額度憑證，請檢查此執行環境的供應商授權或憑證續期狀態。"
     }

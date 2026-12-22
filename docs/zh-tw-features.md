@@ -86,19 +86,19 @@
 ## 9. Provider usage 與額度快照
 
 - **目的**　在 Agent 頁呈現 Claude、Codex、Antigravity 的最近有效帳戶額度。
-- **hungyu 要的行為**　已確認（hungyu 2026-12-21 於 HYC-409 准予補登後合併）。由 daemon 查詢，Server 留存正規化快照，頁面 GET 讀取快取。註冊與五分鐘排程共用預約，手動更新共用 60 秒冷卻並遵守更長的 Retry-After。失敗、缺窗或離線時保留最近成功觀測，已越過重置時間的窗不呈現百分比。Claude 支援 macOS 認證備援，Codex 無可用百分比的回應拒絕寫成成功。Antigravity 依已回傳窗口與共用 pool ID 顯示 Gemini、Argon 及其他模型群組，Argon 為每週窗，缺值維持未知。快照使用 agy CLI 身分與 daily 端點，支援統一憑證並相容舊格式。逐模型回應按 Gemini Pro、Gemini Flash、Claude／GPT 分池，每池採成員中最低的剩餘比例。舊格式保留原窗口，缺值及未知模型維持未知。
+- **hungyu 要的行為**　已確認（hungyu 2026-12-21 於 HYC-409 准予補登後合併）。由 daemon 查詢，Server 留存正規化快照，頁面 GET 讀取快取。註冊與五分鐘排程共用預約，手動更新共用 60 秒冷卻並遵守更長的 Retry-After。失敗、缺窗或離線時保留最近成功觀測，已越過重置時間的窗不呈現百分比。Claude 支援 macOS 認證備援，Codex 無可用百分比的回應拒絕寫成成功。Antigravity 只讀官方 `agy usage --output-format json`，依 Gemini、Claude／GPT 兩組顯示 5 小時與每週額度，官方另外回傳的群組（例如 Argon）照回傳內容顯示，缺值及未知模型維持未知。與上游「Quota」共用同一個查詢函式及其保護：版本下限、關閉自動更新、逾時、輸出上限，以及輸出顯示跑過模型就停用。
 - **涉及的檔案**　見[附錄第 9 項](#files-09)的專屬／上游檔案清單。
-- **上游接點**　daemon probe dispatch、Server 路由與 refresh job、runtime 存取權與 scope、protocol pending work、快照 schema、Agent usage card 及 agy 統一憑證、逐模型回應的解析。已發行的 migrations 與清除順序見第 10、11 項。
-- **merge 後驗證**　用 fixtures 跑 `(cd server/pkg/agent && python3 -m unittest provider_usage_probe_test)`，以及 `provider_usage_refresh_job_test.go`、`runtime_provider_usage_snapshot_test.go`、`agent-usage-summary.test.tsx` 與 `antigravity-usage.test.ts`。核對離線快照、手動倒數、錯誤保留、統一憑證選擇、舊窗口、逐模型分池與未知模型。實際供應商覆蓋要依 [agy 額度驗證](agy-quota.zh-tw.md) 另測。
+- **上游接點**　daemon probe dispatch、Server 路由與 refresh job、runtime 存取權與 scope、protocol pending work、快照 schema、Agent usage card。Antigravity 的接點是上游 `rate_limit_probe.go` 的 `probeAntigravityRateLimits`，它改為呼叫繁中版的 `runAntigravityUsage`，上游若修改探測流程或保護條件，要併入後者。已發行的 migrations 與清除順序見第 10、11 項。
+- **merge 後驗證**　用 fixtures 跑 `(cd server/pkg/agent && python3 -m unittest provider_usage_probe_test)`、`antigravity_usage_test.go`、`rate_limit_probe_test.go`、`provider_usage_refresh_job_test.go`、`runtime_provider_usage_snapshot_test.go`、`agent-usage-summary.test.tsx`、`antigravity-usage.test.ts` 與 `bottom-bar-quota.test.tsx`。核對離線快照、手動倒數、錯誤保留、缺窗與未知模型。**每次同步上游後**，在有 agy 的機台執行 `agy usage --output-format json`，和用量卡片的來源資料逐窗比對（可用 [agy 額度核對](agy-quota.zh-tw.md#核對方式)的測試一次完成）。至少一個窗口低於 100% 才算驗過數字，全部都是 100% 時記為「未驗證」。**發版換機後**，再和用量卡片、底部列「Quota」的畫面數字逐窗比對。
 - **相關單號**　HYCLV-80、HYCLV-93、HYCLV-292、HYCLV-363、HYC-406。
 
 ## 10. 任務額度 checkpoint 與 Chat 每次執行用量
 
 - **目的**　同時呈現單次執行的 token 計量與執行前後的帳戶額度觀測。
-- **hungyu 要的行為**　已確認（hungyu 2026-12-21 於 HYC-409 准予補登後合併）。開始／結束處理觀測，逾時或回報失敗仍保留任務本身結果。任務歷史與 Chat 回覆／會話摘要呈現 token 明細及 checkpoint，明示帳戶共用、重疊執行、過時與重置跨窗，缺值維持未知。模型額度用回報中的模型身分比對。agy 逐模型回應依模型選取 Gemini Pro、Gemini Flash 或 Claude／GPT 共用池，沒有對應時保留未知。原始觀測、時 rollup、日 rollup 與 checkpoint 依 180 天／13 個月／25 個月保留，刪除工作區會清除相關資料。
+- **hungyu 要的行為**　已確認（hungyu 2026-12-21 於 HYC-409 准予補登後合併）。開始／結束處理觀測，逾時或回報失敗仍保留任務本身結果。任務歷史與 Chat 回覆／會話摘要呈現 token 明細及 checkpoint，明示帳戶共用、重疊執行、過時與重置跨窗，缺值維持未知。模型額度用回報中的模型身分比對。agy 依模型選取 Gemini、Claude／GPT 或官方另外回傳的 Argon 群組，取該組的 5 小時與每週窗口，沒有對應時保留未知。agy 的查詢時限為 8 秒，其他供應商為 3 秒，逾時不影響任務。原始觀測、時 rollup、日 rollup 與 checkpoint 依 180 天／13 個月／25 個月保留，刪除工作區會清除相關資料。
 - **涉及的檔案**　見[附錄第 10 項](#files-10)的專屬／上游檔案清單。
 - **上游接點**　daemon runner 前後鉤子、Server checkpoint 路由、任務歷史／Chat hydration、按工作區與會話 ID 讀取 Chat 詳情、WS 失效重讀、schema、工作區刪除、UI 比較及 CSV。
-- **merge 後驗證**　跑 `task_quota_test.go`、`task_quota_checkpoint_test.go`、`workspace_delete_manifest_test.go`、`task-quota-comparison.test.ts`、`chat-quota.test.ts`、`issue-runs-dialog.test.tsx`。用隔離資料驗證重疊、相同觀測、跨重置窗、缺值、Chat 分頁與 CSV，確認額度變動標成帳戶觀測。
+- **merge 後驗證**　跑 `task_quota_test.go`、`task_quota_checkpoint_test.go`、`workspace_delete_manifest_test.go`、`task-quota-comparison.test.ts`、`chat-quota.test.ts`、`issue-runs-dialog.test.tsx`。用隔離資料驗證重疊、相同觀測、跨重置窗、缺值、Chat 分頁與 CSV，確認額度變動標成帳戶觀測。Antigravity 的來源數字依第 9 項核對。
 - **相關單號**　HYCLV-27、HYCLV-80、HYCLV-202、HYC-406。參考 [既有維護說明](zh-tw-maintenance.md) 的 checkpoint 與 Chat 段落。
 
 ## 11. Server 平順切換與 migration 帳本
@@ -870,7 +870,7 @@ server/internal/daemon/wakeup.go
 <a name="files-09"></a>
 
 <details>
-<summary>9. Provider usage 與額度快照（28 個檔案，3 筆提交）</summary>
+<summary>9. Provider usage 與額度快照（33 個檔案，3 筆提交）</summary>
 
 **zh-tw 專屬檔案**
 
@@ -893,6 +893,9 @@ server/migrations/451_runtime_provider_usage_snapshot.down.sql
 server/migrations/451_runtime_provider_usage_snapshot.up.sql
 server/migrations/452_runtime_provider_usage_snapshot_key.down.sql
 server/migrations/452_runtime_provider_usage_snapshot_key.up.sql
+server/pkg/agent/antigravity_usage.go
+server/pkg/agent/antigravity_usage_integration_test.go
+server/pkg/agent/antigravity_usage_test.go
 server/pkg/agent/provider_usage.go
 server/pkg/agent/provider_usage_probe.md
 server/pkg/agent/provider_usage_probe.py
@@ -905,8 +908,10 @@ server/pkg/agent/provider_usage_test.go
 ```text
 packages/views/agents/components/agent-detail-page.test.tsx
 packages/views/agents/components/agent-detail-page.tsx
+packages/views/runtimes/components/bottom-bar-quota.test.tsx
 server/cmd/server/private_project_routes_test.go
 server/internal/handler/agent.go
+server/pkg/agent/rate_limit_probe.go
 server/pkg/protocol/messages.go
 ```
 

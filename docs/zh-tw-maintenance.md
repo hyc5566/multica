@@ -75,8 +75,9 @@ patch. Rebuild it as two small commits after the localization layers:
 
 1. Direct daemon probes: replay the self-contained provider probe files under
    `server/pkg/agent/`, the narrow daemon dispatch hook, and their fixture-only
-   tests. The probe reads local OAuth credentials and calls fixed Codex,
-   Claude, or Antigravity endpoints without starting an agent task. See
+   tests. Codex and Claude read local OAuth credentials and call fixed
+   endpoints; Antigravity runs the official `agy usage` command. None of them
+   starts an agent task. See
    `server/pkg/agent/provider_usage_probe.md` for the credential and rate-limit
    boundary.
 2. Refresh coordinator and presentation: add the provider-usage snapshot
@@ -123,17 +124,19 @@ and the Agent usage component. During a future rebuild, prefer adapting those
 small seams to the latest upstream contracts over copying old surrounding
 files.
 
-### Antigravity explicit quota-summary layer (HYCLV-80)
+### Antigravity official usage layer
 
-Replay the direct `retrieveUserQuotaSummary` probe, the Antigravity UI pool helper,
-translations and the task checkpoint pool selection together. Preserve explicit
-five-hour/weekly windows, unknown values and provider-confirmed shared bucket
-IDs. Do not replay agy-hud's reset-time inference or missing-value defaults.
-Keep the production `cloudcode-pa.googleapis.com` quota-summary endpoint
-(HYCLV-363); the earlier `daily-` backend can return only third-party pools.
-Verify all four explicit windows against the published Python probe on a real
-runtime, since HTTP 200 and fixture tests alone do not establish quota coverage.
-See [source evidence, tests and rebuilding](agy-quota.zh-tw.md).
+Replay `antigravity_usage.go`, the Antigravity UI pool helper, translations and
+the task checkpoint pool selection together. Upstream's
+`probeAntigravityRateLimits` calls the shared `runAntigravityUsage`, so port any
+upstream change to its version floor, timeouts or model-turn guard there.
+Preserve explicit five-hour/weekly windows, unknown values and
+provider-confirmed shared bucket IDs. Do not bring back the direct
+`retrieveUserQuotaSummary` request, per-model pool estimates, reset-time
+inference or missing-value defaults. Compare every window with
+`agy usage --output-format json` on a real runtime with some usage: fixture
+tests, HTTP 200 or a uniform 100% do not show that the numbers are right.
+See [source, display rules and verification](agy-quota.zh-tw.md).
 
 ### Task quota checkpoint layer
 
