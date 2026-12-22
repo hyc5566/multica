@@ -5509,10 +5509,10 @@ func (d *Daemon) handlePendingWorkHint(runtimeID, kind string) {
 	d.handleHeartbeatActions(ctx, runtimeID, resp)
 }
 
-// handleProviderUsage runs the deterministic direct-HTTP quota probe on the
-// runtime host. It does not resolve or start an agent executable: the bundled
-// helper reads the local provider credential and returns normalized,
-// credential-free JSON.
+// handleProviderUsage reads the provider's account quota on the runtime host
+// without a model turn. Antigravity asks its own CLI's read-only usage command;
+// the other providers use the bundled direct-HTTP helper. The report is
+// normalized and credential-free.
 func (d *Daemon) handleProviderUsage(ctx context.Context, rt Runtime, requestID string) {
 	d.logger.Info("provider usage requested", "runtime_id", rt.ID, "request_id", requestID, "provider", rt.Provider)
 

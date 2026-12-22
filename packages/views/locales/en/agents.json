@@ -189,12 +189,6 @@
       "window_weekly": "Weekly limit",
       "antigravity_google": "Google models · shared pool",
       "antigravity_third_party": "Claude / GPT · shared pool",
-      "antigravity_gemini_pro": "Gemini Pro · shared pool",
-      "antigravity_gemini_flash": "Gemini Flash · shared pool",
-      "window_closest": "Closest limit (5-hour or weekly)",
-      "window_closest_5h": "5-hour limit · closest",
-      "window_closest_weekly": "Weekly limit · closest",
-      "antigravity_closest_hint": "Each pool has a 5-hour and a weekly limit. Google reports only the one closer to running out, so each card shows how much of that limit remains.",
       "window_value_unavailable": "Source did not provide a usable percentage.",
       "resets": "Resets {{when}}",
       "reset_unknown": "Reset time unavailable"
