@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type {
   Agent,
   AgentConversationStarter,
@@ -24,6 +24,7 @@ import { cn } from "@multica/ui/lib/utils";
 import { Button } from "@multica/ui/components/ui/button";
 import { Loader2 } from "@multica/ui/icons";
 import { AvatarUploadControl } from "../../common/avatar-upload-control";
+import { useSaveOnLeave } from "../../common/use-save-on-leave";
 import {
   SettingsCard,
   SettingsRow,
@@ -509,6 +510,8 @@ function ConcurrencyField({
 }) {
   const { t } = useT("agents");
   const [draft, setDraft] = useState(String(value));
+  const inputRef = useRef<HTMLInputElement>(null);
+  useSaveOnLeave(() => inputRef.current?.blur());
 
   useEffect(() => setDraft(String(value)), [value]);
 
@@ -528,6 +531,7 @@ function ConcurrencyField({
   return (
     <div>
       <Input
+        ref={inputRef}
         id="agent-concurrency"
         type="number"
         name="agent-concurrency"

@@ -96,6 +96,7 @@ export function UpdatesSettingsTab() {
   return (
     <SettingsTab
       title={t(($) => $.desktop.updates.title)}
+      scope="device"
     >
       <SettingsCard>
         <SettingsRow label={t(($) => $.desktop.updates.current_version)}>

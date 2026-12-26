@@ -80,7 +80,7 @@ Amp 還需要在 daemon 或 Agent 環境中設定 `AMP_API_KEY`，僅有互動�
    ```
 
    Windows 上第一行換成 `irm https://raw.githubusercontent.com/multica-ai/multica/main/scripts/install.ps1 | iex`。自行架設例項使用[自行架設快速上手](/self-host-quickstart)裡的命令。
-3. 在 **執行時** 頁面這臺電腦下確認工具已經出現，也可以執行 `multica runtime list`。之後再裝新工具，執行 `multica daemon restart` 或重新開啟桌面端。
+3. 在 **運行時** 頁面這台電腦下確認工具已經出現，也可以運行 `multica runtime list`。守護進程運行期間每兩分鐘檢查一次新工具。
 4. 在這個執行時上[建立Agent](/agents-create)，再給它分配任務。
 
 工具裝在daemon `PATH` 找不到的位置時，用 `MULTICA_<PREFIX>_PATH` 指向它，見[環境變數](/environment-variables#常駐程式設定)。一臺電腦可以掛多款工具，一個工作區也可以接入多臺電腦，所以團隊可以在同一個看板上讓一臺機器跑 Claude Code，另一臺跑 Codex 或 Kimi。
@@ -99,7 +99,10 @@ Amp 還需要在 daemon 或 Agent 環境中設定 `AMP_API_KEY`，僅有互動�
 | Hermes | 0.22.3 |
 | Kiro CLI | 2.33.0 |
 | MiniMax Code | 0.7.4 |
+| OpenCode | 2.2.7 |
 | Pi | 1.4.0 |
+
+OpenCode 需要使用支持插話的內置 ACP 通信方式；自定義命令、自定義運行參數和強制使用 `run` 的方式不支持插話。
 
 Antigravity 和 Cursor Agent 的插話依賴 Multica 放在執行工作目錄中的鉤子檔案（`.agents/hooks.json` 或 `.cursor/hooks.json`），執行結束時會刪除。它們還要求執行環境不在 Windows 上，且工作目錄是daemon管理的目錄，或 `worktree` 模式的本地目錄（鉤子檔案不會進入執行交付的分支）。`in_place` 模式的本地目錄、指向倉庫子目錄的本地目錄，以及已有自己鉤子檔案的工作目錄，都無法插話。
 
