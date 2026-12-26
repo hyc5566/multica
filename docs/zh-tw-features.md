@@ -14,8 +14,9 @@
 
 - **目的**　保留臺灣繁體介面、上游語系支援及已儲存的使用者偏好。
 - **hungyu 要的行為**　已確認（hungyu 2026-12-21 於 HYC-409 准予補登後合併）。目前 Web 新訪客在無有效偏好 cookie 時預設 `zh-Hans`，該相容 key 載入臺灣繁體文案，HTML 語言公布為 `zh-TW`，明確選過其他語言的訪客保留其偏好。共用 Views 仍支援上游其餘語系。介面使用「任務」、「執行」、「時間軸」、`Agent` 和 `artifacts` 等既有譯名。共用 Views 載入 `zh-Hans` 與 `zh-Hant` 時都套用 Core 的臺灣術語表。Mobile 的兩個中文語系包也套用相同術語表，並載入各自確認過的整句覆寫。
+  共用 Views 也載入各語系的整句覆寫，優先採用已確認的整句譯文。覆寫記下原始字串，供上游變更時核對。
 - **涉及的檔案**　見[附錄第 1 項](#files-01)的專屬／上游檔案清單。
-- **上游接點**　Web proxy、登入／入口路由、request locale、HTML lang、入口頁字典、Views 各語系 JSON、Core 的 `locale-overlay.ts` 與 `zh-tw-glossary.json`、Mobile 的 `lib/i18n/resources.ts` 與 `locales/zh-TW-overrides.json`，以及桌面語系預期。吸收上游新增 key、插值、複數規則及新語系，逐項保留功能新增的跨語系 key。
+- **上游接點**　Web proxy、登入／入口路由、request locale、HTML lang、入口頁字典、Views 各語系 JSON 與 `locales/zh-TW-overrides.json`、Core 的 `locale-overlay.ts` 與 `zh-tw-glossary.json`、Mobile 的 `lib/i18n/resources.ts` 與 `locales/zh-TW-overrides.json`，以及桌面語系預期。吸收上游新增 key、插值、複數規則及新語系，逐項保留功能新增的跨語系 key。
 - **merge 後驗證**　執行 `pnpm --filter @multica/web exec vitest run lib/locale-routing.test.ts lib/landing-locale-path.test.ts proxy.test.ts` 、`pnpm --filter @multica/views exec vitest run locales`、`pnpm --filter @multica/core exec vitest run i18n/locale-overlay.test.ts` 與 `pnpm --filter @multica/mobile exec vitest run lib/i18n/singleton.test.ts`。核對兩個中文語系包的術語、整句覆寫、插值與複數形式。在乾淨瀏覽器開首頁、登入頁及任務詳情，再選英文重載。核對預設繁中、`lang="zh-TW"`、英文偏好以及 PR、喚醒、時間軸和附件文案。
 - **HYC-404 預留驗收**　待遷移 PR 合入後，把繁中疊加到 `zh-Hant`，讓 `zh-Hans` 跟隨上游。核對 `zh`、`zh-CN`、`zh-Hans`、`zh-TW` 及舊的已儲存中文偏好都能載入 `zh-Hant`。同步檢查 Core、Web、入口頁、Desktop 對話框及 Mobile，並使用該 PR 的簡體字防回歸檢查。讀取既有 `zh-Hans` 偏好時對應到 `zh-Hant`，保留原儲存值。
 - **相關單號**　HYCLV-64、HYCLV-202、HYC-404、HYC-410。
@@ -224,6 +225,8 @@ apps/mobile/locales/zh-TW-overrides.json
 packages/core/i18n/locale-overlay.test.ts
 packages/core/i18n/locale-overlay.ts
 packages/core/i18n/zh-tw-glossary.json
+packages/views/locales/taiwan-locale-overlay.ts
+packages/views/locales/zh-TW-overrides.json
 ```
 
 **改到上游檔案的地方**
