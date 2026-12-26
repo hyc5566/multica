@@ -76,11 +76,11 @@ describe("SystemWakeupChips", () => {
       waiting_on: [{ identifier: "MUL-1", reason: "running" }, { identifier: "MUL-2", reason: "" }],
     })];
     renderWithI18n(<SystemWakeupChips workspaceId="ws" issueId="issue" />, { locale: "zh-Hans" });
-    fireEvent.click(screen.getByRole("button", { name: "交付后唤醒 Emacs" }));
-    expect(await screen.findByText("当子任务全部交付时")).toBeVisible();
-    expect(screen.getByText("2/5 已交付 · 1 个停下但没交付 · 还差 MUL-1（运行中）, MUL-2 · 1 个未开始")).toBeVisible();
-    expect(screen.getByRole("combobox", { name: "什么时候唤醒" })).toHaveTextContent("全部交付后");
-    expect(screen.getByText(/工作区默认：全部关闭后。/)).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "交付後喚醒 Emacs" }));
+    expect(await screen.findByText("當子任務全部交付時")).toBeVisible();
+    expect(screen.getByText("2/5 已交付 · 1 個停下但沒交付 · 還差 MUL-1（執行中）, MUL-2 · 1 個未開始")).toBeVisible();
+    expect(screen.getByRole("combobox", { name: "什麼時候喚醒" })).toHaveTextContent("全部交付後");
+    expect(screen.getByText(/工作區預設值：全部關閉後。/)).toBeVisible();
   });
 
   it("switches this issue to waking on delivery", async () => {

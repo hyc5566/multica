@@ -3057,9 +3057,9 @@ describe("SearchCommand", () => {
       const zhInput = screen.getByPlaceholderText(zhHansSearch.placeholder);
 
       await user.type(zhInput, "Git");
-      const group = await screen.findByRole("group", { name: "设置" });
-      expect(within(group).getByText("设置 › 个人资料")).toBeInTheDocument();
-      expect(within(group).getAllByText("设置 › 代码托管").length).toBeGreaterThanOrEqual(2);
+      const group = await screen.findByRole("group", { name: "設定" });
+      expect(within(group).getByText("設定 › 個人資料")).toBeInTheDocument();
+      expect(within(group).getAllByText("設定 › 程式碼").length).toBeGreaterThanOrEqual(2);
 
       // Searching "通知" keeps Inbox page as Enter target ahead of Notifications settings.
       await user.clear(zhInput);

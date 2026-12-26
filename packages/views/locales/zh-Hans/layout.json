@@ -8,7 +8,7 @@
     "autopilots": "自動化",
     "agents": "Agents",
     "squads": "小隊",
-    "agents_and_squads": "智能體與小隊",
+    "agents_and_squads": "Agent 與小隊",
     "usage": "統計",
     "runtimes": "執行環境",
     "skills": "Skills",
@@ -70,7 +70,7 @@
   "layout_tour": {
     "skip": "跳過",
     "next": "下一步",
-    "go_to_project": "去項目里看",
+    "go_to_project": "前往專案",
     "done": "知道了",
     "progress": "第 {{current}} 步，共 {{total}} 步",
     "top": {
@@ -82,8 +82,8 @@
     },
     "dock": {
       "title": "其他入口都在底部",
-      "agents": "在這裡新增智能體",
-      "runtimes": "看哪台電腦在線",
+      "agents": "在這裡新增 Agent",
+      "runtimes": "看哪台電腦線上",
       "usage": "看用量和費用",
       "quota": "看還剩多少",
       "settings": "成員、偏好和 Skills"
@@ -97,26 +97,26 @@
       "body_on_board": "點\"{{chat}}\"，把目標告訴它，由它拆任務、跟進度。"
     },
     "create": {
-      "title": "從項目開始",
-      "body": "新增項目，選一位 Lead Agent，把目標告訴它。"
+      "title": "從專案開始",
+      "body": "建立專案，選擇一位 Lead Agent，再告訴它你的目標。"
     },
     "board": {
       "title": "{{view}}在這裡",
-      "body": "和\"{{chat}}\"隨時來回切，這台設備會記住你的選擇。"
+      "body": "和\"{{chat}}\"隨時來回切，這台裝置會記住你的選擇。"
     },
-    "classic_note": "想用舊版佈局，點頭像切回。只影響這台設備，項目仍是新版，舊版以後會移除。",
+    "classic_note": "點選頭像可切回舊版版面。這項設定只影響目前的裝置，專案仍使用新版。舊版日後會移除。",
     "card": {
-      "title": "界面換新了",
+      "title": "介面更新了",
       "close": "關閉",
       "open_sidebar": "點左上角 {{icon}} 打開側欄",
       "new_issue": "側欄頂部",
       "inbox": "先看\"待我處理\"",
-      "agents": "側欄底部，可新增智能體",
-      "board": "在項目頂部切換"
+      "agents": "側欄底部，可新增 Agent",
+      "board": "從專案上方切換"
     },
     "replay": {
-      "title": "新佈局介紹",
-      "body": "聊天、智能體、收件匣和看板現在在哪裡。",
+      "title": "新版面介紹",
+      "body": "聊天、Agent、收件匣和看板現在在哪裡。",
       "action": "重新看一遍"
     }
   },
@@ -193,7 +193,7 @@
     "working_other": "{{count}} 個 AI 代理正在工作",
     "realtime_paused": "實時更新已暫停",
     "realtime_reconnect": "重連",
-    "realtime_paused_hint": "實時連接已斷開，當前正在後台定時刷新，點擊立即重連並刷新。"
+    "realtime_paused_hint": "實時連線已斷開，目前正在後台定時重新整理，點擊立即重連並重新整理。"
   },
   "panels": {
     "work": {
@@ -265,12 +265,12 @@
       "new_agent": "新建 Agent",
       "needs_attention": "需要處理",
       "stuck_other": "{{count}} 次執行正在等待離線的執行時",
-      "machine_offline_other": "{{machine}} 已離線 · {{count}} 個運行在等待",
+      "machine_offline_other": "{{machine}} 已離線 · {{count}} 個執行正在等待",
       "working_now": "正在工作",
       "show_more_agents": "再顯示 {{count}} 項...",
       "show_fewer_agents": "收起",
       "running_tasks_other": "{{count}} 次執行進行中",
-      "running_and_waiting_tasks": "{{running}} 個運行中 · {{waiting}} 個等待續跑",
+      "running_and_waiting_tasks": "{{running}} 個執行中 · {{waiting}} 個等待繼續",
       "all_agents": "全部 Agent",
       "my_agents": "我的 Agent",
       "squads_and_members": "小隊與成員",
@@ -296,12 +296,12 @@
       "system": "跟隨系統"
     },
     "mode": "模式",
-    "get_more_themes": "獲取更多主題...",
+    "get_more_themes": "取得更多主題...",
     "appearance_settings": "外觀設定",
     "language": "語言",
     "shortcuts": "快捷鍵",
-    "switch_to_classic_layout": "切回舊版佈局",
-    "switch_to_new_layout": "切回新版佈局"
+    "switch_to_classic_layout": "切回舊版版面",
+    "switch_to_new_layout": "切回新版版面"
   },
   "collection": {
     "filter": "篩選",
@@ -352,11 +352,11 @@
     "copy_failed": "複製失敗"
   },
   "v1": {
-    "search_placeholder": "搜索或跳轉...",
+    "search_placeholder": "搜尋或跳轉...",
     "workbench": "工作台",
     "automation": "自動化",
-    "all_agents": "全部智能體",
-    "all_projects": "全部項目",
+    "all_agents": "全部 Agent",
+    "all_projects": "所有專案",
     "squad_badge": "小隊",
     "back_to_workspace": "返回工作區",
     "settings_capabilities": "能力與基建",
@@ -364,46 +364,46 @@
     "unpin_from_sidebar": "取消置頂",
     "hide_from_sidebar": "從側欄隱藏",
     "show_in_sidebar": "在側欄顯示",
-    "customize_agents": "管理智能體展示",
-    "customize_projects": "管理項目展示",
-    "visible_count": "默認展示數量",
+    "customize_agents": "管理Agent顯示",
+    "customize_projects": "管理專案的顯示方式",
+    "visible_count": "預設顯示數量",
     "open_profile": "檢視詳情",
     "open_chat": "開始對話",
-    "no_agents": "暫無智能體",
-    "no_projects": "暫無項目",
+    "no_agents": "暫無 Agent",
+    "no_projects": "目前沒有專案",
     "issues_all": "全部任務",
     "issues_mine": "我的任務",
-    "issues_views": "視圖",
+    "issues_views": "檢視",
     "collapse_sidebar": "收起側欄",
     "directory_all": "全部",
     "open_squad": "打開小隊",
-    "quota_attention": "運行額度偏緊",
+    "quota_attention": "執行額度即將用完",
     "add_to_sidebar": "加入側欄",
     "remove_from_sidebar": "從側欄移出",
-    "sidebar_not_loaded": "側欄尚未加載成功，更改未保存，請重試。",
-    "open_project": "打開項目",
-    "create_first_agent": "新增第一個智能體",
-    "create_first_project": "新增第一個項目",
-    "no_sidebar_agents": "尚未加入任何智能體",
-    "browse_agents": "瀏覽全部智能體 ({{count}})",
-    "no_sidebar_projects": "還沒有側欄項目",
-    "browse_projects": "瀏覽全部項目 ({{count}})",
+    "sidebar_not_loaded": "側欄尚未載入成功，更改未保存，請重試。",
+    "open_project": "開啟專案",
+    "create_first_agent": "新增第一個 Agent",
+    "create_first_project": "建立第一個專案",
+    "no_sidebar_agents": "尚未加入任何 Agent",
+    "browse_agents": "瀏覽全部 Agent ({{count}})",
+    "no_sidebar_projects": "側邊欄尚未顯示任何專案",
+    "browse_projects": "瀏覽所有專案（{{count}}）",
     "customize_sidebar": "自定義側欄...",
     "customize_sidebar_title": "自定義側欄",
-    "reset_sidebar_layout": "恢復默認",
+    "reset_sidebar_layout": "恢復預設值",
     "top_entries_label": "頂部入口",
     "always_shown": "始終顯示",
     "sidebar_sections_label": "側欄分組",
-    "drag_to_reorder": "可拖拽排序",
+    "drag_to_reorder": "可拖曳排序",
     "section_sub_pinned": "有固定項時顯示",
-    "section_sub_agents": "智能體與小隊",
+    "section_sub_agents": "Agent 與小隊",
     "section_sub_projects": "手動維護",
-    "section_sub_issues": "視圖快捷入口",
+    "section_sub_issues": "檢視快捷入口",
     "customize_sync_hint": "跨端實時同步 · 隱藏項仍可用 ⌘K 直達",
     "hide_section": "隱藏\"{{section}}\"分組",
     "hide_entry": "從側欄隱藏\"{{name}}\"",
     "toggle_item_visibility": "切換\"{{name}}\"顯示狀態",
-    "drag_section_handle": "拖拽調整\"{{section}}\"順序",
-    "save_failed": "保存佈局更改失敗"
+    "drag_section_handle": "拖曳調整\"{{section}}\"順序",
+    "save_failed": "保存版面更改失敗"
   }
 }

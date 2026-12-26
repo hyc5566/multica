@@ -17,7 +17,7 @@
     "chats": "對話",
     "skills": "Skills",
     "docs": "文件",
-    "settings": "設置",
+    "settings": "設定",
     "cancelled": "已取消",
     "recent": "最近",
     "workspaces": "工作區",
@@ -48,8 +48,8 @@
     "copy_identifier": "複製識別符號 ({{identifier}})",
     "fold_all_comments": "收起全部留言",
     "unfold_all_comments": "展開全部留言",
-    "switch_to_classic_layout": "切回舊版佈局",
-    "switch_to_new_layout": "切回新版佈局"
+    "switch_to_classic_layout": "切回舊版版面",
+    "switch_to_new_layout": "切回新版版面"
   },
   "issue": {
     "change_status": "更改狀態...",
@@ -134,9 +134,9 @@
     "assigned": "已把 {{identifier}} 指派給 {{name}}"
   },
   "search_status": {
-    "comments_incomplete": "評論未搜完，可能有任務沒有列出。",
-    "no_title_matches": "標題和描述中沒有符合結果，評論未搜完。",
-    "failed": "搜索沒有完成。",
+    "comments_incomplete": "留言未搜完，可能有任務沒有列出。",
+    "no_title_matches": "標題和描述中沒有符合結果，留言未搜完。",
+    "failed": "搜尋沒有完成。",
     "retry": "重試"
   },
   "empty": {

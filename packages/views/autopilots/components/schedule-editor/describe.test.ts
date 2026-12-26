@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import type { TFunction } from "i18next";
 import { createI18n } from "@multica/core/i18n/react";
 import enAutopilots from "../../../locales/en/autopilots.json";
-import zhAutopilots from "../../../locales/zh-Hans/autopilots.json";
+import zhHans from "../../../locales/zh-Hans";
 import { describeSchedule, describeScheduleCompact } from "./describe";
 import { parseCron } from "./cron-mapping";
 import { getDefaultScheduleConfig } from "./model";
@@ -57,7 +57,7 @@ describe("describeSchedule (en)", () => {
 });
 
 describe("describeSchedule (zh-Hans)", () => {
-  const t = fixedT("zh-Hans", zhAutopilots);
+  const t = fixedT("zh-Hans", zhHans.autopilots!);
   const describeExpr = (expr: string) => describeSchedule(t, parseCron(expr, TZ));
 
   it.each([
@@ -72,7 +72,7 @@ describe("describeSchedule (zh-Hans)", () => {
 
 describe("describeScheduleCompact", () => {
   const en = fixedT("en", enAutopilots);
-  const zh = fixedT("zh-Hans", zhAutopilots);
+  const zh = fixedT("zh-Hans", zhHans.autopilots!);
 
   // One line of a list row: days lead, and what every schedule has is left out.
   it.each([
@@ -85,7 +85,7 @@ describe("describeScheduleCompact", () => {
 
   it("reads naturally in Chinese", () => {
     expect(describeScheduleCompact(zh, parseCron("0 2 * * *", TZ))).toBe("每天 02:00");
-    expect(describeScheduleCompact(zh, parseCron("0 */2 * * *", TZ))).toBe("每 2 小时");
+    expect(describeScheduleCompact(zh, parseCron("0 */2 * * *", TZ))).toBe("每 2 小時");
   });
 
   it("has no words for an advanced expression", () => {

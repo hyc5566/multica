@@ -597,7 +597,7 @@
     "defaults": {
       "title": "喚醒父任務的負責人",
       "description": "某個階段的子任務全部結束、且後面還有階段在等待時，喚醒父任務的負責人；全部子任務結束時再喚醒一次。負責人是成員時，改為傳送收件箱通知。",
-      "description_delivered": "沒有子任務還在進行時，喚醒父任務的負責人，受阻或失敗的子任務也算停下。子任務返工後會再次喚醒。負責人是成員時，改為發送收件匣通知。",
+      "description_delivered": "沒有子任務還在進行時，喚醒父任務的負責人，受阻或失敗的子任務也算停下。子任務返工後會再次喚醒。負責人是成員時，改為傳送收件匣通知。",
       "badge": "工作區預設值",
       "instruction": "預設指令",
       "instruction_hint": "發給被喚醒的 AI 代理。留空則使用下方的內建指令。",
@@ -627,35 +627,35 @@
       "followups": "跟進"
     },
     "carriers": {
-      "agent_chat": "智能體私聊",
-      "project_chat": "項目主聊",
-      "project_chat_named": "{{project}} 項目主聊",
+      "agent_chat": "Agent 私人聊天",
+      "project_chat": "專案主要聊天",
+      "project_chat_named": "{{project}} 的主要聊天",
       "issue": "任務跟進"
     },
     "quiet": {
-      "column": "免打擾",
-      "header_badge": "免打擾 {{window}}",
-      "inherited_short": "默認 {{window}}",
+      "column": "勿擾",
+      "header_badge": "勿擾 {{window}}",
+      "inherited_short": "預設 {{window}}",
       "always_on": "全天響應",
-      "use_default": "恢復默認",
+      "use_default": "恢復預設值",
       "customize": "覆蓋"
     },
     "routines": {
       "new_routine": "新增例行",
-      "active": "啓用中",
+      "active": "已啟用",
       "webhook": "Webhook 事件觸發",
-      "api": "API 調用觸發",
-      "no_trigger": "未設置觸發方式",
+      "api": "由 API 呼叫觸發",
+      "no_trigger": "尚未設定觸發方式",
       "on_event": "按事件觸發",
-      "last_failed": "上次運行失敗",
-      "deferred": "免打擾順延至 {{time}}",
-      "deferred_override": "單獨免打擾，順延至 {{time}}",
+      "last_failed": "上次執行失敗",
+      "deferred": "勿擾順延至 {{time}}",
+      "deferred_override": "單獨勿擾，順延至 {{time}}",
       "checkin_started": "已開始巡檢",
-      "checkin_owner_only": "只有項目主聊的創建者可以管理巡檢",
-      "checkin_needs_lead": "請先為項目設置智能體負責人",
+      "checkin_owner_only": "只有專案主要聊天的建立者可以管理巡檢",
+      "checkin_needs_lead": "請先指定此專案的 Lead Agent",
       "read_only": "你沒有編輯此例行的權限",
-      "load_error": "無法加載例行",
-      "loading": "正在加載例行...",
+      "load_error": "無法載入例行",
+      "loading": "正在載入例行...",
       "no_matches": "沒有符合的例行"
     },
     "followups": {
@@ -672,35 +672,35 @@
       "cancelled": "已取消跟進",
       "cancel_failed": "無法取消跟進",
       "undo_failed": "無法恢復這條跟進",
-      "load_error": "無法加載跟進",
-      "load_partial": "部分跟進未能加載。",
-      "loading": "正在加載跟進...",
-      "load_more": "加載更多",
+      "load_error": "無法載入跟進",
+      "load_partial": "部分跟進未能載入。",
+      "loading": "正在載入跟進...",
+      "load_more": "載入更多",
       "no_matches": "沒有符合的跟進",
       "empty_title": "沒有等待中的跟進",
-      "empty_hint": "在對話里說\"等某事完成後告訴我\"或\"明天上午再看看\"，智能體就會按時回來。",
-      "read_only": "僅創建者或工作區管理員可管理此跟進",
+      "empty_hint": "在對話里說\"等某事完成後告訴我\"或\"明天上午再看看\"，Agent 就會按時回來。",
+      "read_only": "僅建立者或工作區管理員可管理此跟進",
       "auto_paused_other": "{{count}} 條跟進已自動暫停。最近一條：{{issue}}，{{reason}}"
     },
     "rules": {
-      "title": "默認規則",
-      "child_done_on": "子任務結束後自動喚醒父任務負責人已開啓",
+      "title": "預設規則",
+      "child_done_on": "子任務結束後會自動喚醒父任務的負責人。",
       "child_done_delivered": "子任務全部交付後，自動喚醒父任務負責人",
       "child_done_off": "子任務結束後自動喚醒父任務負責人已關閉",
-      "adjust": "調整默認規則",
-      "view": "檢視默認規則",
-      "loading": "正在加載默認規則..."
+      "adjust": "調整預設規則",
+      "view": "檢視預設規則",
+      "loading": "正在載入預設規則…"
     },
     "popover": {
       "title": "跟進與例行",
       "all_automation": "全部自動化",
       "next_run": "下次 {{time}}",
       "followups_empty": "這個對話暫無跟進。",
-      "routines_empty": "該智能體暫無例行。"
+      "routines_empty": "該Agent暫無例行。"
     },
     "silence": {
-      "quiet_title": "默認免打擾時段",
-      "quiet_description": "落入該時段的定時例行會順延到時段結束時執行，單條可單獨設置。",
+      "quiet_title": "預設勿擾時段",
+      "quiet_description": "落在這個時段的排程會延至時段結束後執行。每條規則可另行設定。",
       "save_error": "無法保存工作區自動化規則"
     }
   }

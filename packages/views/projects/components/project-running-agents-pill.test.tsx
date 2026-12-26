@@ -12,9 +12,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import agents from "../../locales/en/agents.json";
 import common from "../../locales/en/common.json";
 import projects from "../../locales/en/projects.json";
-import zhAgents from "../../locales/zh-Hans/agents.json";
-import zhCommon from "../../locales/zh-Hans/common.json";
-import zhProjects from "../../locales/zh-Hans/projects.json";
+import zhHans from "../../locales/zh-Hans";
 import {
   IssuePeekActionsContext,
   IssuePeekPreferPlainClickContext,
@@ -178,7 +176,7 @@ function renderPill(
         locale={locale}
         resources={{
           en: { common, agents, projects },
-          "zh-Hans": { common: zhCommon, agents: zhAgents, projects: zhProjects },
+          "zh-Hans": zhHans,
         }}
       >
         {content}
@@ -611,12 +609,12 @@ describe("ProjectRunningAgentsPill", () => {
     renderPill(qc, { locale: "zh-Hans" });
 
     expect(screen.getByTestId("project-running-agents-trigger")).toHaveTextContent(
-      "3 个任务运行中",
+      "3 個任務執行中",
     );
     fireEvent.click(screen.getByTestId("project-running-agents-trigger"));
 
     const zhPopover = await screen.findByTestId("project-running-agents-popover");
-    expect(zhPopover).toHaveTextContent("当前项目运行中");
-    expect(zhPopover).toHaveTextContent("2 个智能体");
+    expect(zhPopover).toHaveTextContent("此專案執行中的任務");
+    expect(zhPopover).toHaveTextContent("2 個 Agent");
   });
 });

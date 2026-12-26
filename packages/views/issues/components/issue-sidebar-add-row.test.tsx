@@ -153,9 +153,9 @@ describe("IssueSidebarAddRow", () => {
         within(group).getAllByRole("menuitem").map((item) => item.textContent),
       ]),
     ).toEqual([
-      ["属性", ["截止日期"]],
-      ["关联内容", ["唤醒", "关系", "Pull Request", "环境"]],
-      ["自定义属性", ["客户"]],
+      ["屬性", ["截止日期"]],
+      ["關聯內容", ["喚醒", "關係", "Pull Request", "環境"]],
+      ["自訂屬性", ["客户"]],
     ]);
     fireEvent.click(screen.getByRole("menuitem", { name: "環境" }));
     expect(onAddSection).toHaveBeenCalledWith("environments");

@@ -252,7 +252,7 @@ describe("PreferencesTab — Language switcher", () => {
     expect(mockUpdateMe).toHaveBeenCalledWith({ language: "zh-Hans" });
     expect(mockToastWarning).toHaveBeenCalledTimes(1);
     expect(mockSetUser).not.toHaveBeenCalled();
-    expect(document.documentElement.lang).toBe("zh-CN");
+    expect(document.documentElement.lang).toBe("zh-TW");
   });
 });
 

@@ -950,21 +950,21 @@ describe("TabBar context menu", () => {
 describe("TabBar locale", () => {
   const menus = {
     "zh-Hans": {
-      pin: "固定標籤頁",
-      unpin: "取消固定標籤頁",
-      close: "關閉標籤頁",
-      closeOthers: "關閉其他標籤頁",
+      pin: "固定分頁",
+      unpin: "取消固定分頁",
+      close: "關閉分頁",
+      closeOthers: "關閉其他分頁",
       openWindow: "在新視窗開啟",
-      newTab: "新建標籤頁",
+      newTab: "新增分頁",
       pinned: "Issues（已固定）",
     },
     "zh-Hant": {
-      pin: "固定標籤頁",
-      unpin: "取消固定標籤頁",
-      close: "關閉標籤頁",
-      closeOthers: "關閉其他標籤頁",
+      pin: "固定分頁",
+      unpin: "取消固定分頁",
+      close: "關閉分頁",
+      closeOthers: "關閉其他分頁",
       openWindow: "在新視窗開啟",
-      newTab: "新建標籤頁",
+      newTab: "新增分頁",
       pinned: "Issues（已固定）",
     },
     ja: {

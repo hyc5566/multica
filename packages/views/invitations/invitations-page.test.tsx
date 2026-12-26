@@ -81,10 +81,10 @@ import { ApiError } from "@multica/core/api";
 import { I18nProvider } from "@multica/core/i18n/react";
 import enCommon from "../locales/en/common.json";
 import enInvite from "../locales/en/invite.json";
-import zhInvite from "../locales/zh-Hans/invite.json";
+import zhHans from "../locales/zh-Hans";
 import { InvitationsPage, type InvitationsPageProps } from "./invitations-page";
 
-const TEST_RESOURCES = { en: { common: enCommon, invite: enInvite }, "zh-Hans": { invite: zhInvite } };
+const TEST_RESOURCES = { en: { common: enCommon, invite: enInvite }, "zh-Hans": zhHans };
 
 function renderPage(props: InvitationsPageProps = {}, locale: "en" | "zh-Hans" = "en") {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -270,10 +270,10 @@ describe("InvitationsPage", () => {
       new ApiError("server fallback", 403, "Forbidden", { code: "feature_locked", feature: "guests" }),
     );
     renderPage({}, "zh-Hans");
-    await screen.findByText("Alice 邀请你以访客身份加入");
+    await screen.findByText("Alice 邀請你以訪客身分加入");
     fireEvent.click(within(row("Acme")).getByRole("button", { name: "加入" }));
 
-    await screen.findByText("Acme 需要恢复 Business 套餐才能添加访客。请联系邀请你的人。");
+    await screen.findByText("Acme 需要恢復 Business 方案才能新增訪客。請聯絡邀請你的人。");
     expect(screen.queryByText("server fallback")).toBeNull();
     expect(navigate).not.toHaveBeenCalled();
     expect(markOnboardingComplete).not.toHaveBeenCalled();

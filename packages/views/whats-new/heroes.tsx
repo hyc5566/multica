@@ -1277,8 +1277,7 @@ function FileSplitArt() {
 
 /** What someone would type; Chinese locales get the product's own example. */
 function naturalDateSample(locale: string) {
-  if (locale === "zh-Hant") return "週五下午3點";
-  if (locale === "zh-Hans") return "周五下午3点";
+  if (locale === "zh-Hant" || locale === "zh-Hans") return "週五下午3點";
   return "fri 3pm";
 }
 

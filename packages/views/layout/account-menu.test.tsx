@@ -217,9 +217,9 @@ describe("AccountMenu language submenu", () => {
     const warning = vi.spyOn(toast, "warning").mockReturnValue("warning");
     renderWithI18n(<AccountMenu />);
     fireEvent.click(screen.getByRole("button", { name: "Account" }));
-    await select("简体中文");
-    await screen.findByRole("menuitem", { name: /语言/ });
-    expect(document.documentElement.lang).toBe("zh-CN");
+    await select("繁體中文（台灣版）");
+    await screen.findByRole("menuitem", { name: /語言/ });
+    expect(document.documentElement.lang).toBe("zh-TW");
     expect(document.querySelector(".language-scene")).toBeNull();
     expect(language.persist).toHaveBeenCalledWith("zh-Hans");
     expect(language.setUser).not.toHaveBeenCalled();

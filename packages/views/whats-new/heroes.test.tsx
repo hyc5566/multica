@@ -57,8 +57,8 @@ describe("What's new hero art", () => {
 
   it("types the natural date in the locale's own words", () => {
     const { container } = renderHero("natural-dates", "zh-Hans");
-    expect(container).toHaveTextContent("周五下午3点");
-    expect(container).toHaveTextContent("延后到");
+    expect(container).toHaveTextContent("週五下午3點");
+    expect(container).toHaveTextContent("延後到");
   });
 
   it("stays out of the accessibility tree", () => {

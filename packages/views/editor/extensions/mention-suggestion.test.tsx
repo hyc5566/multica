@@ -16,11 +16,7 @@ import enAuth from "../../locales/en/auth.json";
 import enSettings from "../../locales/en/settings.json";
 import enEditor from "../../locales/en/editor.json";
 import enIssues from "../../locales/en/issues.json";
-import zhCommon from "../../locales/zh-Hans/common.json";
-import zhAuth from "../../locales/zh-Hans/auth.json";
-import zhSettings from "../../locales/zh-Hans/settings.json";
-import zhEditor from "../../locales/zh-Hans/editor.json";
-import zhIssues from "../../locales/zh-Hans/issues.json";
+import zhHans from "../../locales/zh-Hans";
 
 const TEST_RESOURCES = {
   en: {
@@ -30,13 +26,7 @@ const TEST_RESOURCES = {
     editor: enEditor,
     issues: enIssues,
   },
-  "zh-Hans": {
-    common: zhCommon,
-    auth: zhAuth,
-    settings: zhSettings,
-    editor: zhEditor,
-    issues: zhIssues,
-  },
+  "zh-Hans": zhHans,
 };
 
 function I18nWrapper({ children }: { children: ReactNode }) {
@@ -1988,7 +1978,7 @@ describe("MentionList cancelled demotion", () => {
       const memberBtn = screen.getByRole("button", { name: /林森/ });
 
       expect(xeonBtn.textContent).toContain("Agent");
-      expect(squadBtn.textContent).toContain("小队");
+      expect(squadBtn.textContent).toContain("小隊");
       expect(memberBtn.textContent).toBe("林森");
       // No heavy Badge components rendered.
       expect(document.querySelectorAll('[data-slot="badge"]')).toHaveLength(0);

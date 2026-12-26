@@ -417,7 +417,7 @@ describe("StorageLimitNotice", () => {
     it("joins the trial sentence without a space after full-width punctuation", () => {
       renderWithI18n(<StorageLimitNotice refusal={refusal} onDismiss={() => {}} />, { locale: "zh-Hans" });
 
-      expect(screen.getByText(/不受影响。免费试用 Business 14 天/)).toBeTruthy();
+      expect(screen.getByText(/不受影響。免費試用 Business 14 天/)).toBeTruthy();
     });
 
     it("starts the trial in place and uploads the refused file again on request", async () => {

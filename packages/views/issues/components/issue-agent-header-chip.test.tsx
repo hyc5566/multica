@@ -327,10 +327,10 @@ describe("IssueAgentHeaderChip", () => {
       handoffRound: { agentId: "agent-1", round: 2 },
     });
 
-    expect(screen.getByRole("button", { name: "JSquad 在工作 · 第 2 轮" })).toBeInTheDocument();
-    expect(screen.getByText("JSquad 在工作 · 第 2 轮")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "JSquad 在工作 · 第 2 輪" })).toBeInTheDocument();
+    expect(screen.getByText("JSquad 在工作 · 第 2 輪")).toBeInTheDocument();
     expect(screen.getByTestId("single-run-island-panel").textContent).toContain("JSquad");
-    expect(screen.getByTestId("single-run-island-panel").textContent).toContain("第 2 轮");
+    expect(screen.getByTestId("single-run-island-panel").textContent).toContain("第 2 輪");
   });
 
   it("hands the clicked action's task to the jump handler in single and multi-run panels", () => {

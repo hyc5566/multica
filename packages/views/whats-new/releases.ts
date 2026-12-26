@@ -157,8 +157,8 @@ export const WHATS_NEW_RELEASES: CompleteWhatsNewRelease[] = [
             body: "When you snooze, set a due date, or pick a wakeup time, type something like fri 3pm, next week, or dec 25. The time it means shows up right away; press Enter to use it.",
           },
           "zh-Hans": {
-            title: "用日常说法输入日期",
-            body: "延后、设置截止日期或选择唤醒时间时，直接输入「周五下午3点」「下周」或 dec 25 这样的说法，下方会立即显示对应时间，按 Enter 即可使用。",
+            title: "用日常說法輸入日期",
+            body: "延後通知、設定截止日期或選擇喚醒時間時，可直接輸入「週五下午3點」、「下週」或 dec 25。下方會顯示實際時間，按 Enter 即可套用。",
           },
           "zh-Hant": {
             title: "用日常說法輸入日期",

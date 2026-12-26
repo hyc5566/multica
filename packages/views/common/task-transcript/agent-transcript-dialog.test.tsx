@@ -1332,7 +1332,7 @@ describe("AgentTranscriptDialog — cancel reason", () => {
       },
     });
 
-    expect(screen.getByText(/本地目錄出錯/)).toBeInTheDocument();
+    expect(screen.getByText(/本機資料夾無法使用/)).toBeInTheDocument();
     expect(
       screen.queryByText(/Local directory error/),
     ).not.toBeInTheDocument();

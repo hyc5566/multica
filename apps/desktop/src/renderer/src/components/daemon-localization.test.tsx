@@ -98,7 +98,7 @@ describe("Desktop daemon localization with real zh-Hans resources", () => {
     expect(screen.queryByText("繼承 Codex 使用者級 Hooks")).not.toBeInTheDocument();
     openAdvanced();
     expect(await screen.findByText("繼承 Codex 使用者級 Hooks")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "複製診斷信息" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "複製診斷資訊" })).toBeInTheDocument();
   });
 
   it("surfaces a missing CLI without opening Advanced", async () => {
