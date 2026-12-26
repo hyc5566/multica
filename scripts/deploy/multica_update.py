@@ -93,6 +93,8 @@ def validate_manifest(manifest):
 
 
 def fingerprint(plan):
+    # Informational observations can change without altering the update plan.
+    plan = {key: value for key, value in plan.items() if key != 'unrelated_deleted_images'}
     data = json.dumps(plan, sort_keys=True, separators=(',', ':'), ensure_ascii=True).encode('utf-8')
     return hashlib.sha256(data).hexdigest()
 
@@ -149,8 +151,8 @@ def scan_roots(roots):
     return sorted(set(found))
 
 
-def process_inventory(owner_uid, account_scope=None):
-    return updater.process_inventory() if account_scope is None else updater.process_inventory(account_scope)
+def process_inventory(owner_uid, account_scope=None, **inventory_options):
+    return updater.process_inventory(account_scope, **inventory_options)
 
 
 def scan_programs(roots):
@@ -625,7 +627,33 @@ def build_plan(config, manifest, manifest_sha256, *, legacy_bootstrap=False, leg
         require(os.path.samefile(config['entrypoint'], original_launcher), 'entrypoint does not match running launcher')
         old_ca = launcher_ca_path(original_launcher, config.get('ca_sha256'))
         new_ca = launcher_ca_path(config['staged'], config.get('ca_sha256'))
-    processes = process_inventory(uid) if account_guard is None else process_inventory(uid, account_guard)
+    known_paths = [exe, config['cli'], staged_binary] + (account_recorded_inputs if account_guard is not None else [])
+    managed_hashes = set()
+    if legacy_bootstrap and config.get('legacy_wrapper'):
+        known_paths.append(updater.path_clean(config['legacy_wrapper'], 'file'))
+    if ledger is not None:
+        require(isinstance(ledger.get('assets'), list), 'ledger managed assets missing')
+        shared = ledger.get('shared_assets', [])
+        require(isinstance(shared, list) and all(isinstance(item, dict) and item.get('role') in ('wrapper', 'ca') for item in shared), 'invalid shared asset inventory')
+        asset_hashes = {item.get('path'): item.get('sha256') for item in ledger['assets'] if isinstance(item, dict)}
+        require(len({item.get('role') for item in shared}) == len(shared) and all(asset_hashes.get(item.get('path')) == item.get('sha256') for item in shared), 'shared asset missing from ledger')
+        ca_paths = {item['path'] for item in shared if item['role'] == 'ca'}
+        for item in ledger['assets']:
+            require(isinstance(item, dict) and isinstance(item.get('path'), str) and isinstance(item.get('sha256'), str), 'invalid ledger asset')
+            managed = item['path']
+            require(os.path.isabs(managed) and os.path.normpath(managed) == managed and os.path.commonpath((asset_root, managed)) == asset_root and managed != asset_root, 'ledger asset outside managed root')
+            updater.path_clean(managed, 'file')
+            require(updater.sha(managed) == item['sha256'], 'ledger asset hash mismatch')
+            known_paths.append(managed)
+            if managed not in ca_paths:
+                managed_hashes.add(item['sha256'])
+        for entry in (ledger.get('current'), ledger.get('previous')):
+            if isinstance(entry, dict) and isinstance(entry.get('sha256'), str):
+                managed_hashes.add(entry['sha256'])
+    known_ids = {(s.st_dev, s.st_ino) for s in map(os.stat, known_paths)}
+    managed_process_images = {'managed_inodes': sorted(known_ids), 'managed_hashes': sorted(managed_hashes)}
+    unrelated_deleted_images = []
+    processes = process_inventory(uid, account_guard, unrelated_deleted_images=unrelated_deleted_images, **managed_process_images)
     require(not any(item.get('app', False) for item in processes), 'desktop application running; update through the application')
     related = [item for item in processes if item.get('uid', uid) == uid and 'multica' in item['exe'].casefold()]
     require(len(related) == 1 and related[0]['pid'] == pid and os.path.samefile(related[0]['exe'], exe), 'running Multica process inventory is ambiguous')
@@ -636,23 +664,6 @@ def build_plan(config, manifest, manifest_sha256, *, legacy_bootstrap=False, leg
     u.base = {'daemon_id': health['daemon_id'], 'workspaces': u.workspaces(health)}
     runtime = u.runtimes()
     require(runtime, 'runtime inventory required')
-    known_paths = [exe, config['cli'], staged_binary] + (account_recorded_inputs if account_guard is not None else [])
-    if legacy_bootstrap and config.get('legacy_wrapper'):
-        known_paths.append(updater.path_clean(config['legacy_wrapper'], 'file'))
-    if ledger is not None:
-        require(isinstance(ledger.get('assets'), list), 'ledger managed assets missing')
-        shared = ledger.get('shared_assets', [])
-        require(isinstance(shared, list) and all(isinstance(item, dict) and item.get('role') in ('wrapper', 'ca') for item in shared), 'invalid shared asset inventory')
-        asset_hashes = {item.get('path'): item.get('sha256') for item in ledger['assets'] if isinstance(item, dict)}
-        require(len({item.get('role') for item in shared}) == len(shared) and all(asset_hashes.get(item.get('path')) == item.get('sha256') for item in shared), 'shared asset missing from ledger')
-        for item in ledger['assets']:
-            require(isinstance(item, dict) and isinstance(item.get('path'), str) and isinstance(item.get('sha256'), str), 'invalid ledger asset')
-            managed = item['path']
-            require(os.path.isabs(managed) and os.path.normpath(managed) == managed and os.path.commonpath((asset_root, managed)) == asset_root and managed != asset_root, 'ledger asset outside managed root')
-            updater.path_clean(managed, 'file')
-            require(updater.sha(managed) == item['sha256'], 'ledger asset hash mismatch')
-            known_paths.append(managed)
-    known_ids = {(os.stat(path).st_dev, os.stat(path).st_ino) for path in known_paths}
     programs = scan_programs(roots)
     require(all((os.stat(path).st_dev, os.stat(path).st_ino) in known_ids for path in programs), 'unrecognized additional Multica installation found')
     legacy_details = None
@@ -711,6 +722,8 @@ def build_plan(config, manifest, manifest_sha256, *, legacy_bootstrap=False, leg
             'commit': manifest['commit'], 'data_compatibility': manifest['data_compatibility'], 'baseline_compatibility': baseline_compatibility, 'target_sha256': assets['binary']['sha256'],
             'inventory': config, 'ledger_sha256': updater.sha(config['ledger']) if ledger is not None else None, 'target_machine_id_sha256': machine, 'search_roots': roots, 'applications': apps, 'programs': programs, 'processes': processes,
             'unit_pid': pid, 'executable_processes': executable_processes,
+            'managed_process_images': managed_process_images,
+            'unrelated_deleted_images': sorted(unrelated_deleted_images, key=lambda item: item['pid']),
             **({'account_scope_evidence': account_guard.evidence(), 'account_lease_required': True,
                 'unverified_process_images': sorted(account_guard.unverified_process_images, key=lambda item: json.dumps(item, sort_keys=True))} if account_guard is not None else {}),
             'process_visibility_requirement': ('Native host /proc view required; unreadable images and their App, managed inode and writer relationships remain unverified. A kernel lease is required before replacing a protected inode.' if account_guard is not None else 'Run from a verified native host shell; the operator must confirm a complete host /proc view during target inventory.'),
@@ -965,6 +978,7 @@ def apply_plan(plan, manifest, *, rollback=False):
                     legacy_bootstrap=plan.get('legacy_bootstrap', False), legacy_baseline=plan.get('legacy_baseline'), legacy_wrapper=cfg.get('legacy_wrapper') or shared_by_role.get('wrapper', {}).get('path'),
                     legacy_ca_sha256=cfg.get('ca_sha256') or shared_by_role.get('ca', {}).get('sha256'),
                     legacy_target=plan.get('legacy_target', False), account_guard=account_guard, inventory_scope=cfg.get('inventory_scope', 'host'),
+                    managed_process_images=refreshed.get('managed_process_images', {}),
                     expected_base={'pid': plan['unit_pid'], 'daemon_id': plan['daemon_id'],
                         'version': plan['running_version'], 'commit': plan['running_commit'],
                         'sha256': plan['running_sha256'], 'workspaces': plan['workspaces'],
