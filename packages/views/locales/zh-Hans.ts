@@ -1,5 +1,6 @@
 import { applyLocaleOverlay, taiwanGlossary } from "@multica/core/i18n/locale-overlay";
 import type { LocaleResources } from "@multica/core/i18n";
+import approvedOverrides from "./zh-TW-overrides.json";
 import zhHansDocs from "./zh-Hans/docs.json";
 import zhHansCommon from "./zh-Hans/common.json";
 import zhHansAuth from "./zh-Hans/auth.json";
@@ -56,4 +57,7 @@ const resources: LocaleResources = {
   billing: zhHansBilling,
 };
 
-export default applyLocaleOverlay(resources, { glossary: taiwanGlossary }).resources;
+export default applyLocaleOverlay(resources, {
+  glossary: taiwanGlossary,
+  overrides: approvedOverrides["zh-Hans"],
+}).resources;

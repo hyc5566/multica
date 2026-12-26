@@ -1,0 +1,46 @@
+{
+  "zh-Hans": {
+    "agents:app_requests.new_app": {
+      "upstream": "此 Agent的新應用",
+      "translation": "這個 Agent 的新應用程式"
+    },
+    "agents:apps_section.empty": {
+      "upstream": "這個 Agent還沒有使用任何應用。",
+      "translation": "這個 Agent 尚未使用任何應用程式。"
+    },
+    "agents:archived.title": {
+      "upstream": "已歸檔 Agent",
+      "translation": "已封存 Agent"
+    },
+    "agents:conversation_starters.create_hint": {
+      "upstream": "可選。新建與這個 Agent 的對話時顯示。",
+      "translation": "選填。開始與這個 Agent 對話時會顯示。"
+    },
+    "agents:page.scope_title.archived": {
+      "upstream": "已歸檔 Agent",
+      "translation": "已封存 Agent"
+    }
+  },
+  "zh-Hant": {
+    "agents:app_requests.new_app": {
+      "upstream": "此 AI 代理的新應用",
+      "translation": "這個 Agent 的新應用程式"
+    },
+    "agents:apps_section.empty": {
+      "upstream": "這個 AI 代理還沒有使用任何應用。",
+      "translation": "這個 Agent 尚未使用任何應用程式。"
+    },
+    "agents:archived.title": {
+      "upstream": "已歸檔 AI 代理",
+      "translation": "已封存 Agent"
+    },
+    "agents:conversation_starters.create_hint": {
+      "upstream": "選填。新建與這個 AI 代理的對話時顯示。",
+      "translation": "選填。開始與這個 Agent 對話時會顯示。"
+    },
+    "agents:page.scope_title.archived": {
+      "upstream": "已歸檔 AI 代理",
+      "translation": "已封存 Agent"
+    }
+  }
+}

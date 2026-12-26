@@ -7,12 +7,24 @@
     "chat:failure_reason.agent_error_context_overflow": {
       "upstream": "上下文窗口已超限",
       "translation": "超出上下文視窗上限"
+    },
+    "chat:failure_reason.agent_error_provider_capacity_or_rate_limit": {
+      "upstream": "受到提供方速率限制",
+      "translation": "已觸及供應商的請求頻率限制"
     }
   },
   "zh-Hant": {
     "chat:failure_reason.agent_error_context_overflow": {
       "upstream": "上下文視窗已超限",
       "translation": "超出上下文視窗上限"
+    },
+    "chat:failure_reason.agent_error_provider_capacity_or_rate_limit": {
+      "upstream": "受到提供商速率限制",
+      "translation": "已觸及供應商的請求頻率限制"
+    },
+    "issues:runs.failure_badge.agent_error_runtime_version_unsupported": {
+      "upstream": "CLI 版本不支援",
+      "translation": "CLI 版本不支持"
     }
   }
 }
