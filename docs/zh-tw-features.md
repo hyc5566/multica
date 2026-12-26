@@ -35,8 +35,8 @@
 - **目的**　隔離繁中 App 的應用程式識別與資料目錄，維持 Web 登入交接。
 - **hungyu 要的行為**　已確認（hungyu 2026-12-21 於 HYC-409 准予補登後合併）。打包名稱為「Multica 繁中版」，bundle ID 為 `ai.multica.desktop.zh-tw.local`，App 的可執行檔由同一打包名稱決定。正式 App 以該名稱設定 `appData` 下的 `userData`，開發模式使用獨立路徑。兩版可並存，`multica://` 共用 scheme 由作業系統選擇處理者。macOS 套件用 ICNS，Dock 執行時及 Linux 尺寸資產沿用同一套圖示。
 - **涉及的檔案**　見[附錄第 3 項](#files-03)的專屬／上游檔案清單。
-- **上游接點**　Electron builder 的產品名、scheme、ICNS、macOS 最低版本及 `main/index.ts` 的單實例與多視窗 deep-link 分派。
-- **merge 後驗證**　比對 builder YAML、main 的 `PACKAGED_APP_NAME`、`app.setPath` 和 scheme。執行 Desktop 的 `desktop-deep-link.test.ts` 與 `App.auth-deep-link.test.tsx`。在隔離 Mac 核對既有 App 的 `Info.plist`、資料目錄、登入交接及 Dock／Finder 圖示。
+- **上游接點**　Electron builder 的產品名、scheme、ICNS、macOS 最低版本及 `main/index.ts` 的單一實例鎖與繁中資料目錄。鎖取得後才載入 `main/main-app.ts`，由它處理登入與多視窗 deep link。
+- **merge 後驗證**　比對 builder YAML、`main/index.ts` 的 `PACKAGED_APP_NAME`、`app.setPath` 和 scheme，檢查 `index.test.ts` 是否在載入主程式前先設定資料目錄及取得鎖。執行 Desktop 的 `desktop-deep-link.test.ts` 與 `App.auth-deep-link.test.tsx`。在隔離 Mac 核對既有 App 的 `Info.plist`、資料目錄、登入交接及 Dock／Finder 圖示。
 - **相關單號**　HYC-26、HYCLV-202。權限提示的既有調查見 [Desktop 權限調查](desktop-permissions.zh-tw.md)。
 
 ## 4. 建置、版本與產物身分
@@ -150,10 +150,10 @@
 ## 16. 任務描述與 Agent 資料明示儲存
 
 - **目的**　讓編輯者決定何時寫回變更，並保護尚未儲存的草稿。
-- **hungyu 要的行為**　已確認（hungyu 2026-12-21 於 HYC-409 准予補登後合併）。單人模式的任務描述與 Agent 名稱、描述以「儲存變更／捨棄變更」處理。失焦與選取註解保留任務草稿，按儲存才綁定仍被引用的附件。Live editor 等單人草稿處理完成後接手，連線中斷帶回尚未持久化的內容。Agent 的開場問題維持自動儲存。按 Escape、切換設定分頁或從瀏覽器返回時，仍會送出完整的開場問題，Agent 名稱與描述的草稿則須明示儲存才會寫回。
+- **hungyu 要的行為**　已確認（hungyu 2026-12-21 於 HYC-409 准予補登後合併）。單人模式的任務描述與 Agent 名稱、描述以「儲存變更／捨棄變更」處理。失焦與選取註解保留任務草稿，按儲存才綁定仍被引用的附件。Live editor 等單人草稿處理完成後接手，連線中斷帶回尚未持久化的內容。單人草稿可在重開任務時復原，斷線重連或離開頁面時仍要經明示儲存才能送出。Agent 的開場問題維持自動儲存。按 Escape、切換設定分頁或從瀏覽器返回時，仍會送出完整的開場問題，Agent 名稱與描述的草稿則須明示儲存才會寫回。
 - **涉及的檔案**　見[附錄第 16 項](#files-16)的專屬／上游檔案清單。
 - **上游接點**　Issue detail 的 solo/live editor、附件及 annotation 流程，Agent inspector 的 profile 與 conversation starters，新增按鈕的跨語系資源。
-- **merge 後驗證**　跑 `issue-detail.test.tsx`、`agent-detail-inspector.description.test.tsx`、`agent-detail-inspector.profile.test.tsx`、`agent-detail-inspector.leave.test.tsx`。手動測輸入、失焦、選文字、附件、儲存失敗重試與捨棄。模擬 live editor 中斷及接手。
+- **merge 後驗證**　跑 `issue-detail.test.tsx`、`agent-detail-inspector.description.test.tsx`、`agent-detail-inspector.profile.test.tsx`、`agent-detail-inspector.test.tsx`。手動測輸入、失焦、選文字、附件、儲存失敗重試與捨棄。模擬 live editor 中斷及接手。
 - **相關單號**　HYCLV-88、HYC-101。整合提交 `687cd07efa`。
 
 ## 17. 可移動 Chat 浮動按鈕
@@ -1224,7 +1224,7 @@ server/internal/handler/daemon_test.go
 ```text
 packages/views/agents/components/agent-detail-inspector.description.test.tsx
 packages/views/agents/components/agent-detail-inspector.labels.test.tsx
-packages/views/agents/components/agent-detail-inspector.leave.test.tsx
+packages/views/agents/components/agent-detail-inspector.test.tsx
 packages/views/agents/components/agent-detail-inspector.profile.test.tsx
 packages/views/agents/components/agent-detail-inspector.tsx
 packages/views/issues/components/issue-detail.test.tsx

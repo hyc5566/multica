@@ -205,9 +205,10 @@ describe("Desktop daemon token synchronization", () => {
 
   it("preserves a pinned daemon during update quit and ordinary auto-stop quit", async () => {
     files.set(machine.home + "/.multica/profiles/" + profile + "/daemon-management.json", "{}");
-    files.set("/test-home/.multica/desktop_prefs.json", JSON.stringify({ autoStop: true }));
+    files.set("/test-home/.multica/desktop_prefs.json", JSON.stringify({ autoStop: true, confirmQuitWhenIdle: false }));
     fetchMock.mockResolvedValue({ ok: true, json: async () => ({
       status: "running", pid: 100, profile, server_url: server,
+      active_task_count: 0, has_active_environments: false,
       lifecycle_manager: "launchd-pinned", desktop_protocol: 1,
     }) });
     const registrations = vi.mocked(app.on).mock.calls as unknown as [string, (event: { defaultPrevented: boolean; preventDefault: () => void }) => void][];
@@ -531,11 +532,11 @@ describe("Desktop daemon token synchronization", () => {
 
   it("defaults to manual startup while preserving an existing auto-start preference", async () => {
     expect(await invoke("daemon:get-prefs")).toEqual({
-      autoStart: false, autoStop: false, showTrayTaskCount: false,
+      autoStart: false, autoStop: false, showTrayTaskCount: false, confirmQuitWhenIdle: true,
     });
     files.set("/test-home/.multica/desktop_prefs.json", JSON.stringify({ autoStart: true }));
     expect(await invoke("daemon:get-prefs")).toEqual({
-      autoStart: true, autoStop: false, showTrayTaskCount: false,
+      autoStart: true, autoStop: false, showTrayTaskCount: false, confirmQuitWhenIdle: true,
     });
   });
 });

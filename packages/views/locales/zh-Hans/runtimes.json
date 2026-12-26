@@ -270,7 +270,9 @@
     "toast_deleted": "已刪除執行環境",
     "toast_delete_failed": "刪除執行環境失敗",
     "running_chip_other": "· {{count}} 個進行中",
-    "queued_chip_other": "· {{count}} 個排隊中"
+    "queued_chip_other": "· {{count}} 個排隊中",
+    "registration_error_title": "無法註冊自訂執行環境",
+    "registration_error_hint": "請確認已安裝這個指令，且 daemon 使用的 PATH 能找到它，再重新啟動 daemon。若指令填錯，工作區管理員可在自訂執行環境中修正。"
   },
   "detail_page": {
     "not_found_title": "未找到執行環境",
@@ -689,7 +691,6 @@
     "reset_since": "上次記錄後已重置",
     "verdict_ahead": "超出節奏 {{pct}}% · 約 {{duration}}後用完",
     "verdict_on_pace": "依目前節奏可撐到重置",
-    "verdict_limited": "重置後恢復",
     "credits": "Credits",
     "credits_balance": "餘額 {{balance}}",
     "credits_unlimited": "不限",
@@ -702,15 +703,17 @@
     "remaining": "剩餘 {{pct}}%",
     "remaining_short": "剩 {{pct}}%",
     "reset_short": "已重置",
-    "bar_trigger": "額度",
-    "bar_aria": "執行時剩餘用量",
-    "bar_provider_remaining": "{{provider}} 剩 {{pct}}%",
-    "bar_provider_limited": "{{provider}} 已觸頂",
     "tab_my_online": "我的線上",
     "tab_others": "其他",
     "group_my_offline": "我的離線執行時",
     "group_shared": "團隊共享",
     "empty_my_online": "暫無線上的個人執行時",
-    "manage_runtimes": "管理執行時"
+    "manage_runtimes": "管理執行時",
+    "rail_trigger": "執行環境額度",
+    "online_count": "{{count}} 個線上",
+    "short_session_hours": "{{hours}} 小時",
+    "partial_limit": "部分觸頂",
+    "synced_ago": "{{ago}}同步",
+    "verdict_ahead_short": "超出節奏 · 約 {{duration}}後用完"
   }
 }

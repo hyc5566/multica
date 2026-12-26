@@ -48,6 +48,10 @@ function renderInTaiwanChinese(element: ReactNode) {
   );
 }
 
+function openAdvanced() {
+  fireEvent.click(screen.getByRole("button", { name: "高級" }));
+}
+
 beforeEach(() => {
   emitLogLine = () => {};
 });
@@ -59,10 +63,11 @@ describe("Desktop daemon localization with real zh-Hans resources", () => {
     renderInTaiwanChinese(<DaemonSettingsTab />);
 
     expect(
-      await screen.findByText(
-        "開啟 Multica 桌面應用程式時自動啟動本機守護程式",
-      ),
+      await screen.findByText("啟動應用時自動執行"),
     ).toBeInTheDocument();
+    expect(
+      screen.queryByText("打开桌面端时自动启动守护进程。"),
+    ).not.toBeInTheDocument();
     const command = await screen.findByText("multica daemon stop");
     expect(command.closest("p")).toHaveTextContent(/multica daemon stop。$/);
   });
@@ -84,9 +89,29 @@ describe("Desktop daemon localization with real zh-Hans resources", () => {
     expect(startDaemonWithSession).toHaveBeenCalledOnce();
   });
 
+  it("keeps the main card to everyday switches until Advanced is opened", async () => {
+    installDaemonAPI({ state: "running", profile: "desktop-local", codexInheritUserHooks: false });
+    renderInTaiwanChinese(<DaemonSettingsTab />);
+    expect(await screen.findByText("退出應用時自動停止")).toBeInTheDocument();
+    await waitFor(() => expect(window.daemonAPI.isCliInstalled).toHaveBeenCalled());
+    expect(screen.queryByText("CLI 狀態")).not.toBeInTheDocument();
+    expect(screen.queryByText("繼承 Codex 使用者級 Hooks")).not.toBeInTheDocument();
+    openAdvanced();
+    expect(await screen.findByText("繼承 Codex 使用者級 Hooks")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "複製診斷資訊" })).toBeInTheDocument();
+  });
+
+  it("surfaces a missing CLI without opening Advanced", async () => {
+    installDaemonAPI({ state: "stopped" });
+    vi.mocked(window.daemonAPI.isCliInstalled).mockResolvedValue(false);
+    renderInTaiwanChinese(<DaemonSettingsTab />);
+    expect(await screen.findByRole("button", { name: "安裝指南" })).toBeInTheDocument();
+  });
+
   it("saves the active Codex profile without restarting during a run", async () => {
     installDaemonAPI({ state: "running", profile: "desktop-local", activeTaskCount: 1, codexInheritUserHooks: false });
     renderInTaiwanChinese(<DaemonSettingsTab />);
+    openAdvanced();
     const toggle = await waitFor(() => {
       const row = screen.getByRole("switch", { name: "繼承 Codex 使用者級 Hooks" });
       expect(row).not.toHaveAttribute("data-disabled");
@@ -104,6 +129,7 @@ describe("Desktop daemon localization with real zh-Hans resources", () => {
     installDaemonAPI({ state: "running", profile: "desktop-local", codexInheritUserHooks: true, codexHooksEnvOverride: true });
     vi.mocked(window.daemonAPI.codexHooks).mockResolvedValue({ enabled: true, managed: true });
     renderInTaiwanChinese(<DaemonSettingsTab />);
+    openAdvanced();
     expect(await screen.findByText("MULTICA_CODEX_INHERIT_USER_HOOKS")).toBeInTheDocument();
     const toggle = screen.getByRole("switch", { name: "繼承 Codex 使用者級 Hooks" });
     expect(toggle).toHaveAttribute("data-disabled");

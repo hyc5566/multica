@@ -164,7 +164,7 @@ export function AgentUsageSummary({
             aria-label={t(($) => $.detail.usage.refresh)}
             title={t(($) => $.detail.usage.refresh)}
           >
-            <RefreshCw className={cn("h-3.5 w-3.5", refreshing && "animate-spin")} />
+            <RefreshCw className={cn("h-3.5 w-3.5", refreshing && "animate-spin motion-reduce:animate-none")} />
           </Button>
         </div>
       </div>
@@ -386,7 +386,7 @@ function QuotaWindow({
           <div
             className={cn(
               "h-full rounded-full",
-              used >= 90 ? "bg-destructive" : used >= 70 ? "bg-amber-500" : "bg-primary",
+              used >= 90 ? "bg-destructive" : used >= 70 ? "bg-warning" : "bg-primary",
             )}
             style={{ width: `${Math.max(1, Math.min(100, used))}%` }}
           />

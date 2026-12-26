@@ -36,7 +36,7 @@ import { SquadDemo } from "@/components/demos/squad-demo";
 3. **隊長髮一條派活評論。** 評論裡用花名冊給好的 mention markdown `@` 選中的成員。被 `@` 的Agent會入隊一次新執行，被 `@` 的人類成員會收到通知。
 4. **隊長記錄 evaluation**：`multica squad activity <issue-id> <outcome> --reason "..."`。這一行會寫進任務的 activity 時間線，方便人類回溯隊長的每次評估。
 5. **派活輪讓父任務處於 `in_progress`。** 和直接分配給Agent同一套狀態約定：協調小隊就是在推進父任務本身的工作，所以父任務從 `todo` 進入 `in_progress`；派活不等於交付，小隊幹活期間保持不變。
-6. **隊長停下。** 派完活，隊長不親自動手。被派成員有回覆時，隊長會被自動喚醒（小隊開啟[成員直接交接](#協作方式)時除外），決定下一步：繼續派活、上拋給人類、在整體目標達成後把父任務推到 `in_review`，或保持沉默。`done` 留給人工確認或既有整合（例如帶 close intent 的 PR merge）。
+6. **隊長停下。** 派完活，隊長不親自動手。被派成員有回覆時，隊長會被自動喚醒（小隊開啟[成員直接交接](#協作方式)時除外）。父任務指派給小隊時，[子任務喚醒](/issue-wakeups#child-done)規則觸發後，兩種協作方式都會喚醒隊長。隊長醒來後決定下一步：繼續派活、上拋給人類、在整體目標達成後把父任務推到 `in_review`，或保持沈默。`done` 留給人工確認或既有集成（例如帶 close intent 的 PR merge）。
 
 與[直接指派Agent](/assigning-issues)一樣，在暫存狀態或終態下指派小隊不會啟動執行。只有關閉自動觸發時，待規劃才是暫存狀態。
 
@@ -74,7 +74,9 @@ Agent成員在分配給本小隊的任務上領取執行時，Multica 會在它�
 - 成員的執行失敗；
 - 成員的回覆沒有點名下一位負責人，或者點名的Agent和小隊都無法啟動（例如提及寫錯了）。
 
-這些上限是固定的。每次交接都會出現在任務時間線上，顯示所在輪次；交回隊長時還會註明原因。
+這些上限是固定的。每次交接都會出現在任務時間線上，顯示所在輪次；交回隊長時還會注明原因。上限和時間線記錄只適用於指派給本小隊的任務。
+
+兩種方式下，成員的執行第一次失敗都會喚醒隊長，由隊長重試或改派他人。如果隊長把工作再交給同一名成員，自動恢復會在兩種情況下停止：供應商此前因配額或存取權限拒絕過該成員的執行，之後該成員再次失敗；或者該成員因其他原因累計失敗 3 次。任務中會出現一條說明原因的提示。請解決問題後手動重試，或選擇其他成員。
 
 ## 隊長的再次觸發時機
 
@@ -94,7 +96,7 @@ Agent成員在分配給本小隊的任務上領取執行時，Multica 會在它�
 此外還有去重規則：如果 leader 已有這項任務的 `queued` 或 `dispatched` 執行，新觸發不會重複排入佇列。
 
 <Callout type="info">
-人類成員發的 `@成員` / `@all` 評論只通知人。工作Agent發的結果即使帶有相同提及，仍會交回任務所屬小隊的隊長；在客座小隊的委派線程里，則交回客座小隊隊長。無論作者是誰，顯式 `@Agent` / `@小隊` 都只路由到被點名的目標。
+人類成員發的 `@成员` / `@all` 留言只通知人。工作 Agent 發的結果即使帶有相同提及，仍會交回任務所屬小隊的隊長；在客座小隊的委派討論串裡，則交回客座小隊隊長。開啟 **成員直接交接** 時，這兩種情況下，小隊成員的結果如果提及了某個人，就等這個人回覆，不喚醒隊長。無論作者是誰，顯式 `@智能体` / `@小队` 都只路由到被點名的目標。
 </Callout>
 
 ## 指派小隊和 @提及小隊
@@ -128,16 +130,25 @@ Agent成員在分配給本小隊的任務上領取執行時，Multica 會在它�
 封存無法復原。
 </Callout>
 
+## 匯出與匯入小隊
+
+你可以把有權限查看的任意小隊匯出為可移植的 `.squad` 標準包（標準 ZIP 封存，核心為 `SQUAD.md` 清單、`agents/<handle>.md` 成員設定以及隨包打包或按 URL 引用的 `skills/`）。系統自動排除託管配置（環境變數、MCP 配置、執行環境綁定）和成員資料（如電子郵件），並將隊內引用轉換為可移植的 `@handle`。指令正文、skill 檔案與來源連結按原文匯出，分享前請自行檢查，必要時取消勾選相關成員或 skill。
+
+- **在應用中匯出**：從小隊列表的行選單或小隊詳情頁開啟 **匯出小隊**，勾選要包含的成員與關聯 skill，直接下載 `.squad` 包，或使用 **複製到工作區** 一鍵把包帶入另一個工作區的匯入流程。
+- **交由 Agent 匯入**：點選小隊頁右上角的 **+** 並選擇 **匯入小隊**，上傳 `.squad`/`.zip` 包、選擇包含 `SQUAD.md` 的本地資料夾，或貼上公開 GitHub 連結，再選擇執行 Agent 並填寫可選自訂要求。Multica 會建立一條指派給該 Agent 的任務，由其讀取配置，在需要確認執行環境、人類席位或 skill 衝突時向你提問，並按需重建 skill、Agent 與小隊。請選擇歸你所有、且執行在你自己執行環境上的 Agent：新建的 Agent 歸該執行環境的 owner 所有，預設為 **僅自己**，除非你要求放寬存取權限。
+
 ## 使用 CLI
 
 ```bash
-multica squad create --name "Product Delivery" --leader delivery-lead
+multica squad create --name "Product Delivery" --leader delivery-lead --handoff-mode direct --instructions-file ./SQUAD.md
 multica squad member add <squad-id> \
  --member-id <agent-or-member-id> \
  --type agent \
  --role "負責前端實現"
 multica squad update <squad-id> --handoff-mode direct
 multica squad briefs <squad-id> --agent <agent-name-or-id>
+multica squad export <squad-id> --out ./product-delivery.squad
+multica squad export <squad-id> --dir ./product-delivery
 ```
 
 完整命令見 [使用 CLI](/cli)。

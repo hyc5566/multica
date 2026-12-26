@@ -100,6 +100,7 @@ export interface DaemonStatus {
 export interface DaemonPrefs {
   autoStart: boolean;
   autoStop: boolean;
+  confirmQuitWhenIdle: boolean;
   /** macOS menu bar: show active task count beside the icon. Defaults to false. */
   showTrayTaskCount?: boolean;
 }

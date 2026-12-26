@@ -34,6 +34,7 @@ vi.mock("@multica/core/platform", () => ({
 
 vi.mock("@multica/core/i18n", () => ({
   pickLocale: () => "en",
+  HTML_LANG: { en: "en" },
 }));
 
 vi.mock("@multica/core/auth", () => ({
@@ -106,8 +107,8 @@ vi.mock("./components/taiwan-update-notification", () => ({
     return <div data-testid="update-notification">{t(($) => $.desktop.updates.title)}</div>;
   },
 }));
-vi.mock("./components/issue-window", () => ({
-  IssueWindow: () => <div data-testid="issue-window" />,
+vi.mock("./components/entity-window", () => ({
+  EntityWindow: () => <div data-testid="issue-window" />,
 }));
 
 vi.mock("./stores/tab-store", () => ({
