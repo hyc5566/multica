@@ -1110,7 +1110,7 @@
         "cancel": "取消",
         "continue": "繼續",
         "submit": "啟用",
-        "submitting": "啟用中…",
+        "submitting": "啟用中...",
         "add_title": "設定驗證器應用程式",
         "already_added": "已設定驗證器應用程式。"
       },

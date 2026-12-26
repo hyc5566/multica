@@ -139,11 +139,11 @@ describe("IssueSidebarAddRow", () => {
       {
         properties: [{ id: "due_date", label: "截止日期", icon: null }],
         sections: ["wakeups", "relations", "pull_requests", "environments"],
-        customProperties: [{ id: "p-1", label: "客户", icon: null }],
+        customProperties: [{ id: "p-1", label: "客戶", icon: null }],
       },
       "zh-Hans",
     );
-    const open = () => fireEvent.click(screen.getByRole("button", { name: "添加" }));
+    const open = () => fireEvent.click(screen.getByRole("button", { name: "新增" }));
 
     open();
     const groups = await screen.findAllByRole("group");
@@ -155,7 +155,7 @@ describe("IssueSidebarAddRow", () => {
     ).toEqual([
       ["屬性", ["截止日期"]],
       ["關聯內容", ["喚醒", "關係", "Pull Request", "環境"]],
-      ["自訂屬性", ["客户"]],
+      ["自訂屬性", ["客戶"]],
     ]);
     fireEvent.click(screen.getByRole("menuitem", { name: "環境" }));
     expect(onAddSection).toHaveBeenCalledWith("environments");
@@ -165,7 +165,7 @@ describe("IssueSidebarAddRow", () => {
     expect(onAddProperty).toHaveBeenCalledWith("due_date");
 
     open();
-    fireEvent.click(await screen.findByRole("menuitem", { name: "客户" }));
+    fireEvent.click(await screen.findByRole("menuitem", { name: "客戶" }));
     expect(onAddCustomProperty).toHaveBeenCalledWith("p-1");
   });
 

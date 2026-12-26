@@ -206,7 +206,7 @@
     "tab_github": "GitHub 連結",
     "choose_archive": "選擇 .squad / .zip",
     "choose_folder": "選擇資料夾",
-    "packing_folder": "正在封裝資料夾…",
+    "packing_folder": "正在封裝資料夾...",
     "drop_hint": "將 .squad、.zip 檔或小隊資料夾拖到這裡",
     "replace_file": "替換",
     "from_workspace": "來自 {{workspace}}",

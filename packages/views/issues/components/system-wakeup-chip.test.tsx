@@ -78,7 +78,7 @@ describe("SystemWakeupChips", () => {
     renderWithI18n(<SystemWakeupChips workspaceId="ws" issueId="issue" />, { locale: "zh-Hans" });
     fireEvent.click(screen.getByRole("button", { name: "交付後喚醒 Emacs" }));
     expect(await screen.findByText("當子任務全部交付時")).toBeVisible();
-    expect(screen.getByText("2/5 已交付 · 1 個停下但沒交付 · 還差 MUL-1（執行中）, MUL-2 · 1 個未開始")).toBeVisible();
+    expect(screen.getByText("2/5 已交付 · 1 個停止但尚未交付 · 還差 MUL-1（執行中）, MUL-2 · 1 個未開始")).toBeVisible();
     expect(screen.getByRole("combobox", { name: "什麼時候喚醒" })).toHaveTextContent("全部交付後");
     expect(screen.getByText(/工作區預設值：全部關閉後。/)).toBeVisible();
   });

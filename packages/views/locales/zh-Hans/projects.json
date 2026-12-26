@@ -393,7 +393,7 @@
     "overview_failed": "草稿未能保存。",
     "overview_retry": "重試",
     "overview_saving": "保存中...",
-    "overview_placeholder": "記下專案目標、重要決策與需要長期保留的背景…",
+    "overview_placeholder": "記下專案目標、重要決策與需要長期保留的背景...",
     "overview_synced_footer": "v{{revision}} · 自動同步給每個派發的任務",
     "chat_origin_prefix": "這是專案聊天的開頭，",
     "chat_origin_active_suffix": "是你在這個專案的 Lead Agent。",

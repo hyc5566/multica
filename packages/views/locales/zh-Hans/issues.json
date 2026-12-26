@@ -647,7 +647,7 @@
     "add": {
       "action": "新增",
       "linked": "關聯內容",
-      "custom": "自定義屬性",
+      "custom": "自訂屬性",
       "wakeups": "喚醒",
       "pull_requests": "Pull Request",
       "environments": "環境",

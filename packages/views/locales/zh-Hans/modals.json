@@ -176,7 +176,7 @@
     "local_hint": "其他電腦上的 AI 代理存取不到這個資料夾，會啟動失敗。需要協作請用儲存庫。",
     "repos_ref_default": "預設分支",
     "repos_remove_aria": "移除 {{repo}}",
-    "goal_placeholder": "輸入專案目標或初始背景（選填）…",
+    "goal_placeholder": "輸入專案目標或初始背景（選填）...",
     "lead_agent_label": "你的 Lead Agent",
     "lead_agent_hint": "· 專案的一對一聊天與任務協調",
     "skip": "跳過",
