@@ -1,6 +1,5 @@
-import { applyLocaleOverlay, taiwanGlossary } from "@multica/core/i18n/locale-overlay";
 import type { LocaleResources } from "@multica/core/i18n";
-import approvedOverrides from "./zh-TW-overrides.json";
+import { applyTaiwanLocaleOverlay } from "./taiwan-locale-overlay";
 import zhHantDocs from "./zh-Hant/docs.json";
 import zhHantCommon from "./zh-Hant/common.json";
 import zhHantAuth from "./zh-Hant/auth.json";
@@ -57,7 +56,4 @@ const resources: LocaleResources = {
   billing: zhHantBilling,
 };
 
-export default applyLocaleOverlay(resources, {
-  glossary: taiwanGlossary,
-  overrides: approvedOverrides["zh-Hant"],
-}).resources;
+export default applyTaiwanLocaleOverlay("zh-Hant", resources);

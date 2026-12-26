@@ -225,6 +225,7 @@ apps/mobile/locales/zh-TW-overrides.json
 packages/core/i18n/locale-overlay.test.ts
 packages/core/i18n/locale-overlay.ts
 packages/core/i18n/zh-tw-glossary.json
+packages/views/locales/taiwan-locale-overlay.ts
 packages/views/locales/zh-TW-overrides.json
 ```
 
