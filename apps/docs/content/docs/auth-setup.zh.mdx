@@ -8,7 +8,7 @@ import { Step, Steps } from "fumadocs-ui/components/steps";
 
 Multica 預設使用郵箱驗證碼登入，也可以增加 Google OAuth。註冊限制只決定是否允許建立新賬號；除非同時配置了全例項存取允許清單 `ACCESS_ALLOWED_EMAILS`，否則已有使用者始終可以再次登入。
 
-用戶還可以用通行密鑰或身份驗證器應用保護自己的賬號，見[兩步驗證](/two-step-verification)。
+使用者還可以用通行金鑰或驗證器應用程式保護自己的帳號，見[兩步驟驗證](/two-step-verification)。
 
 ## 電子郵件驗證碼
 
@@ -75,7 +75,7 @@ SMTP_EHLO_NAME=mail.example.com
 
 ### 無郵件服務時的行為
 
-服務器仍可啓動，但驗證碼和邀請鏈接會寫入日誌，不會發送郵件。這種模式只適合本機開發。所有者和管理員也可以在設置 → 成員中複製待接受的[邀請鏈接](/members-roles)。
+伺服器仍可啟動，但驗證碼和邀請連結會寫入記錄，不會傳送電子郵件。這種模式只適合本機開發。所有者和管理員也可以在設定 → 成員中複製待接受的[邀請連結](/members-roles)。
 
 啟動日誌會說明目前使用的是 `Resend API`、`SMTP relay` 還是 `DEV mode`。
 

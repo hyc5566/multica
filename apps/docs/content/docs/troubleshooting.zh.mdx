@@ -139,7 +139,7 @@ multica --debug login
 3. Agent 的同時執行數是否尚未達到上限；
 4. 常駐程式是否還有全域執行容量。
 
-底部狀態欄只提醒你有哪些運行在等待你自己的離線機器。如果運行時屬於隊友，請聯繫對方讓機器重新上線。
+底部狀態欄只提醒你有哪些執行在等待你自己的離線機器。如果執行環境屬於隊友，請聯繫對方讓機器重新上線。
 
 Agent預設最多同時執行 6 次執行，單個daemon預設最多同時執行 20 次。達到上限時，新執行會留在佇列中，等已有執行結束後再開始。runtime離線時，執行也會繼續排隊。只有該runtime心跳缺席超過重連寬限期、且該執行自己也已等滿這麼久，執行才會失敗。所以排在忙碌runtime後面的長佇列不會因為等得久而被判失敗，指派給已經離線的機器時，也還有完整的一個寬限期可以把它喚醒。
 
@@ -201,19 +201,19 @@ multica issue runs <issue-id>
 每次升級 CLI 後都需要重複這些步驟。只有連線 Multica Cloud 的常駐程式預設開啟自動更新；用 `--no-auto-update` 啟動常駐程式後，只在你手動升級時更新。[桌面應用](/desktop-app)內建的官方 CLI 使用 Developer ID 簽章，授權在升級後依然有效。繁中客製 App 的簽章方式則依實際成品而定，不能套用這項假設；請參閱[繁中版安裝與驗收](https://github.com/hyc5566/multica/blob/zh-tw/docs/lan-installation.zh-tw.md)。
 
 </Accordion>
-<Accordion title="Hermes 找不到命名 profile 的登录" id="hermes-cannot-find-a-login-for-a-named-profile" value="hermes-cannot-find-a-login-for-a-named-profile">
+<Accordion title="Hermes 找不到命名 profile 的登入" id="hermes-cannot-find-a-login-for-a-named-profile" value="hermes-cannot-find-a-login-for-a-named-profile">
 
-如果智能体使用命名的 Hermes profile，运行可能会报 `No Codex credentials stored`，而在终端里执行 `hermes -p <name>` 却正常。如果智能体单独设置了模型，错误也可能是 `model_resolution_failed`。
+如果 Agent 使用命名的 Hermes profile，執行可能會報 `No Codex credentials stored`，而在終端機裡執行 `hermes -p <name>` 卻正常。如果 Agent 單獨設定了模型，錯誤也可能是 `model_resolution_failed`。
 
-直接运行 Hermes 时，命名 profile 可以使用默认 profile 里的登录。Multica 为每次运行准备独立的 Hermes 主目录，只使用命名 profile 自己的登录，不使用仅保存在默认 profile 里的登录。不只是 Codex，其他只在默认 profile 里登录过的提供方也会受影响。写在命名 profile 自己 `.env` 里的 API key 不受影响。
+直接執行 Hermes 時，命名 profile 可以使用預設 profile 裡的登入。Multica 為每次執行準備獨立的 Hermes 主目錄，只使用命名 profile 自己的登入，不使用僅儲存在預設 profile 裡的登入。不只是 Codex，其他只在預設 profile 裡登入過的提供方也會受影響。寫在命名 profile 自己 `.env` 裡的 API key 不受影響。
 
-给这个命名 profile 单独登录一次，然后重新运行：
+給這個命名 profile 單獨登入一次，然後重新執行：
 
 ```bash
 hermes -p <name> auth add openai-codex --type oauth
 ```
 
-把 `<name>` 和 `openai-codex` 换成你的 profile 和提供方。不要省略 `-p <name>`：Hermes 报错里的命令没有带它，照原样执行不会登录到这个命名 profile。
+把 `<name>` 和 `openai-codex` 換成你的 profile 和提供方。不要省略 `-p <name>`：Hermes 報錯裡的命令沒有帶它，照原樣執行不會登入到這個命名 profile。
 
 </Accordion>
 <Accordion title="使用 Hermes CLI 后，Hermes 运行会重新安装依赖" id="hermes-runs-reinstall-dependencies-after-you-use-the-hermes-cli" value="hermes-runs-reinstall-dependencies-after-you-use-the-hermes-cli">
@@ -265,7 +265,7 @@ docker compose -f docker-compose.selfhost.yml logs backend \
   | grep "EmailService:"
 ```
 
-- **DEV mode**：郵件不會發出，驗證碼和邀請鏈接寫入 backend 日誌。所有者和管理員也可以在設置 → 成員中複製待接受的[邀請鏈接](/members-roles)。
+- **DEV mode**：電子郵件不會發出，驗證碼和邀請連結寫入 backend 記錄。所有者和管理員也可以在設定 → 成員中複製待接受的[邀請連結](/members-roles)。
 - **Resend**：確認 API key 有效，且寄件地址的網域名稱已經驗證；
 - **SMTP**：確認主機、連接埠、憑證和寄件地址，並從錯誤日誌判斷失敗發生在連線、TLS、認證還是投遞階段。
 
@@ -290,7 +290,7 @@ docker compose -f docker-compose.selfhost.yml logs backend \
 </Accordion>
 <Accordion title="用量（Usage）為 0" id="usage-shows-zero" value="usage-shows-zero">
 
-用量看板讀取按小時匯總的數據。先檢查原始表和匯總表有沒有數據，再看調度記錄和待處理隊列。
+用量看板讀取按小時匯總的資料。先檢查原始表和匯總表有沒有資料，再看調度記錄和待處理佇列。
 
 ```sql
 SELECT EXISTS (SELECT 1 FROM task_usage) AS has_usage,
@@ -311,15 +311,15 @@ FROM task_usage_hourly_rollup_state s
 WHERE s.id = 1;
 ```
 
-每個事務最多重算 6 個不同小時的數據。調度記錄為 `SUCCESS` 時仍可能有積壓。如果 `pending_before_watermark` 為真，可以對比接下來幾次的記錄。水位表示調度器已讀取到的時間，`drain_batches` 表示首批之後追加處理的批次數。
+每個事務最多重算 6 個不同小時的資料。調度記錄為 `SUCCESS` 時仍可能有積壓。如果 `pending_before_watermark` 為真，可以對比接下來幾次的記錄。水位表示調度器已讀取到的時間，`drain_batches` 表示首批之後追加處理的批次數。
 
-如果調度失敗，先看錯誤信息，確認數據庫遷移已完成，參見 [升級時 migration 103 拒絕執行](#migration-103-blocks-an-upgrade)。要單獨測試 SQL，可以手動執行下面的函數。它最多會**寫入**一批匯總數據。
+如果調度失敗，先看錯誤資訊，確認資料庫遷移已完成，參見 [升級時 migration 103 拒絕執行](#migration-103-blocks-an-upgrade)。要單獨測試 SQL，可以手動執行下面的函數。它最多會**寫入**一批匯總資料。
 
 ```sql
 SELECT rollup_task_usage_hourly();
 ```
 
-返回 0 也可能是因為其他進程持有鎖。單次調用無法判斷調度器是否正常，也無法清空大量積壓。後端每 5 分鐘自動調度一次，無需設定 `pg_cron`。
+返回 0 也可能是因為其他程序持有鎖。單次呼叫無法判斷調度器是否正常，也無法清空大量積壓。後端每 5 分鐘自動調度一次，無需設定 `pg_cron`。
 
 </Accordion>
 <Accordion title="升級時 migration 103 拒絕執行" id="migration-103-blocks-an-upgrade" value="migration-103-blocks-an-upgrade">

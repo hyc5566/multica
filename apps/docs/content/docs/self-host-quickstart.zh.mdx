@@ -81,7 +81,7 @@ git checkout $(git tag -l 'v*' --sort=-v:refname | head -1)
 
 ## 確認服務已經就緒 [#2-確認服務已經就緒]
 
-若一直沒有成功響應，後端容器狀態為 `exited`、`dead` 或 `restarting` 時，`make` 會報錯並打印檢視日誌的命令。其他狀態或查不到狀態時，命令可能提示 `Services are still starting` 並成功退出。接入流量前，按下方步驟檢查 `/readyz`。
+若一直沒有成功回應，後端容器狀態為 `exited`、`dead` 或 `restarting` 時，`make` 會報錯並打印檢視記錄的命令。其他狀態或查不到狀態時，命令可能提示 `Services are still starting` 並成功退出。接入流量前，按下方步驟檢查 `/readyz`。
 
 查看容器狀態：
 
@@ -135,7 +135,7 @@ MULTICA_PUBLIC_URL=https://api.example.com
 
 然後配置 DNS，並用 Caddy 代理本機埠。Caddy 會申請 TLS 證書並轉發 WebSocket。
 
-兩個範例中，瀏覽器都在應用網域下登錄。要按客戶端 IP 分別限制登錄請求，請把下面這段放在 `app.example.com` 或 `multica.example.com` 站點內，排在兜底的 `handle` 前面。這樣 `POST /auth/*` 直達後端，`GET /auth/callback` 仍由前端處理。
+兩個範例中，瀏覽器都在應用網域下登入。要按用戶端 IP 分別限制登入請求，請把下面這段放在 `app.example.com` 或 `multica.example.com` 站點內，排在兜底的 `handle` 前面。這樣 `POST /auth/*` 直達後端，`GET /auth/callback` 仍由前端處理。
 
 ```text
 @auth {
@@ -147,7 +147,7 @@ handle @auth {
 }
 ```
 
-還要在 `.env` 中把 [`MULTICA_TRUSTED_PROXIES`](/environment-variables) 設為後端實際看到的可信代理地址（單個 IPv4 用 `/32`，單個 IPv6 用 `/128`）。否則，即使沒有 Redis，代理後的用戶也會共用登錄限額。範例中的 `/collab` 用於知識庫文檔的協同編輯。
+還要在 `.env` 中把 [`MULTICA_TRUSTED_PROXIES`](/environment-variables) 設為後端實際看到的可信代理位址（單個 IPv4 用 `/32`，單個 IPv6 用 `/128`）。否則，即使沒有 Redis，代理後的使用者也會共用登入限額。範例中的 `/collab` 用於知識庫文件的協同編輯。
 
 <Tabs items={["兩個域名", "單一 origin"]}>
 <Tab value="兩個域名">
@@ -222,7 +222,7 @@ curl -fsS https://api.example.com/readyz
 curl -fsS https://app.example.com/api/config | grep -o '"daemon_server_url":"[^"]*"'
 ```
 
-上面的命令使用兩個網域。只用一個網域時，把 `FRONTEND_ORIGIN`、`MULTICA_APP_URL` 和 `MULTICA_PUBLIC_URL` 都設為 `https://multica.example.com`。在服務器上檢查 `http://localhost:8080/readyz`，用公網網域檢查 `/api/config`。如果 `daemon_server_url` 指向錯誤的主機，先檢查 `MULTICA_DAEMON_SERVER_URL`，它優先於 `MULTICA_PUBLIC_URL`。
+上面的命令使用兩個網域。只用一個網域時，把 `FRONTEND_ORIGIN`、`MULTICA_APP_URL` 和 `MULTICA_PUBLIC_URL` 都設為 `https://multica.example.com`。在伺服器上檢查 `http://localhost:8080/readyz`，用公網網域檢查 `/api/config`。如果 `daemon_server_url` 指向錯誤的主機，先檢查 `MULTICA_DAEMON_SERVER_URL`，它優先於 `MULTICA_PUBLIC_URL`。
 
 <Accordions>
 <Accordion title="daemon_server_url 怎麼確定" id="how-daemon-server-url-is-resolved">
@@ -450,9 +450,9 @@ curl -sS -w '\nHTTP %{http_code}\n' http://localhost:8080/readyz
 # HTTP 200
 ```
 
-等到 HTTP 200 且兩項檢查都是 `ok` 再接入流量。返回 HTTP 503 時，`checks.db` 為 `error` 表示數據庫檢查失敗，`checks.migrations` 為 `unknown` 表示未能檢查遷移。`checks.migrations` 為 `out_of_date` 表示缺少必要的遷移。請檢視後端和 PostgreSQL 日誌。
+等到 HTTP 200 且兩項檢查都是 `ok` 再接入流量。返回 HTTP 503 時，`checks.db` 為 `error` 表示資料庫檢查失敗，`checks.migrations` 為 `unknown` 表示未能檢查遷移。`checks.migrations` 為 `out_of_date` 表示缺少必要的遷移。請檢視後端和 PostgreSQL 記錄。
 
-`/health` 只表示 API 进程有响应，不检查数据库或迁移。在 Docker Compose 中，`migrate up` 失败时，容器会在启动 API 前退出。`/healthz` 是 `/readyz` 的别名。
+`/health` 只表示 API 程序有回應，不檢查資料庫或遷移。在 Docker Compose 中，`migrate up` 失敗時，容器會在啟動 API 前退出。`/healthz` 是 `/readyz` 的別名。
 
 </Step>
 </Steps>

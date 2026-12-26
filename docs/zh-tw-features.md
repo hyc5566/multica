@@ -152,7 +152,7 @@
 - **hungyu 要的行為**　已確認（hungyu 2026-12-21 於 HYC-409 准予補登後合併）。單人模式的任務描述與 Agent 名稱、描述以「儲存變更／捨棄變更」處理。失焦與選取註解保留任務草稿，按儲存才綁定仍被引用的附件。Live editor 等單人草稿處理完成後接手，連線中斷帶回尚未持久化的內容。單人草稿可在重開任務時復原，斷線重連或離開頁面時仍要經明示儲存才能送出。Agent 的開場問題維持自動儲存。按 Escape、切換設定分頁或從瀏覽器返回時，仍會送出完整的開場問題，Agent 名稱與描述的草稿則須明示儲存才會寫回。
 - **涉及的檔案**　見[附錄第 16 項](#files-16)的專屬／上游檔案清單。
 - **上游接點**　Issue detail 的 solo/live editor、附件及 annotation 流程，Agent inspector 的 profile 與 conversation starters，新增按鈕的跨語系資源。
-- **merge 後驗證**　跑 `issue-detail.test.tsx`、`agent-detail-inspector.description.test.tsx`、`agent-detail-inspector.profile.test.tsx`、`agent-detail-inspector.leave.test.tsx`。手動測輸入、失焦、選文字、附件、儲存失敗重試與捨棄。模擬 live editor 中斷及接手。
+- **merge 後驗證**　跑 `issue-detail.test.tsx`、`agent-detail-inspector.description.test.tsx`、`agent-detail-inspector.profile.test.tsx`、`agent-detail-inspector.test.tsx`。手動測輸入、失焦、選文字、附件、儲存失敗重試與捨棄。模擬 live editor 中斷及接手。
 - **相關單號**　HYCLV-88、HYC-101。整合提交 `687cd07efa`。
 
 ## 17. 可移動 Chat 浮動按鈕
@@ -1221,7 +1221,7 @@ server/internal/handler/daemon_test.go
 ```text
 packages/views/agents/components/agent-detail-inspector.description.test.tsx
 packages/views/agents/components/agent-detail-inspector.labels.test.tsx
-packages/views/agents/components/agent-detail-inspector.leave.test.tsx
+packages/views/agents/components/agent-detail-inspector.test.tsx
 packages/views/agents/components/agent-detail-inspector.profile.test.tsx
 packages/views/agents/components/agent-detail-inspector.tsx
 packages/views/issues/components/issue-detail.test.tsx

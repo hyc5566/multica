@@ -104,7 +104,7 @@ Access 決定哪些成員可以執行這個 Agent（指派任務、@提及或聊
 |---|---|
 | **僅自己**（Only me） | 只有你可以執行。預設選項。 |
 | **整個工作區**（Entire workspace） | 角色為 `owner`、`admin` 或 `member` 的成員。 |
-| **指定成員**（Specific people） | 只有你和選中的成員可以運行。在 Multica Cloud 上需要 Business 或 Scale 方案，見[方案與計費](/billing#business-features)。 |
+| **指定成員**（Specific people） | 只有你和選中的成員可以執行。在 Multica Cloud 上需要 Business 或 Scale 方案，見[方案與計費](/billing#business-features)。 |
 
 ![Access 設定：Only me、Entire workspace、Specific people](/images/docs/agent-access-settings.webp)
 
@@ -122,7 +122,7 @@ Access 決定哪些成員可以執行這個 Agent（指派任務、@提及或聊
 | **環境變數** | 在 AI 程式開發工具啟動時注入變數。 |
 | **自訂參數** | 逐項追加到 AI 程式開發工具的 CLI 參數中。 |
 | **MCP** | 為支援的 AI 程式開發工具設定 MCP server：可以單獨新增，也可以從工作區共享的 MCP Server 裡選用。 |
-| **消息渠道** | 將智能體連接到飛書、Slack、釘釘、企業微信（僅自托管）或 Telegram 等聊天平台。|
+| **訊息渠道** | 將 Agent 連接到飛書、Slack、釘釘、企業微信（僅自託管）或 Telegram 等聊天平台。|
 
 承載執行環境的常駐程式也有全域並行數上限（預設為 20）；實際上限取 Agent 和常駐程式兩者中較小的值。
 
@@ -166,12 +166,12 @@ Agent 詳情頁的 **MCP** 分三組列出這名 Agent 能用的 MCP server：
 
 ### 工作區共享的 MCP Server
 
-同一個 MCP server 要給多名智能體用時，不必在每名智能體里各填一遍地址和 token。工作區 `owner` 或 `admin` 在**設置 → 共享 MCP 工具**里添加一次，再分給需要它的智能體。
+同一個 MCP server 要給多名 Agent 用時，不必在每名 Agent 裡各填一遍位址和 token。工作區 `owner` 或 `admin` 在**設定 → 共用 MCP 工具**裡新增一次，再分給需要它的 Agent。
 
 <Steps>
 <Step>
 
-管理員打開**設置 → 共享 MCP 工具**，點擊**添加 MCP Server**，填寫名稱和設定。
+管理員開啟**設定 → 共用 MCP 工具**，點選**新增 MCP Server**，填寫名稱和設定。
 
 </Step>
 <Step>
@@ -186,7 +186,7 @@ Agent 詳情頁的 **MCP** 分三組列出這名 Agent 能用的 MCP server：
 </Step>
 </Steps>
 
-**設置 → 共享 MCP 工具**的列表裡，每個 server 下方顯示"已指派給 N 個智能體"或"未指派給任何智能體"。使用時注意：
+**設定 → 共用 MCP 工具**的列表裡，每個 server 下方顯示"已指派給 N 個 Agent"或"未指派給任何 Agent"。使用時注意：
 
 - **設定只寫不讀**：儲存後，地址、命令、請求頭和環境變數的值不會再顯示給任何人，包括 owner。要改設定只能點**替換設定**，重新填寫一份完整設定；只改名稱不影響設定和已有分配。
 - **刪除影響所有 Agent**：在設定裡刪除一個 server，會把它從所有分配過的 Agent 上一併移除，從各自的下一次執行起生效。只想讓某一名 Agent 不再用，在它的 **MCP** 裡關掉開關或移除即可。
