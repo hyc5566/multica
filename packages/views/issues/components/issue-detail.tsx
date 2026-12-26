@@ -3987,7 +3987,7 @@ export function IssueDetail({ issueId, onDelete, inbox, defaultSidebarOpen = tru
   useLiveDescriptionBackup(descLive, issue?.description ?? "", descSave, descFilesIn);
   // Text a live session is about to send itself, not text whose save failed.
   const descUnsaved = descLive?.unsent ? undefined : descSave.unsaved;
-  const isManualDescriptionDraft = descUnsaved?.manualDraft === true;
+  const isManualDescriptionDraft = descUnsaved?.manualDraft === true && !descUnsaved.conflict;
   const descStatus = descLive?.unsent ? "offline" : isManualDescriptionDraft ? "saved" : descSave.status;
   const showLiveDesc =
     !!descLive?.ready && descLiveReadyFor === descLive.generation && !descSoloHeld && !descUnsaved && !descSave.saving && !descriptionUploading;

@@ -289,7 +289,7 @@ export function useIssueTextSave(issueId: string, field: IssueTextField, issue: 
     const current = issueRef.current;
     if (!edit || !current || queues.has(key)) return;
     start(
-      { ...edit, base: current[field] ?? "", baseRevision: current.description_revision },
+      { ...edit, base: current[field] ?? "", baseRevision: current.description_revision, manualDraft: false },
       { asked: true },
     );
   }, [field, key, start]);
