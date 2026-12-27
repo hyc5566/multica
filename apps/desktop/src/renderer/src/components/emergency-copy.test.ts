@@ -26,7 +26,7 @@ describe("resolveDesktopEmergencyLocale", () => {
 
   it("prefers persisted multica-locale over index.html hardcoded lang='en'", () => {
     window.localStorage.setItem("multica-locale", "zh-Hans");
-    expect(resolveDesktopEmergencyLocale()).toBe("zh-Hans");
+    expect(resolveDesktopEmergencyLocale()).toBe("zh-Hant");
   });
 
   it("falls back to desktopAPI.systemLocale before hardcoded lang='en'", () => {

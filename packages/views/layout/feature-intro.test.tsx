@@ -11,7 +11,7 @@ const SLIDES = [
   { id: "three", title: "Third idea", description: "Third body", art: <div>art three</div> },
 ];
 
-function renderIntro(locale: "en" | "zh-Hans" = "en") {
+function renderIntro(locale: "en" | "zh-Hant" = "en") {
   return renderWithI18n(
     <FeatureIntro
       icon={Users}
@@ -45,7 +45,7 @@ describe("FeatureIntro", () => {
   });
 
   it("links to the docs in the reader's language", () => {
-    renderIntro("zh-Hans");
+    renderIntro("zh-Hant");
     expect(screen.getByRole("link", { name: "閱讀文件" })).toHaveAttribute(
       "href",
       "https://github.com/hyc5566/multica/tree/zh-tw/apps/docs/content/docs",

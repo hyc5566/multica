@@ -43,7 +43,6 @@ describe("sendFailureMessage", () => {
     expect(send("en", err)).toBe(
       "You no longer have permission to run this agent, so the message was not sent.",
     );
-    expect(send("zh-Hans", err)).toBe("你已无权运行该智能体，消息未发送。");
     expect(send("zh-Hant", err)).toBe("你已無權執行該 Agent，訊息未傳送。");
   });
 
@@ -52,7 +51,6 @@ describe("sendFailureMessage", () => {
     expect(send("en", err)).toBe(
       "Bind a runtime to this agent before sending a message.",
     );
-    expect(send("zh-Hans", err)).toBe("发送消息前，请先为该智能体绑定运行时。");
     expect(send("zh-Hant", err)).toBe("傳送訊息前，請先為該 Agent 綁定執行環境。");
   });
 
@@ -63,9 +61,6 @@ describe("sendFailureMessage", () => {
     expect(send("en", err)).toBe(
       "Message not sent — This agent's private runtime isn't accessible. Make the runtime public, or bind the agent to an accessible runtime.",
     );
-    expect(send("zh-Hans", err)).toBe(
-      "消息未发送：无法访问该智能体的私有运行时。请将该运行时设为公开，或将智能体绑定到可用的运行时。",
-    );
     expect(send("zh-Hant", err)).toBe(
       "訊息未傳送：無法存取該 Agent 的私有執行環境。請將該執行環境設為公開，或將 Agent 綁定到可用的執行環境。",
     );
@@ -74,7 +69,6 @@ describe("sendFailureMessage", () => {
   it("falls back to a retryable message for anything else", () => {
     const err = new Error("timeout");
     expect(send("en", err)).toBe("Your message could not be sent. Please try again.");
-    expect(send("zh-Hans", err)).toBe("消息无法发送，请重试。");
     expect(send("zh-Hant", err)).toBe("訊息無法傳送，請重試。");
   });
 });

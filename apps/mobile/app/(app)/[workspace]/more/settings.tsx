@@ -46,7 +46,6 @@ const RUNNING_REPLY_OPTIONS: RunningAgentReply[] = ["steer", "after_run"];
 const LANGUAGE_OPTIONS: LocalePreference[] = [
   "system",
   "en",
-  "zh-Hans",
   "zh-Hant",
 ];
 
@@ -90,7 +89,6 @@ export default function SettingsPage() {
   const localeLabels = {
     system: t("language.system"),
     en: t("language.english"),
-    "zh-Hans": t("language.chinese_simplified"),
     "zh-Hant": t("language.chinese_traditional"),
   };
 

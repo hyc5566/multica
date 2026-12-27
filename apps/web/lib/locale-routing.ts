@@ -20,7 +20,7 @@ export function resolveLocaleFromSignals({
 }: {
   cookieLocale?: string | null;
 }): SupportedLocale {
-  // The zh-tw build serves Traditional Chinese under the compatibility key.
-  // Only an explicit saved preference overrides the initial language.
-  return cookieLocale ? matchLocale([cookieLocale]) : "zh-Hans";
+  // The Taiwan edition defaults to Traditional Chinese (zh-Hant). Only an
+  // explicit saved preference overrides the initial language.
+  return cookieLocale ? matchLocale([cookieLocale]) : "zh-Hant";
 }

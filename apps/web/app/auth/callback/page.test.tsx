@@ -222,7 +222,7 @@ describe("CallbackPage", () => {
       const { api: mockedApi } = await import("@multica/core/api");
       mockSearchParams.set("state", forgedState);
 
-      renderCallback("zh-Hans");
+      renderCallback("zh-Hant");
 
       expect(
         await screen.findByText(/登入狀態驗證失敗/),
@@ -236,7 +236,7 @@ describe("CallbackPage", () => {
   it("renders callback errors in the selected locale", async () => {
     mockSearchParams.delete("code");
 
-    renderCallback("zh-Hans");
+    renderCallback("zh-Hant");
 
     expect(await screen.findByText("登入失敗")).toBeInTheDocument();
     expect(screen.getByText("缺少授權碼")).toBeInTheDocument();
@@ -247,9 +247,9 @@ describe("CallbackPage", () => {
     mockSearchParams.delete("code");
     mockSearchParams.set("error", "access_denied");
 
-    renderCallback("zh-Hans");
+    renderCallback("zh-Hant");
 
-    expect(await screen.findByText("存取遭拒")).toBeInTheDocument();
+    expect(await screen.findByText("存取被拒絕")).toBeInTheDocument();
     expect(screen.queryByText("缺少授權碼")).not.toBeInTheDocument();
     expect(mockLoginWithGoogle).not.toHaveBeenCalled();
   });
@@ -259,7 +259,7 @@ describe("CallbackPage", () => {
       new Error("upstream authentication failed"),
     );
 
-    renderCallback("zh-Hans");
+    renderCallback("zh-Hant");
 
     expect(await screen.findByText("無法完成登入，請重試。")).toBeInTheDocument();
     expect(
@@ -274,10 +274,10 @@ describe("CallbackPage", () => {
       }),
     );
 
-    renderCallback("zh-Hans");
+    renderCallback("zh-Hant");
 
     expect(
-      await screen.findByText("此自行託管的執行個體已停用使用者註冊。"),
+      await screen.findByText("此自行託管執行個體已禁止使用者註冊。"),
     ).toBeInTheDocument();
     expect(screen.queryByText("English fallback")).not.toBeInTheDocument();
   });
@@ -287,7 +287,7 @@ describe("CallbackPage", () => {
       new ApiError("legacy client error", 403, "Forbidden"),
     );
 
-    renderCallback("zh-Hans");
+    renderCallback("zh-Hant");
 
     expect(await screen.findByText("legacy client error")).toBeInTheDocument();
   });
@@ -299,9 +299,9 @@ describe("CallbackPage", () => {
       }),
     );
 
-    const view = renderCallback("zh-Hans");
+    const view = renderCallback("zh-Hant");
     expect(
-      await screen.findByText("Google 未提供本次登入所需的電子郵件地址。"),
+      await screen.findByText("Google 未提供本次登入所需的信箱地址。"),
     ).toBeInTheDocument();
 
     view.rerender(
@@ -325,7 +325,7 @@ describe("CallbackPage", () => {
       }),
     );
 
-    renderCallback("zh-Hans");
+    renderCallback("zh-Hant");
 
     expect(await screen.findByText("無法完成登入，請重試。")).toBeInTheDocument();
     expect(screen.queryByText("internal provider detail")).not.toBeInTheDocument();
@@ -351,10 +351,10 @@ describe("CallbackPage", () => {
       );
       seedOAuthState(metadata);
 
-      renderCallback("zh-Hans");
+      renderCallback("zh-Hant");
 
       expect(
-        await screen.findByText("此自行託管的執行個體已停用使用者註冊。"),
+        await screen.findByText("此自行託管執行個體已禁止使用者註冊。"),
       ).toBeInTheDocument();
       expect(mockedApi.googleLogin).toHaveBeenCalledTimes(1);
       expect(mockLoginWithGoogle).not.toHaveBeenCalled();

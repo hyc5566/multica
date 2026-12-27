@@ -1,0 +1,258 @@
+{
+  "agents": {
+    "detail": {
+      "usage": {
+        "title": "用量與額度",
+        "source": "來源：{{source}}",
+        "source_official": "官方",
+        "source_derived": "可靠推導",
+        "source_unavailable": "無法取得",
+        "refresh": "重新整理用量",
+        "provider_quota": "供應商帳號額度",
+        "model": "模型：{{model}}",
+        "model_default": "執行環境預設模型",
+        "current_model": "目前模型",
+        "updated_at": "更新於 {{when}}",
+        "no_runtime": "請先綁定執行環境，才能讀取供應商用量。",
+        "runtime_offline": "執行環境目前離線，無法重新整理用量。",
+        "unavailable": "供應商未回傳可供程式讀取的額度資料。",
+        "auth_required": "目前無法取得有效的額度憑證，請檢查此執行環境的供應商授權或憑證續期狀態。",
+        "claude_unavailable": "目前還沒有 Claude Code 額度快照。請使用相容的 Multica 守護程式執行一次 Claude task，再回來重新整理。",
+        "probe_error": "執行環境的 CLI 無法提供帳號額度快照。",
+        "refresh_hint": "立即要求更新；每 60 秒最多查詢一次，供應商可能要求更長的等待時間。顯示時間為最後觀測時間。",
+        "refresh_countdown": "{{seconds}} 秒後可再次更新",
+        "refresh_failed": "更新失敗；若仍顯示數值，皆為上次成功觀測的資料。",
+        "stale": "快照已過期；數值為歷史資料，並非目前額度。",
+        "window_expired": "重置時間已過，尚無目前用量。",
+        "multica_7d": "此 Agent 在 Multica · 近 7 天",
+        "tokens": "tokens",
+        "runs": "執行次數",
+        "multica_scope_hint": "僅統計 Multica 執行的任務；這是使用量，不是供應商帳號額度。",
+        "remaining_unknown": "剩餘 —",
+        "used": "已用 {{value}}%",
+        "remaining": "剩餘 {{value}}%",
+        "window_5h": "5 小時額度",
+        "window_weekly": "每週額度",
+        "antigravity_google": "Google 模型 · 共用額度",
+        "antigravity_third_party": "其他供應商（Claude／GPT）· 共用額度",
+        "window_value_unavailable": "來源未提供可用的百分比。",
+        "resets": "{{when}} 重置",
+        "reset_unknown": "無法取得重置時間"
+      }
+    },
+    "inspector": {
+      "section_profile_hint": "管理該 Agent 在工作區內的展示方式。",
+      "discard_changes": "放棄變更",
+      "save_changes": "保留變更"
+    },
+    "tab_body": {
+      "common": {
+        "discard_changes": "放棄變更",
+        "save_changes": "保留變更"
+      }
+    }
+  },
+  "chat": {
+    "fab": {
+      "move_hint": "拖曳可移動位置。聚焦後可用方向鍵移動，Home 鍵重設位置。"
+    },
+    "message_list": {
+      "quota_title": "Provider 額度",
+      "quota_attribution_note": "這是帳號層級快照，變化可能包含其他執行。",
+      "quota_no_window": "沒有可比較的額度區間（執行前：{{before}}，執行後：{{after}}）。",
+      "quota_overlap": "觀測期間另有 {{count}} 次執行重疊。",
+      "usage_missing": "這次執行尚無 token 用量紀錄。",
+      "token_count": "{{value}} tokens",
+      "quota_state": {
+        "comparable": "可比較",
+        "same_observation": "同一次觀測",
+        "reset_crossed": "跨越額度重置",
+        "stale": "資料已過期",
+        "unavailable": "無法取得",
+        "missing": "缺少 checkpoint"
+      }
+    },
+    "header": {
+      "quota_summary": "會話額度摘要",
+      "quota_summary_description": "「{{title}}」的 Provider 額度 checkpoint。",
+      "quota_empty": "此會話沒有 Provider 額度 checkpoint。",
+      "export_json": "JSON",
+      "export_csv": "CSV",
+      "run": "執行"
+    }
+  },
+  "issues": {
+    "display": {
+      "layout_section": "版面",
+      "layout_compact": "緊緻",
+      "layout_default": "預設"
+    },
+    "detail": {
+      "discard_changes": "放棄變更",
+      "save_changes": "保留變更"
+    },
+    "runs_timeline": {
+      "quota_title": "供應商額度觀測紀錄",
+      "quota_attribution_note": "這是帳號層級的觀測，同時進行的工作也可能影響變化。",
+      "quota_window": "額度週期",
+      "quota_before": "執行前",
+      "quota_after": "執行後",
+      "quota_delta": "變化",
+      "quota_observed": "觀測時間",
+      "quota_reset": "重設時間",
+      "quota_state": "狀態",
+      "quota_state_comparable": "可比較",
+      "quota_state_same_observation": "同一筆觀測",
+      "quota_state_reset_crossed": "跨越重設時間",
+      "quota_state_stale": "快照已過期",
+      "quota_state_unavailable": "供應商無法使用",
+      "quota_state_missing": "資料不完整",
+      "quota_show_all_other": "顯示其餘 {{count}} 個額度週期",
+      "quota_requested_model": "請求的模型",
+      "quota_overlap_other": "{{count}} 次同時執行",
+      "export_runs_csv": "執行紀錄 CSV",
+      "export_quota_csv": "額度紀錄 CSV"
+    }
+  },
+  "settings": {
+    "issue_statuses": {
+      "description": "以四個生命週期分類組織任務狀態。"
+    },
+    "preferences": {
+      "sticky_comment_bar": {
+        "hint": "滾動任務頁面時，留言欄始終固定在底部。"
+      },
+      "general_title": "一般",
+      "description": "調整你在 Multica 中的使用偏好。",
+      "issue_title": "任務建立",
+      "device_hint": "儲存在目前裝置上。",
+      "issue_scope": "這些偏好只對目前裝置上的目前工作區生效，只影響建立任務時顯示的欄位。"
+    },
+    "chat": {
+      "floating_title": "懸浮窗"
+    },
+    "issue": {
+      "quick_create_title": "透過 Agent 建立",
+      "quick_create_description": "快速建立工具欄中顯示的欄位。",
+      "manual_create_title": "手動建立",
+      "manual_create_description": "手動建立工具欄中顯示的欄位。"
+    },
+    "mcp": {
+      "title": "MCP",
+      "empty_description": "先在這裡新增 MCP Server，再前往對應 Agent 的 MCP 頁面完成指派。",
+      "admin_only_note": "只有工作區 owner 和 admin 可以管理共享 MCP Server。"
+    },
+    "page": {
+      "tabs": {
+        "chat": "聊天",
+        "repositories": "程式碼儲存庫",
+        "integrations": "整合"
+      },
+      "device_scope": "目前裝置"
+    },
+    "plugins": {
+      "publish": {
+        "description": "上傳外掛產物包。Multica 負責儲存和分發，作者不需要自己的伺服器。"
+      },
+      "description": "在這個工作區裡釋出外掛，然後安裝某個具體版本，並逐條確認它能存取什麼。",
+      "read_only": "只讀存取",
+      "read_only_description": "工作區 owner 和 admin 可以安裝、設定和移除 Plugin。"
+    },
+    "account": {
+      "toast_avatar_updated": "頭像已更新",
+      "toast_profile_updated": "資料已更新"
+    },
+    "notifications": {
+      "system": {
+        "hint": "App 未獲得焦點時，新的收件匣條目透過作業系統彈出通知橫幅。"
+      }
+    },
+    "tokens": {
+      "desktop_rotation": {
+        "title": "是否重新生成 Desktop API token？",
+        "description": "這台 App 的 daemon 正在使用此 token。是否重新生成並重新連線？新 token 連線成功後才會撤銷舊 token。請先等待執行中的任務完成；取消會保留原 token。",
+        "confirm": "重新生成並重新連線",
+        "success": "Desktop token 已更新，daemon 已重新連線。"
+      }
+    },
+    "workspace": {
+      "toast_logo_updated": "工作區圖示已更新",
+      "prefix_confirm_title": "確認修改任務字首？",
+      "prefix_confirm_description": "所有任務將從 {{oldPrefix}}-N 重新命名為 {{newPrefix}}-N。任何使用舊編號的外部引用——PR 標題、分支名、文件與聊天中的連結——都會失效。",
+      "manage_hint": "只有管理員和所有者可以修改工作區設定。",
+      "toast_saved": "已儲存工作區設定"
+    },
+    "github": {
+      "page_description": "連線 GitHub App、控制 Pull Request 如何出現在 Multica 中，並決定 Agent 在 commit 記錄裡留下哪些痕跡。",
+      "section_master": "啟用 GitHub 功能",
+      "master_description_on": "關閉後，所有 GitHub 入口都會被隱藏，也不再產生新的副作用。後端既有資料不會被刪除。團隊不使用 GitHub？在這裡直接關掉即可。",
+      "section_connection": "連線",
+      "connection_title": "GitHub App",
+      "connection_description_prefix": "自動將任務關聯到 Pull Request。只要 PR 的分支名稱或標題中出現",
+      "connection_description_suffix": "或內文中寫了 Closes MUL-123，PR 就會關聯到對應任務；只有帶有關閉關鍵字的 PR 合併後，任務才會轉為",
+      "connection_description_done": "已完成",
+      "connection_identifier_example": "MUL-123",
+      "connect_disabled_tooltip": "伺服器端未設定 GitHub App",
+      "read_only_hint": "只讀檢視。只有管理員和所有者可以連線或斷開 GitHub。",
+      "section_features": "功能",
+      "section_repositories": "程式碼儲存庫",
+      "repositories_shortcut_label": "儲存庫 URL 仍在「程式碼儲存庫」標籤頁中管理",
+      "repositories_shortcut_link": "前往管理 →"
+    },
+    "vcs": {
+      "toast_connected": "已連線程式碼託管",
+      "toast_rotated": "已重新生成 Webhook 金鑰"
+    },
+    "dingtalk": {
+      "groups_overview_description": "每條連線顯示 Agent、釘釘機器人和近期有互動的群。"
+    },
+    "repositories": {
+      "url_empty": "（空 URL）",
+      "complete_manual_entry_first": "請先補全或刪除空的手動儲存庫設定，再從 GitHub 匯入。",
+      "delete_aria": "刪除儲存庫",
+      "toast_saved": "已儲存程式碼儲存庫"
+    },
+    "desktop": {
+      "updates": {
+        "available": "已有 {{version}} 版更新。",
+        "progress": "正在下載更新：{{percent}}%",
+        "ready": "{{version}} 版更新已就緒。",
+        "installing": "正在安裝更新...",
+        "unsupported": "此安裝方式不支援自動更新。",
+        "status_failed": "無法讀取更新狀態。",
+        "restart_now": "立即重新啟動",
+        "later": "稍後",
+        "release_notes": "版本說明",
+        "defer_explanation": "選擇稍後會延後本次執行期間的安裝。下次啟動後會重新檢查並下載，也可在設定中手動重新啟動。",
+        "description": "控制背景自動更新，或手動檢查新版本。"
+      },
+      "daemon": {
+        "pinned_managed": "此守護程式由外部獨立管理。",
+        "pinned_incompatible": "獨立守護程式與此桌面應用程式不相容，請更新應用程式或守護程式。",
+        "description": "設定本機 Agent 守護程式與桌面應用協同工作的方式。",
+        "diagnostics_description": "裝置標識與連線詳細資訊，可用於提交錯誤報告或診斷執行環境未顯示的問題。",
+        "waiting_logs_description": "新日誌會即時顯示在這裡。"
+      }
+    },
+    "members": {
+      "section_title": "成員（{{count}}）",
+      "pending_title": "待處理邀請（{{count}}）",
+      "pending_status": "待處理",
+      "revoke_invitation_tooltip": "撤銷邀請",
+      "share_links_title": "分享連結",
+      "role_field": "角色：",
+      "expiry_field": "有效期："
+    },
+    "integrations": {
+      "description": "連線常用工具，分別管理每項整合。",
+      "code_title": "程式碼與儲存庫",
+      "messaging_title": "訊息頻道",
+      "apps_title": "我的應用程式連線",
+      "apps_scope": "這些應用程式連線屬於你的帳號。工作區的訊息頻道連線在上方管理。",
+      "github_hint": "連線 GitHub，設定 PR 關聯。",
+      "vcs_hint": "連線 GitLab、Gitea 或 Forgejo。",
+      "back": "所有整合",
+      "channel_hint": "在 {{channel}} 中與 Agent 對話、建立任務。"
+    }
+  }
+}

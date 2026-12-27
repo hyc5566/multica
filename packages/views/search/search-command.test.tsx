@@ -43,11 +43,12 @@ import {
 } from "@multica/core/workspace/queries";
 import { getTestResources, renderWithI18n } from "../test/i18n";
 import enLayout from "../locales/en/layout.json";
-import zhHansProjects from "../locales/zh-Hans/projects.json";
-import zhHansSearch from "../locales/zh-Hans/search.json";
+import zhHant from "../locales/zh-Hant";
 import { registerComposerFocus } from "../issues/components/composer-focus";
 import { SearchCommand } from "./search-command";
 import { DOC_SEARCH_DEBOUNCE_MS } from "./use-doc-search";
+
+const zhHantSearch = zhHant["search"];
 
 vi.mock("@multica/core/issue-statuses/hooks", () => ({
   useIssueStatuses: () => buildIssueStatusCatalog([]),
@@ -292,14 +293,14 @@ function I18nWrapper({ children }: { children: ReactNode }) {
   );
 }
 
-// Deliberately NOT a full zh-Hans bundle: only `projects` is translated, so
+// Deliberately NOT a full zh-Hant bundle: only `projects` is translated, so
 // the chrome stays addressable by its English strings while a project row's
 // status has to come through the projects namespace.
 function ChineseI18nWrapper({ children }: { children: ReactNode }) {
   return (
     <I18nProvider
-      locale="zh-Hans"
-      resources={{ "zh-Hans": { ...getTestResources("en").en, projects: zhHansProjects } }}
+      locale="zh-Hant"
+      resources={{ "zh-Hant": { ...getTestResources("en").en, projects: zhHant.projects } }}
     >
       {children}
     </I18nProvider>
@@ -1600,9 +1601,9 @@ describe("SearchCommand", () => {
         makeMember("user-wei", "Wei", "wei@example.com"),
       ]);
       api("batchUpdateIssues").mockResolvedValue({ updated: issues.length });
-      renderWithI18n(<SearchCommand />, { locale: "zh-Hans" });
+      renderWithI18n(<SearchCommand />, { locale: "zh-Hant" });
 
-      await user.click(await rowText(zhHansSearch.issue.assign_to));
+      await user.click(await rowText(zhHantSearch.issue.assign_to));
       await user.type(screen.getByRole("combobox"), "wei");
       expect(renderedValues()).toEqual(["assignee:none", "assignee:member:user-wei"]);
       await user.keyboard("{Enter}");
@@ -1674,7 +1675,7 @@ describe("SearchCommand", () => {
       const user = userEvent.setup();
       registerContext({ kind: "issue", issue });
       seed(projectListOptions("ws-test"), { projects: [{ id: "proj-1", title: "物流" }] });
-      renderWithI18n(<SearchCommand />, { locale: "zh-Hans" });
+      renderWithI18n(<SearchCommand />, { locale: "zh-Hant" });
       press("P", { shiftKey: true });
 
       await user.type(await screen.findByRole("combobox"), "wu");
@@ -3049,17 +3050,17 @@ describe("SearchCommand", () => {
     it("supports Chinese labels, breadcrumbs, and pinyin queries", async () => {
       const user = userEvent.setup();
       const zhWrapper = ({ children }: { children: ReactNode }) => (
-        <I18nProvider locale="zh-Hans" resources={getTestResources("zh-Hans")}>
+        <I18nProvider locale="zh-Hant" resources={getTestResources("zh-Hant")}>
           {children}
         </I18nProvider>
       );
       render(<SearchCommand />, { wrapper: zhWrapper });
-      const zhInput = screen.getByPlaceholderText(zhHansSearch.placeholder);
+      const zhInput = screen.getByPlaceholderText(zhHantSearch.placeholder);
 
       await user.type(zhInput, "Git");
       const group = await screen.findByRole("group", { name: "設定" });
       expect(within(group).getByText("設定 › 個人資料")).toBeInTheDocument();
-      expect(within(group).getAllByText("設定 › 程式碼").length).toBeGreaterThanOrEqual(2);
+      expect(within(group).getAllByText("設定 › 程式碼託管").length).toBeGreaterThanOrEqual(2);
 
       // Searching "通知" keeps Inbox page as Enter target ahead of Notifications settings.
       await user.clear(zhInput);

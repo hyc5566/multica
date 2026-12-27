@@ -19,10 +19,10 @@ describe("StepWelcome status labels", () => {
   });
 
   it("localizes them rather than rendering the English seed", () => {
-    renderWithI18n(<StepWelcome onNext={vi.fn()} />, { locale: "zh-Hans" });
+    renderWithI18n(<StepWelcome onNext={vi.fn()} />, { locale: "zh-Hant" });
 
     expect(screen.getByText("進行中")).toBeInTheDocument();
-    expect(screen.getByText("審核中")).toBeInTheDocument();
+    expect(screen.getByText("審查中")).toBeInTheDocument();
     expect(screen.getAllByText("已完成")).toHaveLength(2);
     expect(screen.queryByText("In Progress")).not.toBeInTheDocument();
   });

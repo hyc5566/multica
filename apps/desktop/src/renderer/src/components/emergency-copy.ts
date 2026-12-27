@@ -10,12 +10,7 @@ function matchSupportedLocale(raw: string): SupportedLocale {
     .split("-")
     .filter(Boolean);
   const lang = parts[0];
-  if (lang === "zh") {
-    const isTraditional = parts
-      .slice(1)
-      .some((sub) => sub === "hant" || sub === "tw" || sub === "hk" || sub === "mo");
-    return isTraditional ? "zh-Hant" : "zh-Hans";
-  }
+  if (lang === "zh") return "zh-Hant";
   if (lang === "ja") return "ja";
   if (lang === "ko") return "ko";
   if (lang === "fr") return "fr";
@@ -38,7 +33,7 @@ function readStoredLocale(): string | null {
 export function resolveDesktopEmergencyLocale(
   preferredLocale?: SupportedLocale,
 ): SupportedLocale {
-  if (preferredLocale) return preferredLocale;
+  if (preferredLocale) return matchSupportedLocale(preferredLocale);
   const stored = readStoredLocale();
   if (stored) return matchSupportedLocale(stored);
   const systemLocale =

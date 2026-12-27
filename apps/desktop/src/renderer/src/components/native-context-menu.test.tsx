@@ -83,7 +83,7 @@ function open(req: ContextMenuRequest) {
 
 describe("NativeContextMenu", () => {
   it("draws only the items the request offers, in the app's language", async () => {
-    renderHost("zh-Hans");
+    renderHost("zh-Hant");
     open(request({ isEditable: true, canPaste: true, canSelectAll: true }));
 
     expect(await screen.findByRole("menuitem", { name: /貼上/ })).toBeInTheDocument();

@@ -119,7 +119,7 @@ describe("useIssueSidebarAddables", () => {
 });
 
 describe("IssueSidebarAddRow", () => {
-  function renderAddRow(props: Partial<Parameters<typeof IssueSidebarAddRow>[0]> = {}, locale: "en" | "zh-Hans" = "en") {
+  function renderAddRow(props: Partial<Parameters<typeof IssueSidebarAddRow>[0]> = {}, locale: "en" | "zh-Hant" = "en") {
     const on = { onAddProperty: vi.fn(), onAddSection: vi.fn(), onAddCustomProperty: vi.fn() };
     const { container } = renderWithI18n(
       <QueryClientProvider client={new QueryClient()}>
@@ -141,7 +141,7 @@ describe("IssueSidebarAddRow", () => {
         sections: ["wakeups", "relations", "pull_requests", "environments"],
         customProperties: [{ id: "p-1", label: "客戶", icon: null }],
       },
-      "zh-Hans",
+      "zh-Hant",
     );
     const open = () => fireEvent.click(screen.getByRole("button", { name: "新增" }));
 

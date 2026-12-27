@@ -57,7 +57,7 @@ describe("ColorPickerPanel", () => {
 
   it("uses localized labels", () => {
     renderWithI18n(<ColorPickerPanel value="#3b82f6" onChange={() => {}} />, {
-      locale: "zh-Hans",
+      locale: "zh-Hant",
     });
     expect(screen.getByRole("button", { name: "隨機" })).toBeInTheDocument();
     expect(screen.getByText("預設顏色")).toBeInTheDocument();

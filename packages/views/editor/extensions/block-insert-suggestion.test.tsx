@@ -10,7 +10,6 @@ import {
   SuggestionTriggerArmingExtension,
 } from "./suggestion-trigger-arming";
 import enEditor from "../../locales/en/editor.json";
-import zhEditor from "../../locales/zh-Hans/editor.json";
 import {
   BLOCK_MENU_ITEMS,
   BlockInsertList,
@@ -19,17 +18,20 @@ import {
   filterBlockMenuItems,
 } from "./block-insert-suggestion";
 import type { InsertBlockKind } from "./block-commands";
+import zhHant from "../../locales/zh-Hant";
+
+const zhEditor = zhHant["editor"];
 
 beforeAll(() => {
   Element.prototype.scrollIntoView = vi.fn();
 });
 
-function wrapper(locale: "en" | "zh-Hans") {
+function wrapper(locale: "en" | "zh-Hant") {
   return function I18nWrapper({ children }: { children: ReactNode }) {
     return (
       <I18nProvider
         locale={locale}
-        resources={{ en: { editor: enEditor }, "zh-Hans": { editor: zhEditor } }}
+        resources={{ en: { editor: enEditor }, "zh-Hant": { editor: zhEditor } }}
       >
         {children}
       </I18nProvider>

@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { renderHook } from "@testing-library/react";
 import type { TimelineEntry } from "@multica/core/types";
 import { I18nProvider } from "@multica/core/i18n/react";
-import zhHans from "../../locales/zh-Hans";
+import { getTestResources } from "../../test/i18n";
 import { useT } from "../../i18n";
 import { useWakeupText } from "./wakeup-presentation";
 import { formatWakeupActivity, wakeupActivityChip } from "./wakeup-activity";
@@ -21,7 +21,7 @@ const reply = { id: "w", kind: "event", mode: "once", event_types: ["comment.cre
 function helpers() {
   const { result } = renderHook(() => ({ t: useT("issues").t, text: useWakeupText() }), {
     wrapper: ({ children }) => (
-      <I18nProvider locale="zh-Hans" resources={{ "zh-Hans": zhHans }}>
+      <I18nProvider locale="zh-Hant" resources={getTestResources("zh-Hant")}>
         {children}
       </I18nProvider>
     ),
@@ -77,7 +77,7 @@ describe("wakeup timeline entries", () => {
       "第 1 階段的 2 個子任務已全部結束，Emacs 正在處理，未重複喚醒",
     );
     expect(read(entry("wakeup_triggered", { rule: "child_done", total: 1, target_type: "agent", target_id: "a", outcome: "none", reason: "project_access_blocked" }))).toBe(
-      "子任務已結束，因未獲專案存取權限，未喚醒 Emacs",
+      "子任務已結束，因無專案存取權限未喚醒 Emacs",
     );
     expect(read(entry("wakeup_triggered", { wakeup: reply, outcome: "merged" }))).toBe(
       "當此任務有新留言時（由 Jiayuan 觸發），併入了 Emacs 待開始的執行",

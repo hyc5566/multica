@@ -88,7 +88,7 @@ function quota(phase: "before" | "after", used: number): TaskQuotaCheckpoint {
   };
 }
 
-function open(tasks: AgentTask[], locale?: "zh-Hans") {
+function open(tasks: AgentTask[], locale?: "zh-Hant") {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   queryClient.setQueryData([...issueKeys.tasks("issue-1"), "history"], tasks);
   return renderWithI18n(
@@ -472,9 +472,9 @@ describe("IssueRunsDialog", () => {
   });
 
   it("renders in the member's language", () => {
-    open([makeTask({ usage: [usage()] })], "zh-Hans");
+    open([makeTask({ usage: [usage()] })], "zh-Hant");
 
-    expect(screen.getByRole("heading", { name: "執行紀錄" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "執行記錄" })).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "今天" })).toBeInTheDocument();
   });
 });

@@ -222,7 +222,6 @@ describe("PreferencesTab — Language switcher", () => {
   });
 
   it.each([
-    { name: "繁體中文（台灣版）", locale: "zh-Hans" },
     { name: "繁體中文", locale: "zh-Hant" },
     { name: "Français", locale: "fr" },
     { name: "Español", locale: "es" },
@@ -246,10 +245,12 @@ describe("PreferencesTab — Language switcher", () => {
     const user = userEvent.setup();
     render(<PreferencesTab />, { wrapper: I18nWrapper });
 
-    await pickLanguage(user, "繁體中文（台灣版）");
+    await pickLanguage(user, "繁體中文");
 
-    expect(mockPersist).toHaveBeenCalledWith("zh-Hans");
-    expect(mockUpdateMe).toHaveBeenCalledWith({ language: "zh-Hans" });
+    // Local persist still happened so the reload below sees the new locale.
+    expect(mockPersist).toHaveBeenCalledWith("zh-Hant");
+    expect(mockUpdateMe).toHaveBeenCalledWith({ language: "zh-Hant" });
+    // Toast surfaced the sync failure.
     expect(mockToastWarning).toHaveBeenCalledTimes(1);
     expect(mockSetUser).not.toHaveBeenCalled();
     expect(document.documentElement.lang).toBe("zh-TW");

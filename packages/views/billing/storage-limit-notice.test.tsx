@@ -415,7 +415,7 @@ describe("StorageLimitNotice", () => {
     });
 
     it("joins the trial sentence without a space after full-width punctuation", () => {
-      renderWithI18n(<StorageLimitNotice refusal={refusal} onDismiss={() => {}} />, { locale: "zh-Hans" });
+      renderWithI18n(<StorageLimitNotice refusal={refusal} onDismiss={() => {}} />, { locale: "zh-Hant" });
 
       expect(screen.getByText(/不受影響。免費試用 Business 14 天/)).toBeTruthy();
     });

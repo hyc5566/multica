@@ -365,7 +365,7 @@ describe("AgentTranscriptDialog", () => {
 
   it.each([
     { locale: "en", label: "Thinking" },
-    { locale: "zh-Hans", label: "思考" },
+    { locale: "zh-Hant", label: "思考" },
     { locale: "ja", label: "思考" },
     { locale: "ko", label: "사고" },
     { locale: "fr", label: "Réflexion" },
@@ -1323,7 +1323,7 @@ describe("AgentTranscriptDialog — cancel reason", () => {
 
   it("renders a server cancellation reason in the active locale", () => {
     renderDialog(items, {
-      locale: "zh-Hans",
+      locale: "zh-Hant",
       task: {
         ...baseTask,
         status: "cancelled",
@@ -1332,7 +1332,7 @@ describe("AgentTranscriptDialog — cancel reason", () => {
       },
     });
 
-    expect(screen.getByText(/本機資料夾無法使用/)).toBeInTheDocument();
+    expect(screen.getByText(/本機目錄出錯/)).toBeInTheDocument();
     expect(
       screen.queryByText(/Local directory error/),
     ).not.toBeInTheDocument();
@@ -1365,7 +1365,7 @@ describe("AgentTranscriptDialog — cancel reason", () => {
   // absolute path in it) is exactly the leak this issue reported.
   it("keeps the raw diagnostic off the status badge tooltip", () => {
     renderDialog(items, {
-      locale: "zh-Hans",
+      locale: "zh-Hant",
       task: {
         ...baseTask,
         status: "cancelled",
@@ -1406,7 +1406,7 @@ describe("AgentTranscriptDialog — reason vs raw diagnostics", () => {
 
   it("translates both headings and the reason, leaving the raw text verbatim", async () => {
     renderDialog(items, {
-      locale: "zh-Hans",
+      locale: "zh-Hant",
       task: {
         ...baseTask,
         status: "failed",

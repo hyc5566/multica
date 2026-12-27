@@ -147,7 +147,7 @@ describe("proxy runtime upstream rewrites", () => {
       expect(res.headers.get("x-middleware-rewrite")).toBeNull();
       expect(
         res.headers.get(`x-middleware-request-${MULTICA_LOCALE_HEADER}`),
-      ).toBe("zh-Hans");
+      ).toBe("zh-Hant");
     });
   });
 
@@ -168,7 +168,7 @@ describe("proxy runtime upstream rewrites", () => {
       expect(res.headers.get("x-middleware-rewrite")).toBeNull();
       expect(
         res.headers.get(`x-middleware-request-${MULTICA_LOCALE_HEADER}`),
-      ).toBe("zh-Hans");
+      ).toBe("zh-Hant");
     });
   });
 
@@ -257,7 +257,7 @@ describe("proxy runtime upstream rewrites", () => {
       expect(res.headers.get("x-middleware-rewrite")).toBeNull();
       expect(
         res.headers.get(`x-middleware-request-${MULTICA_LOCALE_HEADER}`),
-      ).toBe("zh-Hans");
+      ).toBe("zh-Hant");
     } finally {
       restoreEnv("REMOTE_API_URL", previous);
     }
@@ -287,7 +287,10 @@ describe("proxy root and locale handling", () => {
     );
   });
 
-  it.each(["/", "/login"])("defaults a fresh %s visit to Traditional Chinese", (path) => {
+  it.each([
+    ["/", "zh-Hant"],
+    ["/login", "zh-Hant"],
+  ])("defaults a fresh %s visit to Traditional Chinese", (path, expected) => {
     const req = makeRequest(path, {}, "10.1.24.90:45671");
     req.headers.set("accept-language", "ja-JP,ja;q=0.9,en;q=0.8");
     const res = proxy(req);
@@ -295,7 +298,7 @@ describe("proxy root and locale handling", () => {
     expect(res.status).toBe(200);
     expect(
       res.headers.get(`x-middleware-request-${MULTICA_LOCALE_HEADER}`),
-    ).toBe("zh-Hans");
+    ).toBe(expected);
   });
 
   it("keeps an explicit English preference on the login page", () => {
@@ -312,7 +315,7 @@ describe("proxy root and locale handling", () => {
     expect(res.headers.get("location")).toBeNull();
     expect(
       res.headers.get(`x-middleware-request-${MULTICA_LOCALE_HEADER}`),
-    ).toBe("zh-Hans");
+    ).toBe("zh-Hant");
   });
 });
 
@@ -322,8 +325,8 @@ describe("proxy marketing-site language URLs", () => {
     new NextRequest(`https://www.multica.ai${path}`, { headers: { "accept-language": acceptLanguage } });
 
   it.each([
-    ["/zh", "/", "zh-Hans"],
-    ["/zh/download", "/download", "zh-Hans"],
+    ["/zh", "/", "zh-Hant"],
+    ["/zh/download", "/download", "zh-Hant"],
     ["/ko/usecases/auto-data-analysis", "/usecases/auto-data-analysis", "ko"],
     ["/ja/about?ref=x", "/about?ref=x", "ja"],
   ])("serves %s as %s in its language", (path, page, locale) => {
@@ -339,7 +342,7 @@ describe("proxy marketing-site language URLs", () => {
 
     expect(res.headers.get("location")).toBeNull();
     expect(res.headers.get("x-middleware-rewrite")).toBeNull();
-    expect(localeOf(res)).toBe("zh-Hans");
+    expect(localeOf(res)).toBe("zh-Hant");
   });
 
   it("keeps locales without a translated site on the English URL", () => {

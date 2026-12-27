@@ -104,14 +104,14 @@ describe("formatActivity duplicate marks (MUL-7349)", () => {
     ).toBe("静默检查 3 次 · 最近一次：进度 85%");
   });
 
-  it("formats wakeup_triggered and wakeup source chips across en and zh-Hans", async () => {
+  it("formats wakeup_triggered and wakeup source chips across en and zh-Hant", async () => {
     const actor = (_t: string | null | undefined, id: string | null | undefined) =>
       id === "a1" ? "Lambda" : id === "u1" ? "Jiayuan" : "";
     const statusWakeup = { id: "w1", kind: "event", mode: "continuous", event_types: ["issue.status_changed"], agent_id: "a1", created_by: "u1" };
     const commentWakeup = { id: "w2", kind: "event", mode: "continuous", event_types: ["comment.created"], agent_id: "a1", created_by: "u1" };
     const hourlyWakeup = { id: "w3", kind: "every", mode: "continuous", interval_seconds: 3600, agent_id: "a1", created_by: "u1" };
 
-    await i18n.changeLanguage("zh-Hans");
+    await i18n.changeLanguage("zh-Hant");
     expect(formatActivity(entry("wakeup_triggered", { wakeup: statusWakeup }), actor))
       .toBe("當此任務的狀態變化時，喚醒了 Lambda");
     expect(formatActivity(entry("wakeup_triggered", { wakeup: commentWakeup }), actor))
@@ -136,11 +136,11 @@ describe("formatActivity duplicate marks (MUL-7349)", () => {
       .toBe("Jiayuan woke now · When this issue's status changes");
   });
 
-  it("formats system wakeups (blockers_done and child_done) with exact outcomes across en, zh-Hans, and zh-Hant", async () => {
+  it("formats system wakeups (blockers_done and child_done) with exact outcomes across en and zh-Hant", async () => {
     const actor = (_t: string | null | undefined, id: string | null | undefined) =>
       id === "a1" ? "Lambda" : id === "u1" ? "Jiayuan" : "";
 
-    await i18n.changeLanguage("zh-Hans");
+    await i18n.changeLanguage("zh-Hant");
     expect(formatActivity(entry("wakeup_triggered", { rule: "blockers_done", target_type: "agent", target_id: "a1", outcome: "woke" }), actor))
       .toBe("等待的任務已結束，喚醒了 Lambda");
     expect(formatActivity(entry("wakeup_triggered", { rule: "blockers_done", target_type: "member", target_id: "u1", outcome: "notified" }), actor))
@@ -160,7 +160,6 @@ describe("formatActivity duplicate marks (MUL-7349)", () => {
     expect(formatWakeupActivityChip(entry("wakeup_checkin", { wakeup: { id: "w-blk", kind: "event", condition: { type: "blockers_done" } }, note: "ok" }), actor))
       .toBe("當等待的任務結束時");
 
-    await i18n.changeLanguage("zh-Hant");
     expect(formatActivity(entry("wakeup_triggered", { rule: "blockers_done", target_type: "member", target_id: "u1", outcome: "notified" }), actor))
       .toBe("等待的任務已結束，已通知 Jiayuan");
     expect(formatActivity(entry("wakeup_triggered", { rule: "child_done", stage: 2, total: 1, outcome: "none" }), actor))

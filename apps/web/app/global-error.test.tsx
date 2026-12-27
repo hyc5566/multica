@@ -59,7 +59,8 @@ describe("resolveEmergencyLocale", () => {
     document.cookie = `${LOCALE_COOKIE}=zh-Hans;path=/`;
     setBrowserLanguages(["ja-JP"]);
 
-    expect(resolveEmergencyLocale()).toBe("zh-Hans");
+    // Taiwan edition: a saved zh-Hans resolves to zh-Hant.
+    expect(resolveEmergencyLocale()).toBe("zh-Hant");
   });
 
   it("hydrates with the browser locale when no cookie exists", async () => {

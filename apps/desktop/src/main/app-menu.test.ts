@@ -154,8 +154,8 @@ describe("buildApplicationMenuTemplate", () => {
     );
     expect(template.some((i) => i.role === "appMenu")).toBe(false);
     const all = flatten(template);
-    expect(all.some((i) => i.label === "设置…" && i.accelerator === "CmdOrCtrl+,")).toBe(true);
-    expect(all.some((i) => i.label === "检查更新…")).toBe(true);
+    expect(all.some((i) => i.label === "設定…" && i.accelerator === "CmdOrCtrl+,")).toBe(true);
+    expect(all.some((i) => i.label === "檢查更新…")).toBe(true);
   });
 });
 

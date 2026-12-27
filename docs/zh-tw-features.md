@@ -13,12 +13,11 @@
 ## 1. 語系與預設語言
 
 - **目的**　保留臺灣繁體介面、上游語系支援及已儲存的使用者偏好。
-- **hungyu 要的行為**　已確認（hungyu 2026-12-21 於 HYC-409 准予補登後合併）。目前 Web 新訪客在無有效偏好 cookie 時預設 `zh-Hans`，該相容 key 載入臺灣繁體文案，HTML 語言公布為 `zh-TW`，明確選過其他語言的訪客保留其偏好。共用 Views 仍支援上游其餘語系。介面使用「任務」、「執行」、「時間軸」、`Agent` 和 `artifacts` 等既有譯名。共用 Views 載入 `zh-Hans` 與 `zh-Hant` 時都套用 Core 的臺灣術語表。Mobile 的兩個中文語系包也套用相同術語表，並載入各自確認過的整句覆寫。
-  共用 Views 也載入各語系的整句覆寫，優先採用已確認的整句譯文。覆寫記下原始字串，供上游變更時核對。
+- **hungyu 要的行為**　已確認。Web 新訪客在無有效偏好 cookie 時預設 `zh-Hant`，HTML 語言公布為 `zh-TW`，明確選過其他語言的訪客保留其偏好。`zh`、`zh-CN`、`zh-Hans`、`zh-TW` 及已儲存的舊中文偏好都載入 `zh-Hant`，原儲存值不改寫；語言選單只列一個中文選項。共用 Views 仍支援上游其餘語系。介面使用「任務」、「執行」、「時間軸」、`Agent` 和 `artifacts` 等既有譯名。
+  上游的 `zh-Hans`、`zh-Hant` 語系檔與上游保持一致，不直接改字。臺灣用語只放在疊加層，載入時套用到 `zh-Hant`，優先順序為整句覆寫、術語表、上游原文。整句覆寫記下上游原始字串，供上游變更時核對。繁中版專屬的 key 放在 `additions.json`。未經確認的字詞不加入疊加層。
 - **涉及的檔案**　見[附錄第 1 項](#files-01)的專屬／上游檔案清單。
-- **上游接點**　Web proxy、登入／入口路由、request locale、HTML lang、入口頁字典、Views 各語系 JSON 與 `locales/zh-TW-overrides.json`、Core 的 `locale-overlay.ts` 與 `zh-tw-glossary.json`、Mobile 的 `lib/i18n/resources.ts` 與 `locales/zh-TW-overrides.json`，以及桌面語系預期。吸收上游新增 key、插值、複數規則及新語系，逐項保留功能新增的跨語系 key。
-- **merge 後驗證**　執行 `pnpm --filter @multica/web exec vitest run lib/locale-routing.test.ts lib/landing-locale-path.test.ts proxy.test.ts` 、`pnpm --filter @multica/views exec vitest run locales`、`pnpm --filter @multica/core exec vitest run i18n/locale-overlay.test.ts` 與 `pnpm --filter @multica/mobile exec vitest run lib/i18n/singleton.test.ts`。核對兩個中文語系包的術語、整句覆寫、插值與複數形式。在乾淨瀏覽器開首頁、登入頁及任務詳情，再選英文重載。核對預設繁中、`lang="zh-TW"`、英文偏好以及 PR、喚醒、時間軸和附件文案。
-- **HYC-404 預留驗收**　待遷移 PR 合入後，把繁中疊加到 `zh-Hant`，讓 `zh-Hans` 跟隨上游。核對 `zh`、`zh-CN`、`zh-Hans`、`zh-TW` 及舊的已儲存中文偏好都能載入 `zh-Hant`。同步檢查 Core、Web、入口頁、Desktop 對話框及 Mobile，並使用該 PR 的簡體字防回歸檢查。讀取既有 `zh-Hans` 偏好時對應到 `zh-Hant`，保留原儲存值。
+- **上游接點**　Web proxy、登入／入口路由、request locale、HTML lang、入口頁字典、Core 的 `pick-locale.ts`、`locale-overlay.ts` 與 `zh-tw-glossary.json`、Views 的 `taiwan-locale-overlay.ts` 與 `locales/zh-tw/`、Mobile 的 `lib/i18n/resources.ts` 與 `locales/zh-tw/overlay.json`，以及桌面語系預期。合併時兩個中文語系目錄直接採用上游版本，其餘語系吸收上游新增 key、插值、複數規則及新語系，並保留繁中版功能新增的跨語系 key。文件站的臺灣用語內容位於 `/docs/zh`，入口頁的 `zh-Hant` 連結指向該處。
+- **merge 後驗證**　執行 `ZH_TW_REPORT=zh-tw-report.json pnpm check:zh-tw`，報告中的 `simplified` 與 `interpolation` 應為空，並逐項處理 `overlays` 列出的上游原文變更、已刪除的 key、與上游撞名的 key 及術語表改動。再執行 `pnpm --filter @multica/web exec vitest run lib/locale-routing.test.ts lib/landing-locale-path.test.ts lib/docs-href.test.ts proxy.test.ts`、`pnpm --filter @multica/views exec vitest run locales`、`pnpm --filter @multica/core exec vitest run i18n` 與 `pnpm --filter @multica/mobile exec vitest run lib/i18n`。在乾淨瀏覽器開首頁、登入頁及任務詳情，再選英文重載。核對預設繁中、`lang="zh-TW"`、英文偏好以及 PR、喚醒、時間軸和附件文案。
 - **相關單號**　HYCLV-64、HYCLV-202、HYC-404、HYC-410。
 
 ## 2. 中文文件與產品支援入口
@@ -216,22 +215,32 @@
 <a name="files-01"></a>
 
 <details>
-<summary>1. 語系與預設語言（108 個檔案，7 筆提交）</summary>
+<summary>1. 語系與預設語言（89 個檔案，7 筆提交）</summary>
 
 **zh-tw 專屬檔案**
 
 ```text
-apps/mobile/locales/zh-TW-overrides.json
+apps/mobile/locales/zh-tw/overlay.json
 packages/core/i18n/locale-overlay.test.ts
 packages/core/i18n/locale-overlay.ts
 packages/core/i18n/zh-tw-glossary.json
 packages/views/locales/taiwan-locale-overlay.ts
-packages/views/locales/zh-TW-overrides.json
+packages/views/locales/zh-tw/additions.json
+packages/views/locales/zh-tw/additions.zh-Hans.json
+packages/views/locales/zh-tw/overrides.json
 ```
 
 **改到上游檔案的地方**
 
 ```text
+packages/core/i18n/pick-locale.ts
+packages/core/i18n/pick-locale.test.ts
+packages/core/i18n/user-locale-sync.tsx
+packages/core/i18n/user-locale-sync.test.tsx
+packages/views/locales/copy-hygiene.test.ts
+apps/mobile/lib/i18n/resources.test.ts
+apps/web/lib/docs-href.ts
+apps/web/lib/docs-href.test.ts
 apps/desktop/src/renderer/src/components/daemon-localization.test.tsx
 apps/mobile/lib/chat-session-title.test.ts
 apps/mobile/lib/dispatch-reason.test.ts
@@ -303,37 +312,7 @@ packages/views/locales/ru/chat.json
 packages/views/locales/ru/issues.json
 packages/views/locales/ru/settings.json
 packages/views/locales/zh-Hans.ts
-packages/views/locales/zh-Hans/agents.json
-packages/views/locales/zh-Hans/auth.json
-packages/views/locales/zh-Hans/autopilots.json
-packages/views/locales/zh-Hans/billing.json
-packages/views/locales/zh-Hans/chat.json
-packages/views/locales/zh-Hans/common.json
-packages/views/locales/zh-Hans/docs.json
-packages/views/locales/zh-Hans/editor.json
-packages/views/locales/zh-Hans/inbox.json
-packages/views/locales/zh-Hans/invite.json
-packages/views/locales/zh-Hans/issues.json
-packages/views/locales/zh-Hans/labels.json
-packages/views/locales/zh-Hans/layout.json
-packages/views/locales/zh-Hans/members.json
-packages/views/locales/zh-Hans/modals.json
-packages/views/locales/zh-Hans/my-issues.json
-packages/views/locales/zh-Hans/onboarding.json
-packages/views/locales/zh-Hans/projects.json
-packages/views/locales/zh-Hans/runtimes.json
-packages/views/locales/zh-Hans/search.json
-packages/views/locales/zh-Hans/settings.json
-packages/views/locales/zh-Hans/skills.json
-packages/views/locales/zh-Hans/squads.json
-packages/views/locales/zh-Hans/ui.json
-packages/views/locales/zh-Hans/usage.json
-packages/views/locales/zh-Hans/workspace.json
 packages/views/locales/zh-Hant.ts
-packages/views/locales/zh-Hant/agents.json
-packages/views/locales/zh-Hant/chat.json
-packages/views/locales/zh-Hant/issues.json
-packages/views/locales/zh-Hant/settings.json
 packages/views/whats-new/releases.ts
 packages/views/whats-new/whats-new-menu-panel.test.tsx
 ```

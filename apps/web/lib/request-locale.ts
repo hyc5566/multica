@@ -1,6 +1,6 @@
 import { cache } from "react";
 import { cookies, headers } from "next/headers";
-import { LOCALE_COOKIE, type SupportedLocale } from "@multica/core/i18n";
+import { LOCALE_COOKIE, matchLocale, type SupportedLocale } from "@multica/core/i18n";
 import {
   isSupportedLocale,
   MULTICA_LOCALE_HEADER,
@@ -11,7 +11,7 @@ export const getRequestLocale = cache(
   async (): Promise<SupportedLocale> => {
     const headerList = await headers();
     const headerLocale = headerList.get(MULTICA_LOCALE_HEADER);
-    if (isSupportedLocale(headerLocale)) return headerLocale;
+    if (isSupportedLocale(headerLocale)) return matchLocale([headerLocale]);
 
     const cookieStore = await cookies();
     return resolveLocaleFromSignals({

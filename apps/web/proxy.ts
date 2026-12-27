@@ -75,8 +75,8 @@ function routeLandingLocale(
   // The Taiwan edition defaults to Traditional Chinese. Explicit saved
   // preferences still use the upstream language-specific landing URLs.
   const cookie = req.cookies.get(LOCALE_COOKIE)?.value ?? null;
-  if (!isSupportedLocale(cookie)) return nextWithLocale(req, "zh-Hans");
-  const chosen = isSupportedLocale(cookie) ? landingPathLocale(cookie) : "en";
+  if (!isSupportedLocale(cookie)) return nextWithLocale(req, "zh-Hant");
+  const chosen = landingPathLocale(cookie);
   if (chosen !== "en") {
     const url = req.nextUrl.clone();
     url.pathname = localizeHref(chosen, pathname);

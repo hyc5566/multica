@@ -174,7 +174,7 @@ function renderChip(
     issueId?: string;
     onJumpToRun?: (taskId: string) => void;
     handoffRound?: { agentId: string; round: number } | null;
-    locale?: "en" | "zh-Hans";
+    locale?: "en" | "zh-Hant";
     qc?: QueryClient;
   } = {},
 ) {
@@ -323,7 +323,7 @@ describe("IssueAgentHeaderChip", () => {
     ];
 
     renderChip({
-      locale: "zh-Hans",
+      locale: "zh-Hant",
       handoffRound: { agentId: "agent-1", round: 2 },
     });
 
@@ -463,7 +463,7 @@ describe("IssueAgentHeaderChip", () => {
   it("uses the requested Chinese single-agent copy", () => {
     mockState.tasks = [makeTask({})];
 
-    renderChip({ locale: "zh-Hans" });
+    renderChip({ locale: "zh-Hant" });
 
     expect(screen.getByText("Walt 在工作")).toBeInTheDocument();
   });
@@ -548,7 +548,7 @@ describe("IssueAgentHeaderChip", () => {
       makeTask({ id: "task-2", agent_id: "agent-2", squad_id: "squad-1", is_leader_task: false }),
     ];
 
-    renderChip({ locale: "zh-Hans" });
+    renderChip({ locale: "zh-Hant" });
 
     expect(screen.getByRole("button", { name: "JSquad 在工作" })).toBeInTheDocument();
     expect(screen.getAllByTestId("active-task-row")).toHaveLength(2);

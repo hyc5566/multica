@@ -128,15 +128,17 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { I18nProvider } from "@multica/core/i18n/react";
 import enCommon from "../../locales/en/common.json";
 import enAgents from "../../locales/en/agents.json";
-import zhAgents from "../../locales/zh-Hans/agents.json";
+import zhHant from "../../locales/zh-Hant";
+
+const zhAgents = zhHant.agents as typeof enAgents;
 import type { Agent, AgentRuntime, RuntimeProviderUsage } from "@multica/core/types";
 
-const resources = { en: { common: enCommon, agents: enAgents }, "zh-Hans": { common: enCommon, agents: zhAgents } };
+const resources = { en: { common: enCommon, agents: enAgents }, "zh-Hant": { common: enCommon, agents: zhAgents } };
 const agent = { id: "agent-1", model: "gpt-6-astra" } as Agent;
 const runtime = { id: "rt-1", provider: "codex", status: "online" } as AgentRuntime;
 let client: QueryClient;
 let snapshot: RuntimeProviderUsage;
-function mountSummary(provider = "codex", model = agent.model, locale: "en" | "zh-Hans" = "en") {
+function mountSummary(provider = "codex", model = agent.model, locale: "en" | "zh-Hant" = "en") {
   client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   return render(<QueryClientProvider client={client}><I18nProvider locale={locale} resources={resources}>
     <AgentUsageSummary agent={{ ...agent, model }} runtime={{ ...runtime, provider }} />
@@ -227,17 +229,17 @@ describe("AgentUsageSummary cooldown", () => {
 
 // Pool classification and missing-window matrices live in antigravity-usage.test.ts.
 describe("AgentUsageSummary Antigravity", () => {
-  it("renders Google and third-party shared pools, actual windows and Taiwan copy", async () => {
+  it("renders Google and third-party shared pools, actual windows in the Traditional Chinese UI", async () => {
     snapshot = { ...snapshot, provider: "antigravity", windows: [
       { ...codexWindows[0]!, id: "gemini-5h", group: "Gemini Models", used_percent: 26, remaining_percent: 74 },
       { ...codexWindows[1]!, id: "gemini-weekly", group: "Gemini Models", used_percent: 9, remaining_percent: 91 },
       { ...codexWindows[0]!, id: "3p-5h", group: "Claude and GPT models", used_percent: 0, remaining_percent: 100 },
       { ...codexWindows[1]!, id: "3p-weekly", group: "Claude and GPT models", used_percent: 2, remaining_percent: 98 },
     ] };
-    mountSummary("antigravity", "claude-sonnet-4-6", "zh-Hans");
-    await screen.findByText("已用 26%");
-    expect(screen.getByText("剩餘 74%")).toBeInTheDocument();
-    expect(screen.getByText("已用 0%")).toBeInTheDocument();
+    mountSummary("antigravity", "claude-sonnet-4-6", "zh-Hant");
+    await screen.findByText(zhAgents.detail.usage.used.replace("{{value}}", "26"));
+    expect(screen.getByText(zhAgents.detail.usage.remaining.replace("{{value}}", "74"))).toBeInTheDocument();
+    expect(screen.getByText(zhAgents.detail.usage.used.replace("{{value}}", "0"))).toBeInTheDocument();
     expect(screen.getAllByText(zhAgents.detail.usage.antigravity_google)).toHaveLength(2);
     expect(screen.getAllByText(zhAgents.detail.usage.window_weekly)).toHaveLength(2);
     expect(screen.getAllByText(zhAgents.detail.usage.antigravity_third_party)).toHaveLength(2);

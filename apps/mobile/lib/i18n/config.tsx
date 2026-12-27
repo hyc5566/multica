@@ -15,7 +15,7 @@ import type { SupportedLocale } from "./types";
 import "./resources-types";
 
 const LOCALE_STORAGE_KEY = "mobile.locale_preference";
-const DEFAULT_LOCALE: SupportedLocale = "en";
+const DEFAULT_LOCALE: SupportedLocale = "zh-Hant";
 const SYSTEM_LOCALE = matchSupportedLocale(systemLocaleCandidates());
 
 export type LocalePreference = SupportedLocale | "system";
@@ -33,16 +33,8 @@ function systemLocaleCandidates(): string[] {
 
 function matchSupportedLocale(candidates: string[]): SupportedLocale {
   for (const candidate of candidates) {
-    if (!candidate) continue;
-    const lowered = candidate.toLowerCase();
-    if (
-      lowered.startsWith("zh-hant") ||
-      ["zh-tw", "zh-hk", "zh-mo"].includes(lowered)
-    ) {
-      return "zh-Hant";
-    }
-    if (lowered.startsWith("zh")) return "zh-Hans";
-    if (lowered.startsWith("en")) return "en";
+    if (/^zh($|-)/i.test(candidate)) return "zh-Hant";
+    if (/^en($|-)/i.test(candidate)) return "en";
   }
   return DEFAULT_LOCALE;
 }
@@ -78,10 +70,11 @@ export function MobileI18nProvider({ children }: { children: ReactNode }) {
         ) {
           return;
         }
-        setPreferenceState(stored);
-        if (stored !== "system") {
-          setPreferenceState(stored);
-          void i18n.changeLanguage(stored);
+        // Taiwan edition: a saved zh-Hans preference maps to zh-Hant.
+        const preference = stored === "zh-Hans" ? "zh-Hant" : stored;
+        setPreferenceState(preference);
+        if (preference !== "system") {
+          void i18n.changeLanguage(preference);
         }
       })
       .catch(() => {

@@ -43,7 +43,7 @@ vi.mock("../../common/actor-avatar", () => ({ ActorAvatar: () => <span /> }));
 vi.mock("../../common/use-viewing-timezone", () => ({ useViewingTimezone: () => "Asia/Shanghai" }));
 
 async function renderForm(defaultAgentId = "emacs") {
-  renderWithI18n(<WakeupCreate workspaceId="ws" issueId="issue" defaultAgentId={defaultAgentId} />, { locale: "zh-Hans" });
+  renderWithI18n(<WakeupCreate workspaceId="ws" issueId="issue" defaultAgentId={defaultAgentId} />, { locale: "zh-Hant" });
   fireEvent.click(screen.getByRole("button", { name: "新增喚醒" }));
   await screen.findByRole("form", { name: "新增喚醒" });
 }
@@ -67,7 +67,7 @@ describe("WakeupCreate", () => {
     const onOpenChange = vi.fn();
     renderWithI18n(
       <WakeupCreate workspaceId="ws" issueId="issue" defaultAgentId="emacs" defaultOpen onOpenChange={onOpenChange} />,
-      { locale: "zh-Hans" },
+      { locale: "zh-Hant" },
     );
     const form = await screen.findByRole("form", { name: "新增喚醒" });
     fireEvent.keyDown(form, { key: "Escape" });
@@ -78,7 +78,7 @@ describe("WakeupCreate", () => {
     const view = (defaultOpen: boolean) => (
       <WakeupCreate workspaceId="ws" issueId="issue" defaultAgentId="emacs" defaultOpen={defaultOpen} />
     );
-    const { rerender } = renderWithI18n(view(true), { locale: "zh-Hans" });
+    const { rerender } = renderWithI18n(view(true), { locale: "zh-Hant" });
     fireEvent.keyDown(await screen.findByRole("form", { name: "新增喚醒" }), { key: "Escape" });
     await waitFor(() => expect(screen.queryByRole("form", { name: "新增喚醒" })).not.toBeInTheDocument());
     rerender(view(false));

@@ -63,7 +63,7 @@ describe("SystemWakeupChips", () => {
 
   it("names who is woken and keeps the rule's detail in its popover", async () => {
     rules = [childDone({ staged: true, stage: 1 })];
-    renderWithI18n(<SystemWakeupChips workspaceId="ws" issueId="issue" />, { locale: "zh-Hans" });
+    renderWithI18n(<SystemWakeupChips workspaceId="ws" issueId="issue" />, { locale: "zh-Hant" });
     fireEvent.click(screen.getByRole("button", { name: "結束後喚醒 Emacs" }));
     expect(await screen.findByText("當第 1 階段的子任務全部結束時")).toBeVisible();
     expect(screen.getByText("系統")).toBeVisible();
@@ -75,12 +75,12 @@ describe("SystemWakeupChips", () => {
       timing: "delivered", total: 5, remaining: 2, undelivered: 1, not_started: 1, waiting: ["MUL-1", "MUL-2"],
       waiting_on: [{ identifier: "MUL-1", reason: "running" }, { identifier: "MUL-2", reason: "" }],
     })];
-    renderWithI18n(<SystemWakeupChips workspaceId="ws" issueId="issue" />, { locale: "zh-Hans" });
+    renderWithI18n(<SystemWakeupChips workspaceId="ws" issueId="issue" />, { locale: "zh-Hant" });
     fireEvent.click(screen.getByRole("button", { name: "交付後喚醒 Emacs" }));
     expect(await screen.findByText("當子任務全部交付時")).toBeVisible();
-    expect(screen.getByText("2/5 已交付 · 1 個停止但尚未交付 · 還差 MUL-1（執行中）, MUL-2 · 1 個未開始")).toBeVisible();
+    expect(screen.getByText("2/5 已交付 · 1 個停下但沒交付 · 還差 MUL-1（執行中）, MUL-2 · 1 個未開始")).toBeVisible();
     expect(screen.getByRole("combobox", { name: "什麼時候喚醒" })).toHaveTextContent("全部交付後");
-    expect(screen.getByText(/工作區預設值：全部關閉後。/)).toBeVisible();
+    expect(screen.getByText(/工作區預設：全部關閉後。/)).toBeVisible();
   });
 
   it("switches this issue to waking on delivery", async () => {

@@ -56,4 +56,4 @@ const resources: LocaleResources = {
   billing: zhHansBilling,
 };
 
-export default applyTaiwanLocaleOverlay("zh-Hans", resources);
+export default applyTaiwanLocaleOverlay("zh-Hans", resources).resources;

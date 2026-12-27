@@ -26,7 +26,7 @@ describe("landing locale paths", () => {
   });
 
   it("splits prefixed marketing URLs", () => {
-    expect(splitLandingLocale("/zh")).toEqual({ locale: "zh-Hans", path: "/" });
+    expect(splitLandingLocale("/zh")).toEqual({ locale: "zh-Hant", path: "/" });
     expect(splitLandingLocale("/ko/download")).toEqual({ locale: "ko", path: "/download" });
     expect(splitLandingLocale("/ja/usecases/auto-data-analysis")).toEqual({
       locale: "ja",
@@ -43,14 +43,15 @@ describe("landing locale paths", () => {
   });
 
   it("maps locales onto the languages the site has", () => {
-    expect(landingPathLocale("zh-Hant")).toBe("zh-Hans");
+    expect(landingPathLocale("zh-Hant")).toBe("zh-Hant");
+    expect(landingPathLocale("zh-Hans")).toBe("zh-Hant");
     expect(landingPathLocale("fr")).toBe("en");
     expect(landingPathLocale("ja")).toBe("ja");
   });
 
   it("prefixes marketing links only", () => {
-    expect(localizeHref("zh-Hans", "/")).toBe("/zh");
-    expect(localizeHref("zh-Hans", "/download?started=mac#top")).toBe("/zh/download?started=mac#top");
+    expect(localizeHref("zh-Hant", "/")).toBe("/zh");
+    expect(localizeHref("zh-Hant", "/download?started=mac#top")).toBe("/zh/download?started=mac#top");
     expect(localizeHref("ko", "/usecases/x")).toBe("/ko/usecases/x");
     expect(localizeHref("ja", "/login")).toBe("/login");
     expect(localizeHref("ja", "/docs/ja")).toBe("/docs/ja");

@@ -12,7 +12,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import agents from "../../locales/en/agents.json";
 import common from "../../locales/en/common.json";
 import projects from "../../locales/en/projects.json";
-import zhHans from "../../locales/zh-Hans";
+import zhHant from "../../locales/zh-Hant";
 import {
   IssuePeekActionsContext,
   IssuePeekPreferPlainClickContext,
@@ -146,7 +146,7 @@ function renderPill(
     visible?: boolean;
     peek?: IssuePeekActions | null;
     preferPlainClick?: boolean;
-    locale?: "en" | "zh-Hans";
+    locale?: "en" | "zh-Hant";
   } = {},
 ) {
   const {
@@ -176,7 +176,7 @@ function renderPill(
         locale={locale}
         resources={{
           en: { common, agents, projects },
-          "zh-Hans": zhHans,
+          "zh-Hant": zhHant,
         }}
       >
         {content}
@@ -555,7 +555,7 @@ describe("ProjectRunningAgentsPill", () => {
     expect(screen.getAllByTestId("project-running-agent-row-issue-1")).toHaveLength(2);
   });
 
-  it("counts 3 unique issues when two agents run three issues (including overlap) and renders localized zh-Hans copy", async () => {
+  it("counts 3 unique issues when two agents run three issues (including overlap) and renders localized zh-Hant copy", async () => {
     const qc = makeClient();
     qc.setQueryData(
       workspaceWorkingAgentsKeys.list("ws-1", "issue", undefined, undefined, "proj-1"),
@@ -606,7 +606,7 @@ describe("ProjectRunningAgentsPill", () => {
 
     unmount();
 
-    renderPill(qc, { locale: "zh-Hans" });
+    renderPill(qc, { locale: "zh-Hant" });
 
     expect(screen.getByTestId("project-running-agents-trigger")).toHaveTextContent(
       "3 個任務執行中",
@@ -614,7 +614,7 @@ describe("ProjectRunningAgentsPill", () => {
     fireEvent.click(screen.getByTestId("project-running-agents-trigger"));
 
     const zhPopover = await screen.findByTestId("project-running-agents-popover");
-    expect(zhPopover).toHaveTextContent("此專案執行中的任務");
+    expect(zhPopover).toHaveTextContent("目前專案執行中");
     expect(zhPopover).toHaveTextContent("2 個 Agent");
   });
 });

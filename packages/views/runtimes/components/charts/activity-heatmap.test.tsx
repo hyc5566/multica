@@ -68,13 +68,12 @@ describe("ActivityHeatmap localization", () => {
   it("renders chart chrome, dates, and tooltips in the selected locale", () => {
     const { container } = renderWithI18n(
       <ActivityHeatmap usage={USAGE} tz="Asia/Shanghai" />,
-      { locale: "zh-Hans" },
+      { locale: "zh-Hant" },
     );
 
     expect(statValue("最活躍日期")).toContain("8月12日");
-    // Date parts come from Intl under the retained zh-Hans compatibility key.
-    expect(statValue("最活躍星期")).toContain("周三");
-    expect(statValue("最不活躍星期")).toContain("周二");
+    expect(statValue("最活躍星期")).toContain("週三");
+    expect(statValue("最不活躍星期")).toContain("週二");
     expect(screen.getByText(/天總計$/)).toBeTruthy();
     expect(screen.queryByText("Busiest day")).toBeNull();
 
@@ -83,8 +82,8 @@ describe("ActivityHeatmap localization", () => {
       container.querySelectorAll("svg text"),
       (node) => node.textContent,
     );
-    expect(rowLabels).toEqual(expect.arrayContaining(["周一", "周三", "周五"]));
-    expect(rowLabels).not.toContain("周二");
+    expect(rowLabels).toEqual(expect.arrayContaining(["週一", "週三", "週五"]));
+    expect(rowLabels).not.toContain("週二");
 
     const titles = Array.from(container.querySelectorAll("title"), (title) =>
       title.textContent?.trim(),

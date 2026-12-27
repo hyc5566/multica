@@ -587,11 +587,7 @@ export default function App() {
   useEffect(() => {
     return window.desktopAPI.onSystemLocaleChanged((nextSystemLocale) => {
       if (localeAdapter.getUserChoice()) return;
-      const next = pickLocale({
-        ...localeAdapter,
-        getSystemPreferences: () =>
-          nextSystemLocale ? [nextSystemLocale] : [],
-      });
+      const next = pickLocale(createDesktopLocaleAdapter(nextSystemLocale));
       if (next === locale) return;
       localeAdapter.persist(next);
       window.location.reload();

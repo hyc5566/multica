@@ -4,7 +4,7 @@ export { docsHrefForLocale } from "@/lib/docs-href";
 export type Locale = SupportedLocale;
 export type LandingDictionaryLocale = "en" | "zh" | "ko" | "ja";
 
-export const locales: Locale[] = ["en", "zh-Hans", "ko", "ja"];
+export const locales: Locale[] = ["en", "zh-Hant", "ko", "ja"];
 
 export const localeLabels: Record<Locale, string> = {
   en: "English",

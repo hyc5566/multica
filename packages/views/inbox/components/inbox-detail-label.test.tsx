@@ -2,8 +2,10 @@ import { render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { InboxItem } from "@multica/core/types";
 import en from "../../locales/en/inbox.json";
-import zhHansIssues from "../../locales/zh-Hans/issues.json";
 import { InboxDetailLabel } from "./inbox-detail-label";
+import zhHant from "../../locales/zh-Hant";
+
+const zhHantIssues = zhHant["issues"];
 
 vi.mock("../../issues/components/status-icon", () => ({ StatusIcon: () => null }));
 vi.mock("../../issues/components/priority-icon", () => ({ PriorityIcon: () => null }));
@@ -42,10 +44,10 @@ vi.mock("../../issues/utils/status-label", () => ({
 // test fails if the unconfirmed case is ever re-pointed at a label that
 // carries failure wording.
 vi.mock("../../i18n", () => ({
-  useLocale: () => "zh-Hans",
+  useLocale: () => "zh-Hant",
   useT: (namespace: string) => ({
     t: (accessor: (dict: unknown) => string, params?: Record<string, string>) => {
-      const template = accessor(namespace === "issues" ? zhHansIssues : en);
+      const template = accessor(namespace === "issues" ? zhHantIssues : en);
       if (!params) return template;
       return template.replace(/\{\{(\w+)\}\}/g, (_, key: string) => params[key] ?? "");
     },

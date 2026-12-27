@@ -81,12 +81,12 @@ import { ApiError } from "@multica/core/api";
 import { I18nProvider } from "@multica/core/i18n/react";
 import enCommon from "../locales/en/common.json";
 import enInvite from "../locales/en/invite.json";
-import zhHans from "../locales/zh-Hans";
+import zhHant from "../locales/zh-Hant";
 import { InvitationsPage, type InvitationsPageProps } from "./invitations-page";
 
-const TEST_RESOURCES = { en: { common: enCommon, invite: enInvite }, "zh-Hans": zhHans };
+const TEST_RESOURCES = { en: { common: enCommon, invite: enInvite }, "zh-Hant": zhHant };
 
-function renderPage(props: InvitationsPageProps = {}, locale: "en" | "zh-Hans" = "en") {
+function renderPage(props: InvitationsPageProps = {}, locale: "en" | "zh-Hant" = "en") {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <I18nProvider locale={locale} resources={TEST_RESOURCES}>
@@ -269,7 +269,7 @@ describe("InvitationsPage", () => {
     acceptInvitation.mockRejectedValue(
       new ApiError("server fallback", 403, "Forbidden", { code: "feature_locked", feature: "guests" }),
     );
-    renderPage({}, "zh-Hans");
+    renderPage({}, "zh-Hant");
     await screen.findByText("Alice 邀請你以訪客身分加入");
     fireEvent.click(within(row("Acme")).getByRole("button", { name: "加入" }));
 

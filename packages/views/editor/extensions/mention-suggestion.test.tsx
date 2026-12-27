@@ -16,7 +16,7 @@ import enAuth from "../../locales/en/auth.json";
 import enSettings from "../../locales/en/settings.json";
 import enEditor from "../../locales/en/editor.json";
 import enIssues from "../../locales/en/issues.json";
-import zhHans from "../../locales/zh-Hans";
+import zhHant from "../../locales/zh-Hant";
 
 const TEST_RESOURCES = {
   en: {
@@ -26,7 +26,7 @@ const TEST_RESOURCES = {
     editor: enEditor,
     issues: enIssues,
   },
-  "zh-Hans": zhHans,
+  "zh-Hant": zhHant,
 };
 
 function I18nWrapper({ children }: { children: ReactNode }) {
@@ -39,7 +39,7 @@ function I18nWrapper({ children }: { children: ReactNode }) {
 
 function ZhI18nWrapper({ children }: { children: ReactNode }) {
   return (
-    <I18nProvider locale="zh-Hans" resources={TEST_RESOURCES}>
+    <I18nProvider locale="zh-Hant" resources={TEST_RESOURCES}>
       {children}
     </I18nProvider>
   );
@@ -101,6 +101,7 @@ import {
   type MentionItem,
 } from "./mention-suggestion";
 import { recordMentionUsage } from "./mention-recency";
+
 
 function fakeQc(data: {
   members?: Array<{ user_id: string; name: string; role?: string }>;

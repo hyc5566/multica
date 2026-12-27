@@ -116,7 +116,7 @@ describe("RelativeTime", () => {
   it("uses the UI language for labels", () => {
     vi.useFakeTimers();
     vi.setSystemTime(NOW);
-    renderWithI18n(<RelativeTime value={ago(3 * HOUR)} />, { locale: "zh-Hans" });
+    renderWithI18n(<RelativeTime value={ago(3 * HOUR)} />, { locale: "zh-Hant" });
     expect(screen.getByText("3 小時前")).toBeTruthy();
   });
 

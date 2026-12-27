@@ -27,7 +27,7 @@ function loadLocale(locale: SupportedLocale): LocaleResources {
       JSON.parse(readFileSync(join(localesDir, locale, filename), "utf8")),
     ]));
     if (locale === "zh-Hans" || locale === "zh-Hant") {
-      resources = applyTaiwanLocaleOverlay(locale, resources);
+      resources = applyTaiwanLocaleOverlay(locale, resources).resources;
     }
     localeCache.set(locale, resources);
   }

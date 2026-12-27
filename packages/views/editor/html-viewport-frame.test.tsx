@@ -209,7 +209,7 @@ describe("HtmlViewportFrame", () => {
 
   it("localizes the scale", () => {
     renderWithI18n(<HtmlViewportFrame viewport="desktop">{frame}</HtmlViewportFrame>, {
-      locale: "zh-Hans",
+      locale: "zh-Hant",
     });
     expect(screen.getByText(/縮放/)).toHaveTextContent("1440 × 1047 · 縮放 76%");
   });

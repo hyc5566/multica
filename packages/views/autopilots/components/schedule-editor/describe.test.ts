@@ -4,10 +4,11 @@ import { describe, expect, it } from "vitest";
 import type { TFunction } from "i18next";
 import { createI18n } from "@multica/core/i18n/react";
 import enAutopilots from "../../../locales/en/autopilots.json";
-import zhHans from "../../../locales/zh-Hans";
+import zhHant from "../../../locales/zh-Hant";
 import { describeSchedule, describeScheduleCompact } from "./describe";
 import { parseCron } from "./cron-mapping";
 import { getDefaultScheduleConfig } from "./model";
+
 
 // The description is the editor's plain-language readback of the structured
 // model. Advanced-only expressions have no structured model to describe, so
@@ -16,7 +17,7 @@ import { getDefaultScheduleConfig } from "./model";
 const TZ = "UTC";
 
 function fixedT(
-  locale: "en" | "zh-Hans",
+  locale: "en" | "zh-Hant",
   resources: Record<string, unknown>,
 ): TFunction<"autopilots"> {
   const i18n = createI18n(locale, { [locale]: { autopilots: resources } });
@@ -56,8 +57,8 @@ describe("describeSchedule (en)", () => {
   });
 });
 
-describe("describeSchedule (zh-Hans)", () => {
-  const t = fixedT("zh-Hans", zhHans.autopilots!);
+describe("describeSchedule (zh-Hant)", () => {
+  const t = fixedT("zh-Hant", zhHant.autopilots!);
   const describeExpr = (expr: string) => describeSchedule(t, parseCron(expr, TZ));
 
   it.each([
@@ -72,7 +73,7 @@ describe("describeSchedule (zh-Hans)", () => {
 
 describe("describeScheduleCompact", () => {
   const en = fixedT("en", enAutopilots);
-  const zh = fixedT("zh-Hans", zhHans.autopilots!);
+  const zh = fixedT("zh-Hant", zhHant.autopilots!);
 
   // One line of a list row: days lead, and what every schedule has is left out.
   it.each([

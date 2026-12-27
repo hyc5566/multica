@@ -9,7 +9,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "@multica/core/i18n/react";
 import type { Issue, IssueSourceContext, SourceContextCommentSnapshot } from "@multica/core/types";
 import enIssues from "../../locales/en/issues.json";
-import zhHansIssues from "../../locales/zh-Hans/issues.json";
 
 const navigationPush = vi.hoisted(() => vi.fn());
 vi.mock("@multica/core/hooks", () => ({ useWorkspaceId: () => "ws-1" }));
@@ -29,6 +28,9 @@ vi.mock("../../editor", () => ({
 }));
 
 import { SourceContextBadge } from "./source-context-viewer";
+import zhHant from "../../locales/zh-Hant";
+
+const zhHantIssues = zhHant["issues"];
 
 const baseContext: IssueSourceContext = {
   id: "context-1",
@@ -328,7 +330,7 @@ describe("SourceContextBadge", () => {
     };
     const refetchIssue = vi.fn().mockResolvedValue({ source_context: changed } as Issue);
     render(
-      <I18nProvider locale="zh-Hans" resources={{ "zh-Hans": { issues: zhHansIssues } }}>
+      <I18nProvider locale="zh-Hant" resources={{ "zh-Hant": { issues: zhHantIssues } }}>
         <SourceContextBadge context={changed} refetchIssue={refetchIssue} />
       </I18nProvider>,
     );
