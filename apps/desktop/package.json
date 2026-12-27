@@ -1,7 +1,7 @@
 {
   "name": "@multica/desktop",
   "productName": "Multica",
-  "version": "0.17.4-zh-tw.1+up.62f5ebd",
+  "version": "0.17.4-zh-tw.2+up.62f5ebd",
   "private": true,
   "description": "Multica Desktop — native desktop client for Multica.",
   "homepage": "https://multica.ai",
