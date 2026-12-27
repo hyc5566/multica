@@ -213,11 +213,11 @@
   },
   "settings:desktop.storage.cleanup_title": {
     "upstream": "清理本地存储空间？",
-    "translation": "清理本地儲存空間？"
+    "translation": "清理本機儲存空間？"
   },
   "settings:desktop.storage.delete_desc": {
     "upstream": "将删除该本地工作区目录，预计释放约 {{size}}。",
-    "translation": "將刪除此本地工作區目錄，預計釋放約 {{size}}。"
+    "translation": "將刪除此本機工作區目錄，預計釋放約 {{size}}。"
   },
   "settings:desktop.storage.delete_dirty_warning": {
     "upstream": "该工作区存在未提交或未推送的改动，删除后无法恢复。",
@@ -229,11 +229,11 @@
   },
   "settings:desktop.storage.empty_desc": {
     "upstream": "本设备创建的本地任务目录将显示在这里。",
-    "translation": "本裝置建立的本地任務目錄會顯示在這裡。"
+    "translation": "本裝置建立的本機任務目錄會顯示在這裡。"
   },
   "settings:desktop.storage.empty_title": {
     "upstream": "暂无本地工作区",
-    "translation": "暫無本地工作區"
+    "translation": "暫無本機工作區"
   },
   "settings:desktop.storage.legend_in_use": {
     "upstream": "使用中与缓存 {{size}}",
@@ -253,7 +253,7 @@
   },
   "settings:desktop.storage.offline_notice": {
     "upstream": "本地守护进程未运行，启动后可执行清理。",
-    "translation": "本地守護程序未執行，啟動後即可清理。"
+    "translation": "本機守護程式未執行，啟動後即可清理。"
   },
   "settings:desktop.storage.reclaimable_summary": {
     "upstream": "可安全释放 {{size}}，不影响进行中的任务或未提交代码",
