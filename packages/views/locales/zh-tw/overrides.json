@@ -191,6 +191,90 @@
     "upstream": "另有 {{count}} 條\"{{message}}\"——點選展開",
     "translation": "另有 {{count}} 條「{{message}}」——點選展開"
   },
+  "settings:desktop.storage.action_reveal": {
+    "upstream": "在文件管理器中显示",
+    "translation": "在檔案管理員中顯示"
+  },
+  "settings:desktop.storage.active_now": {
+    "upstream": "刚刚活跃",
+    "translation": "剛剛活躍"
+  },
+  "settings:desktop.storage.auto_limit": {
+    "upstream": "自动清理上限 {{quota}}",
+    "translation": "自動清理上限 {{quota}}"
+  },
+  "settings:desktop.storage.cleanup_desc": {
+    "upstream": "将清理已完成任务的缓存与闲置目录，预计释放约 {{size}}，不影响进行中的任务或未提交代码。",
+    "translation": "將清理已完成任務的快取與閒置目錄，預計釋放約 {{size}}，不影響進行中的任務或未提交的程式碼。"
+  },
+  "settings:desktop.storage.cleanup_empty": {
+    "upstream": "当前没有可安全清理的内容。",
+    "translation": "目前沒有可安全清理的內容。"
+  },
+  "settings:desktop.storage.cleanup_title": {
+    "upstream": "清理本地存储空间？",
+    "translation": "清理本地儲存空間？"
+  },
+  "settings:desktop.storage.delete_desc": {
+    "upstream": "将删除该本地工作区目录，预计释放约 {{size}}。",
+    "translation": "將刪除此本地工作區目錄，預計釋放約 {{size}}。"
+  },
+  "settings:desktop.storage.delete_dirty_warning": {
+    "upstream": "该工作区存在未提交或未推送的改动，删除后无法恢复。",
+    "translation": "此工作區有未提交或未推送的變更，刪除後無法復原。"
+  },
+  "settings:desktop.storage.delete_title": {
+    "upstream": "删除 {{name}}？",
+    "translation": "刪除 {{name}}？"
+  },
+  "settings:desktop.storage.empty_desc": {
+    "upstream": "本设备创建的本地任务目录将显示在这里。",
+    "translation": "本裝置建立的本地任務目錄會顯示在這裡。"
+  },
+  "settings:desktop.storage.empty_title": {
+    "upstream": "暂无本地工作区",
+    "translation": "暫無本地工作區"
+  },
+  "settings:desktop.storage.legend_in_use": {
+    "upstream": "使用中与缓存 {{size}}",
+    "translation": "使用中與快取 {{size}}"
+  },
+  "settings:desktop.storage.load_failed": {
+    "upstream": "无法读取存储信息",
+    "translation": "無法讀取儲存空間資訊"
+  },
+  "settings:desktop.storage.loading": {
+    "upstream": "正在计算存储占用...",
+    "translation": "正在計算儲存空間佔用..."
+  },
+  "settings:desktop.storage.nothing_reclaimable": {
+    "upstream": "当前没有需要清理的闲置缓存",
+    "translation": "目前沒有需要清理的閒置快取"
+  },
+  "settings:desktop.storage.offline_notice": {
+    "upstream": "本地守护进程未运行，启动后可执行清理。",
+    "translation": "本地守護程序未執行，啟動後即可清理。"
+  },
+  "settings:desktop.storage.reclaimable_summary": {
+    "upstream": "可安全释放 {{size}}，不影响进行中的任务或未提交代码",
+    "translation": "可安全釋放 {{size}}，不影響進行中的任務或未提交的程式碼"
+  },
+  "settings:desktop.storage.retry": {
+    "upstream": "重试",
+    "translation": "重試"
+  },
+  "settings:desktop.storage.toast_clean_failed": {
+    "upstream": "清理失败：{{error}}",
+    "translation": "清理失敗：{{error}}"
+  },
+  "settings:desktop.storage.toast_cleaned": {
+    "upstream": "已清理 {{count}} 项，释放 {{size}}",
+    "translation": "已清理 {{count}} 項，釋放 {{size}}"
+  },
+  "settings:desktop.storage.toast_cleaned_partial": {
+    "upstream": "已清理 {{count}} 项并释放 {{size}}，另有 {{failed}} 项失败：{{error}}",
+    "translation": "已清理 {{count}} 項並釋放 {{size}}，另有 {{failed}} 項失敗：{{error}}"
+  },
   "settings:labels.delete_dialog.description_other": {
     "upstream": "確認刪除 \"{{name}}\"？它將從 {{count}} 個資源中移除。此操作無法撤銷。",
     "translation": "確認刪除「{{name}}」？它將從 {{count}} 個資源中移除。此操作無法撤銷。"
