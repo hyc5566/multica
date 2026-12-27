@@ -16,12 +16,15 @@ AGY_CLI_DISABLE_AUTO_UPDATE=true agy usage --output-format json
 | --- | --- | --- |
 | Agent 頁用量卡片 | `ProbeProviderUsage` | 五分鐘排程、手動更新 |
 | 任務額度 checkpoint | `ProbeProviderUsage` | 任務開始前、結束後 |
-| 底部列與 runtime 頁「Quota」（上游功能） | `ProbeRateLimits` | daemon 啟動後及每十分鐘 |
+| 側邊欄與 runtime 頁「Quota」（上游功能） | `ProbeRateLimits` | daemon 啟動後及每十分鐘 |
 
 兩個進入點都經過 `runAntigravityUsage`（`server/pkg/agent/antigravity_usage.go`），共用以下保護：
 
 - agy 低於 1.5.22 時不執行，因為舊版沒有唯讀的 `usage` 子指令。
-- 執行時設定 `AGY_CLI_DISABLE_AUTO_UPDATE=true`，並在空的暫存目錄執行。
+- 環境變數沿用上游的 `antigravityMissingDefaults`，和執行任務時一致，並在空的暫存目錄執行：
+  - `AGY_CLI_DISABLE_AUTO_UPDATE=true`：關閉自動更新。
+  - `AGY_CLI_FORCE_FILE_TOKEN_STORAGE=true`：只在 Linux 沒有可用 keyring、且有統一登入檔時設定，讓 agy 讀該檔。
+  - daemon 環境已有設定時，保留原值。
 - `--version` 最多 5 秒，`usage` 最多 25 秒，標準輸出最多 512 KiB。
 - 輸出顯示跑過模型（`num_turns`、`conversation_id`、`denied_actions`），或輸出過長而無法確認時，丟棄結果。
   卡片、checkpoint 與「Quota」都會停用這個指令，直到 daemon 重新啟動。
@@ -30,7 +33,7 @@ runtime 使用自訂 profile 時，執行該 profile 的 agy。找不到執行�
 
 ## 輸出格式
 
-agy 1.6.2 回傳兩個群組，各有兩個窗口：
+agy 1.6.2 與 1.6.4 都回傳兩個群組，各有兩個窗口：
 
 | 群組 | bucket ID | `window` |
 | --- | --- | --- |
@@ -79,7 +82,7 @@ MULTICA_RUN_REAL_AGENT_SMOKE=1 go test -tags agentintegration ./pkg/agent \
 
 ### 發版換機後
 
-執行 `agy usage --output-format json`，和畫面上的用量卡片、底部列「Quota」逐窗比對。看不到畫面時註明未核對，不用程式結果代替。
+執行 `agy usage --output-format json`，和畫面上的用量卡片、側邊欄「Quota」逐窗比對。看不到畫面時註明未核對，不用程式結果代替。
 
 ### 自動化測試
 
@@ -88,7 +91,7 @@ MULTICA_RUN_REAL_AGENT_SMOKE=1 go test -tags agentintegration ./pkg/agent \
 (cd server && go test ./internal/daemon -run 'Quota|RateLimit' -count=1)
 (cd server && go test ./internal/handler -run TaskQuota -count=1)   # 需要隔離的測試資料庫
 pnpm --filter @multica/views exec vitest run agents/components/agent-usage-summary.test.tsx \
-  agents/components/antigravity-usage.test.ts runtimes/components/bottom-bar-quota.test.tsx
+  agents/components/antigravity-usage.test.ts runtimes/components/runtime-quota-popover.test.tsx
 ```
 
 handler 測試連不到資料庫時會整包略過並顯示成功，要確認輸出裡真的有執行測試。

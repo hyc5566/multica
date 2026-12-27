@@ -9,6 +9,7 @@ import {
 import { I18nProvider } from "@multica/core/i18n/react";
 import type { ReactElement, ReactNode } from "react";
 import type { LocaleResources, SupportedLocale } from "@multica/core/i18n";
+import { applyTaiwanLocaleOverlay } from "../locales/taiwan-locale-overlay";
 
 // Load the requested locale and its English fallback synchronously so render
 // keeps Testing Library's API without importing every language into each file.
@@ -25,6 +26,9 @@ function loadLocale(locale: SupportedLocale): LocaleResources {
       filename.slice(0, -5),
       JSON.parse(readFileSync(join(localesDir, locale, filename), "utf8")),
     ]));
+    if (locale === "zh-Hans" || locale === "zh-Hant") {
+      resources = applyTaiwanLocaleOverlay(locale, resources);
+    }
     localeCache.set(locale, resources);
   }
   return resources;

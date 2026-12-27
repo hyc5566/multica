@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import type { TimelineEntry } from "@multica/core/types";
 
-import { formatActivity } from "./format-activity";
+import { formatActivity, formatWakeupActivityChip } from "./format-activity";
 import { i18n } from "./i18n/singleton";
 
 const noActor = () => "";
@@ -102,5 +102,84 @@ describe("formatActivity duplicate marks (MUL-7349)", () => {
     expect(
       formatActivity({ ...entry("wakeup_checkin", { note: "进度 85%" }), coalesced_count: 3 }, noActor),
     ).toBe("静默检查 3 次 · 最近一次：进度 85%");
+  });
+
+  it("formats wakeup_triggered and wakeup source chips across en and zh-Hans", async () => {
+    const actor = (_t: string | null | undefined, id: string | null | undefined) =>
+      id === "a1" ? "Lambda" : id === "u1" ? "Jiayuan" : "";
+    const statusWakeup = { id: "w1", kind: "event", mode: "continuous", event_types: ["issue.status_changed"], agent_id: "a1", created_by: "u1" };
+    const commentWakeup = { id: "w2", kind: "event", mode: "continuous", event_types: ["comment.created"], agent_id: "a1", created_by: "u1" };
+    const hourlyWakeup = { id: "w3", kind: "every", mode: "continuous", interval_seconds: 3600, agent_id: "a1", created_by: "u1" };
+
+    await i18n.changeLanguage("zh-Hans");
+    expect(formatActivity(entry("wakeup_triggered", { wakeup: statusWakeup }), actor))
+      .toBe("當此任務的狀態變化時，喚醒了 Lambda");
+    expect(formatActivity(entry("wakeup_triggered", { wakeup: commentWakeup }), actor))
+      .toBe("當此任務有新留言時，喚醒了 Lambda");
+    expect(formatActivity(entry("wakeup_triggered", { wakeup: statusWakeup, events: ["wakeup.manual"], actor_type: "member", actor_id: "u1" }), actor))
+      .toBe("Jiayuan 立即喚醒了 Lambda");
+    expect(formatWakeupActivityChip(entry("wakeup_checkin", { wakeup: statusWakeup, note: "无变化" }), actor))
+      .toBe("當此任務的狀態變化時");
+    expect(formatWakeupActivityChip(entry("wakeup_checkin", { wakeup: commentWakeup, note: "常规讨论" }), actor))
+      .toBe("當此任務有新留言時");
+    expect(formatWakeupActivityChip(entry("wakeup_checkin", { wakeup: hourlyWakeup, note: "运行中" }), actor))
+      .toBe("每小時");
+    expect(formatWakeupActivityChip(entry("wakeup_checkin", { wakeup: statusWakeup, note: "手动检查", triggered_by_type: "member", triggered_by_id: "u1" }), actor))
+      .toBe("Jiayuan 立即喚醒 · 當此任務的狀態變化時");
+
+    await i18n.changeLanguage("en");
+    expect(formatActivity(entry("wakeup_triggered", { wakeup: statusWakeup }), actor))
+      .toBe("When this issue's status changes · woke Lambda");
+    expect(formatWakeupActivityChip(entry("wakeup_checkin", { wakeup: commentWakeup, note: "chatter" }), actor))
+      .toBe("When this issue receives a new comment");
+    expect(formatWakeupActivityChip(entry("wakeup_checkin", { wakeup: statusWakeup, note: "clear", triggered_by_type: "member", triggered_by_id: "u1" }), actor))
+      .toBe("Jiayuan woke now · When this issue's status changes");
+  });
+
+  it("formats system wakeups (blockers_done and child_done) with exact outcomes across en, zh-Hans, and zh-Hant", async () => {
+    const actor = (_t: string | null | undefined, id: string | null | undefined) =>
+      id === "a1" ? "Lambda" : id === "u1" ? "Jiayuan" : "";
+
+    await i18n.changeLanguage("zh-Hans");
+    expect(formatActivity(entry("wakeup_triggered", { rule: "blockers_done", target_type: "agent", target_id: "a1", outcome: "woke" }), actor))
+      .toBe("等待的任務已結束，喚醒了 Lambda");
+    expect(formatActivity(entry("wakeup_triggered", { rule: "blockers_done", target_type: "member", target_id: "u1", outcome: "notified" }), actor))
+      .toBe("等待的任務已結束，已通知 Jiayuan");
+    expect(formatActivity(entry("wakeup_triggered", { rule: "blockers_done", outcome: "none" }), actor))
+      .toBe("等待的任務已結束");
+    expect(formatActivity(entry("wakeup_triggered", { rule: "child_done", stage: 1, total: 2, target_type: "member", target_id: "u1", outcome: "notified" }), actor))
+      .toBe("第 1 階段的 2 個子任務已全部結束，已通知 Jiayuan");
+    expect(formatActivity(entry("wakeup_triggered", { rule: "child_done", total: 1, outcome: "none" }), actor))
+      .toBe("子任務已結束");
+    expect(formatActivity(entry("wakeup_triggered", { rule: "child_done", total: 1, target_type: "agent", target_id: "a1", outcome: "none", reason: "project_access_blocked" }), actor))
+      .toBe("子任務已結束，因無專案存取權限未喚醒 Lambda");
+    expect(formatActivity(entry("wakeup_triggered", { rule: "child_done", timing: "delivered", total: 3, undelivered: 0, target_type: "agent", target_id: "a1", outcome: "woke" }), actor))
+      .toBe("3 個子任務已全部交付，喚醒了 Lambda");
+    expect(formatActivity(entry("wakeup_triggered", { rule: "child_done", timing: "delivered", total: 3, undelivered: 2, target_type: "agent", target_id: "a1", outcome: "woke" }), actor))
+      .toBe("3 個子任務已停下，其中 2 個沒有交付，喚醒了 Lambda");
+    expect(formatWakeupActivityChip(entry("wakeup_checkin", { wakeup: { id: "w-blk", kind: "event", condition: { type: "blockers_done" } }, note: "ok" }), actor))
+      .toBe("當等待的任務結束時");
+
+    await i18n.changeLanguage("zh-Hant");
+    expect(formatActivity(entry("wakeup_triggered", { rule: "blockers_done", target_type: "member", target_id: "u1", outcome: "notified" }), actor))
+      .toBe("等待的任務已結束，已通知 Jiayuan");
+    expect(formatActivity(entry("wakeup_triggered", { rule: "child_done", stage: 2, total: 1, outcome: "none" }), actor))
+      .toBe("第 2 階段的子任務已結束");
+
+    await i18n.changeLanguage("en");
+    expect(formatActivity(entry("wakeup_triggered", { rule: "blockers_done", target_type: "agent", target_id: "a1", outcome: "woke" }), actor))
+      .toBe("Waiting tasks ended · woke Lambda");
+    expect(formatActivity(entry("wakeup_triggered", { rule: "blockers_done", target_type: "member", target_id: "u1", outcome: "notified" }), actor))
+      .toBe("Waiting tasks ended · notified Jiayuan");
+    expect(formatActivity(entry("wakeup_triggered", { rule: "blockers_done", target_type: "member", target_id: "u1", outcome: "notified", reason: "invocation_not_allowed" }), actor))
+      .toBe("Waiting tasks ended · agent not woken, notified Jiayuan");
+    expect(formatActivity(entry("wakeup_instruction_updated", { rule: "child_done" }), actor))
+      .toBe("changed the wakeup instruction");
+    expect(formatActivity(entry("wakeup_triggered", { rule: "blockers_done", outcome: "none" }), actor))
+      .toBe("Waiting tasks ended");
+    expect(formatActivity(entry("wakeup_triggered", { rule: "child_done", total: 3, target_type: "agent", target_id: "a1", outcome: "merged" }), actor))
+      .toBe("All 3 sub-issues finished · joined Lambda's waiting run");
+    expect(formatWakeupActivityChip(entry("wakeup_checkin", { wakeup: { id: "w-blk", kind: "event", condition: { type: "blockers_done" } }, note: "ok" }), actor))
+      .toBe("When waiting tasks end");
   });
 });

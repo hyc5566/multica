@@ -15,6 +15,14 @@ ORDER BY name ASC;
 SELECT * FROM skill
 WHERE id = $1;
 
+-- name: ListSkillsByIDs :many
+-- Batch variant of GetSkill scoped to a workspace so squad export loads all
+-- bundled skill bodies in one round trip instead of one query per skill.
+SELECT * FROM skill
+WHERE workspace_id = $1
+  AND id = ANY(sqlc.arg('skill_ids')::uuid[])
+ORDER BY name ASC;
+
 -- name: GetSkillInWorkspace :one
 SELECT * FROM skill
 WHERE id = $1 AND workspace_id = $2;
@@ -78,7 +86,8 @@ RETURNING *;
 -- name: DeleteSkill :exec
 -- Defense-in-depth: workspace_id is a SQL-layer tenant guard. See DeleteIssue.
 -- skill_version has no FK, so the skill's history is removed in the same
--- statement.
+-- statement. Run DeleteSkillDependents for the skill after this, in the same
+-- transaction (MUL-11572).
 WITH deleted_versions AS (
     DELETE FROM skill_version
     WHERE skill_version.skill_id = $1 AND skill_version.workspace_id = $2
@@ -143,6 +152,17 @@ DELETE FROM skill_file WHERE id = $1;
 -- name: DeleteSkillFilesBySkill :exec
 DELETE FROM skill_file WHERE skill_id = $1;
 
+-- name: DeleteSkillDependents :exec
+-- Replaces the ON DELETE CASCADE of skill_file.skill_id and agent_skill.skill_id
+-- (MUL-11572). Run it after the skills are deleted, as its own statement:
+-- the delete waits for a write that locked a skill (AddAgentSkill, or the
+-- skill row lock every file write takes first), and only a later statement
+-- sees what that write committed.
+WITH deleted_files AS (
+    DELETE FROM skill_file WHERE skill_file.skill_id = ANY(@skill_ids::uuid[])
+)
+DELETE FROM agent_skill WHERE agent_skill.skill_id = ANY(@skill_ids::uuid[]);
+
 -- Agent-Skill junction
 
 -- name: ListAgentSkills :many
@@ -184,8 +204,14 @@ WHERE ask.agent_id = ANY(sqlc.arg('agent_ids')::uuid[])
 ORDER BY ask.agent_id, s.name ASC;
 
 -- name: AddAgentSkill :exec
+-- Neither agent_id nor skill_id has a foreign key to lean on (MUL-11572,
+-- MUL-11575): the statement takes the FOR KEY SHARE locks on the agent and the
+-- skill that the keys used to take, and adds nothing once either is gone; the
+-- outcome is the one an add committed just before the delete would have had.
 INSERT INTO agent_skill (agent_id, skill_id)
-VALUES ($1, $2)
+SELECT $1, $2
+WHERE EXISTS (SELECT 1 FROM agent WHERE agent.id = $1 FOR KEY SHARE)
+  AND EXISTS (SELECT 1 FROM skill WHERE skill.id = $2 FOR KEY SHARE)
 ON CONFLICT DO NOTHING;
 
 -- name: SetAgentSkillEnabled :execrows

@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"runtime"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -210,5 +211,67 @@ func TestAntigravityModelTurnDisablesEveryQuotaReader(t *testing.T) {
 				t.Fatalf("usage ran %d times, want 1", len(calls))
 			}
 		})
+	}
+}
+
+// Both quota readers must hand agy the environment defaults that task runs get;
+// otherwise they could report a different account on a Linux host without a
+// keyring.
+func TestAntigravityQuotaReadersShareEnvironmentDefaults(t *testing.T) {
+	oldGOOS, oldProbe := antigravityGOOS, antigravitySecretServiceAvailable
+	t.Cleanup(func() { antigravityGOOS, antigravitySecretServiceAvailable = oldGOOS, oldProbe })
+	antigravityGOOS = "linux"
+	home := t.TempDir()
+	createAntigravityUnifiedTokenFile(t, home)
+
+	readers := map[string]func(*testing.T, Command){
+		"card": func(t *testing.T, cmd Command) {
+			if usage := ProbeProviderUsage(context.Background(), "antigravity", cmd); len(usage.Windows) == 0 {
+				t.Fatalf("usage = %+v", usage)
+			}
+		},
+		"quota": func(t *testing.T, cmd Command) {
+			if snap, err := ProbeRateLimits(context.Background(), "antigravity", cmd); err != nil || snap == nil {
+				t.Fatalf("snapshot = %+v, %v", snap, err)
+			}
+		},
+	}
+	for _, tc := range []struct {
+		name       string
+		keyring    bool
+		explicit   string
+		wantUpdate []string
+		wantFile   []string
+	}{
+		{"no keyring", false, "", []string{"true"}, []string{"true"}},
+		{"keyring available", true, "", []string{"true"}, nil},
+		{"explicit values kept", false, "false", []string{"false"}, []string{"false"}},
+	} {
+		for reader, read := range readers {
+			t.Run(tc.name+"/"+reader, func(t *testing.T) {
+				clearAntigravityAutoUpdateEnv(t)
+				clearAntigravityForceFileTokenStorageEnv(t)
+				t.Setenv("HOME", home)
+				if tc.explicit != "" {
+					t.Setenv("AGY_CLI_DISABLE_AUTO_UPDATE", tc.explicit)
+					t.Setenv(antigravityForceFileTokenStorageKey, tc.explicit)
+				}
+				antigravitySecretServiceAvailable = func([]string) bool { return tc.keyring }
+				record := filepath.Join(t.TempDir(), "agy.jsonl")
+				t.Setenv(antigravityHelperEnv, record)
+
+				read(t, NewCommand(os.Args[0], nil))
+
+				invocations := readFakeAntigravityInvocations(t, record)
+				if len(invocations) != 2 {
+					t.Fatalf("agy ran %d times, want --version and usage", len(invocations))
+				}
+				for _, inv := range invocations {
+					if !slices.Equal(inv.AutoUpdate, tc.wantUpdate) || !slices.Equal(inv.ForceFileTokenStorage, tc.wantFile) {
+						t.Errorf("agy %q saw auto-update=%q file storage=%q, want %q and %q", inv.Args, inv.AutoUpdate, inv.ForceFileTokenStorage, tc.wantUpdate, tc.wantFile)
+					}
+				}
+			})
+		}
 	}
 }

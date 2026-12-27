@@ -28,9 +28,10 @@ func TestAntigravityRealUsageMatchesOfficialCommand(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 90*time.Second)
 	defer cancel()
 
-	// Decode independently of the production parser.
+	// Decode independently of the production parser, but keep the environment
+	// every agy process gets, so both sides read the same signed-in account.
 	cmd := exec.CommandContext(ctx, path, "usage", "--output-format", "json")
-	cmd.Env = append(os.Environ(), "AGY_CLI_DISABLE_AUTO_UPDATE=true")
+	cmd.Env = antigravityEnv(os.Environ())
 	raw, err := cmd.Output()
 	if err != nil {
 		t.Fatalf("agy usage failed: %v", err)

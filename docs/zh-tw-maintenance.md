@@ -129,7 +129,8 @@ files.
 Replay `antigravity_usage.go`, the Antigravity UI pool helper, translations and
 the task checkpoint pool selection together. Upstream's
 `probeAntigravityRateLimits` calls the shared `runAntigravityUsage`, so port any
-upstream change to its version floor, timeouts or model-turn guard there.
+upstream change to its version floor, environment defaults, timeouts or
+model-turn guard there.
 Preserve explicit five-hour/weekly windows, unknown values and
 provider-confirmed shared bucket IDs. Do not bring back the direct
 `retrieveUserQuotaSummary` request, per-model pool estimates, reset-time

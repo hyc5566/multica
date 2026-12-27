@@ -112,9 +112,32 @@ Agent的 **Skills** 標籤頁可顯示連線電腦上已安裝的執行時本地
 
 工具行顯示執行環境報告的調用。如果 OpenCode 直接執行 skill 中的腳本，日誌可能只顯示 shell 命令。查看工具輸出可瞭解實際執行了甚麼。
 
+## 誰可以檢視 skill [#access]
+
+skill 的**存取權限**可以是工作區**所有人**（預設），也可以是**指定成員**。在 skill 頁面的**存取權限**區域修改，或使用 CLI：
+
+```bash
+multica skill update <skill-id> --visibility members --visible-to <user-id>
+```
+
+- skill 的建立者和工作區 `owner`、`admin` 始終可以檢視。僅限指定成員的 skill，其他成員只有在名單上才能看到；不在名單上的成員在 skill 列表和 skill 選擇器中看不到它，開啟它的連結會提示沒有存取權限。
+- Agent 會繼續使用新增給它的所有 skill。在 Agent 頁面上，看不到其中某個 skill 的成員只會看到它的名稱，並帶有鎖形標記。他們不能開啟這樣的 skill，也不能把它新增給 Agent，但可以在自己管理的 Agent 上停用或移除它。複製 Agent 時，你看不到的 skill 不會被複製。
+- Agent 執行環境，如果該 skill 已新增給這個 Agent，或者觸發執行的人和 Agent 的所有者都能檢視它，就可以透過 CLI 讀取這個受限 skill。
+- 成員離開工作區時，會從所有 skill 的名單中移除。
+
+建立者和工作區 `owner`、`admin` 可以修改存取權限。
+
+<Callout type="info">
+**Multica Cloud**：把 skill 限定為**指定成員**需要 Business 或 Scale 方案。沒有這兩個方案時，已有名單照常生效，也可以移除成員或把 skill 改回**所有人**，但不能加人。見[方案與計費](/billing#business-features)。
+</Callout>
+
+<Callout type="info">
+存取權限決定誰能找到和開啟 skill，而不是 Agent 會說出什麼。能執行使用該 skill 的 Agent 的人，可以向 Agent 詢問 skill 的內容，執行記錄裡也可能出現這些內容。必須保密的 skill，還要限制誰能執行這些 Agent，並開啟**限制檢視工具詳情**（見[權限與 Access](/agents#權限與-access)）。
+</Callout>
+
 ## 修改權限
 
-任何工作區成員都可以建立或匯入 skill。建立者和工作區 `owner`、`admin` 可以修改或刪除；其他成員可以查看和使用，但不能覆寫內容。
+任何工作區成員都可以建立或匯入 skill。建立者和工作區 `owner`、`admin` 可以修改或刪除它；其他能看到它的成員可以使用，但不能覆蓋內容。
 
 刪除無法復原，也會同時從所有 Agent 移除該 skill。
 

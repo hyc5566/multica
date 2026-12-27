@@ -71,7 +71,7 @@ Multica 把團隊已經在用的 Antigravity、Claude Code、Codex 等 Coding Ag
 一關就什麼都不記得，同一段上下文你今天已經講到第四遍。結果是Agent越加越多，你越忙。
 
 Multica 把這些 Agent 和你的隊友放進同一個工作區。任務派給 Agent，它自己接手，在你自己的機器上跑，
-邊做邊評論，做完挪到稽核中等你驗收。從最初的想法，到中間的每一次執行、每一個決定，再到最後的
+做完把結果發到評論里，等你驗收。從最初的想法，到中間的每一次執行、每一個決定，再到最後的
 diff，全都掛在同一個任務下——沒人需要重新捋一遍上下文，也沒有任何東西能不經人點頭就上線。
 
 ### 什么时候用 Multica
@@ -106,10 +106,10 @@ diff，全都掛在同一個任務下——沒人需要重新捋一遍上下文�
 </p>
 
 - **[你已經在用的 Agent CLI](#支援的agent-cli) →** Antigravity、Claude Code、Codex、Cursor、Copilot、OpenCode 等等。
-- **[Agent 也是隊友](https://multica.ai/docs/zh/agents) →** 起個名字、選個提供方、配臺執行環境，它就上了看板，跟其他同事沒兩樣。
+- **[智能體也是隊友](https://multica.ai/docs/zh/agents) →** 起個名字，選個運行時，它就上了看板，跟其他同事沒兩樣。
 - **[小隊](https://multica.ai/docs/zh/squads) →** 人和Agent混編成隊，leader 決定誰來接活。
 - **[Skills](https://multica.ai/docs/zh/skills) →** 解決過一次的問題沉澱下來，全團隊的Agent都能複用。
-- **[你自己的執行環境](https://multica.ai/docs/zh/daemon-runtimes) →** 它們的"工位"就是你的機器——daemon 跑在你的筆記本或雲主機上，程式碼不出門。
+- **[你自己的運行時](https://multica.ai/docs/zh/daemon-runtimes) →** 守護進程在你的筆記本或服務器上運行編程工具。發回 Multica 的執行日誌可能包含代碼片段。
 
 ## 把活交出去
 
@@ -133,7 +133,7 @@ diff，全都掛在同一個任務下——沒人需要重新捋一遍上下文�
 </p>
 
 - **[執行日誌](https://multica.ai/docs/zh/tasks) →** 每次工具呼叫、命令和報錯都帶時間戳，可以完整回放。
-- **[執行中插話](https://multica.ai/docs/zh/providers#插話支援) →** Agent 幹活時直接回復，訊息會進到當前這次執行，不用等下一次。目前支援 Claude Code、Codex、Cursor Agent、Grok、Hermes、Kiro、MiniMax Code、Pi 和 Antigravity。
+- **[運行中插話](https://multica.ai/docs/zh/providers#插话支持) →** 在任務評論里選**插話到當前運行**，或在對話里選**插話**，就能在智能體工作時補充指令。目前支持 Claude Code、Codex、Cursor Agent、Grok、Hermes、Kiro、MiniMax Code、OpenCode、Pi 和 Antigravity。
 - **用量統計 →** 每次執行花了多少，按 Agent、按任務都看得到。
 - **[人來驗收](https://multica.ai/docs/zh/issues) →** 活先進入稽核中，不直接進 main。上不上線你說了算。
 - **[收件匣](https://multica.ai/docs/zh/inbox) →** 只在Agent需要你拍板時提醒你，而不是每一步都來煩你。
@@ -148,7 +148,7 @@ diff，全都掛在同一個任務下——沒人需要重新捋一遍上下文�
 - **[工作區](https://multica.ai/docs/zh/workspaces) →** 按團隊隔離Agent、任務和設置。
 - **[角色](https://multica.ai/docs/zh/members-roles)與[使用權限](https://multica.ai/docs/zh/agents#權限與-access) →** 向訪客分享指定專案，管理工作區角色，並設置誰能執行每個Agent。
 - **[安全模型](https://multica.ai/docs/zh/security-model) →** Agent碰得到什麼，碰不到什麼。
-- **[Slack、飛書/Lark、釘釘、企業微信、Telegram、微信](https://multica.ai/docs/zh/channels) →** 在團隊本來就在聊天的地方，觸發和跟進Agent的工作。微信僅接收掃碼連線帳號的私聊訊息。飛書/Lark 目前只開放中國大陸飛書的新連線；釘釘、企業微信、Telegram 和微信由[社群維護](https://multica.ai/docs/zh/community-maintained)。
+- **[Slack、飛書/Lark、釘釘、企業微信、Telegram、微信](https://multica.ai/docs/zh/channels) →** 在團隊本來就在聊天的地方，觸發和跟進智能體的工作。微信僅接收掃碼連接賬號的私聊消息。飛書/Lark 目前只開放中國大陸飛書的新連接；企業微信僅支持自托管部署；釘釘、企業微信、Telegram 和微信由[社區維護](https://multica.ai/docs/zh/community-maintained)。
 - **Web、[桌面端](https://multica.ai/docs/zh/desktop-app)、[行動版](https://multica.ai/docs/zh/mobile-app) →** macOS、Windows、Linux、iPhone、iPad，打開都是同一個工作區——iOS App 現在要自己從源碼編譯安裝，還沒上 App Store。
 - **[CLI 與 API](https://multica.ai/docs/zh/cli) →** 界面上能點的，CLI 和 API 里都能調。Agent操作 Multica，用的就是你那套 CLI。
 
@@ -157,8 +157,8 @@ diff，全都掛在同一個任務下——沒人需要重新捋一遍上下文�
 ## 開始使用
 
 - **雲端**——直接在 **[multica.ai](https://multica.ai)** 註冊，不用開啟終端機。
-- **桌面版**——下載 **[Multica 桌面版](https://multica.ai/download)**（macOS / Windows / Linux）。開啟它，
-  這臺電腦就自動成了一個執行時。
+- **桌面應用程式**——下載 **[Multica 桌面應用程式](https://multica.ai/download)**（macOS / Windows / Linux）。
+  登錄後，桌面應用程式會自動接入這台電腦，檢測已安裝的編程工具。
 - **自託管**——整套跑在你自己的基礎設施上，見下方。
 
 | | 雲端 | 桌面端 | 自行架設 |
@@ -202,21 +202,11 @@ multica setup self-host
 
 ### 五分鐘跑通第一個 Agent
 
-**1. 接入一臺電腦。** 所謂*runtime*，就是 Agent 幹活用的機器——你的筆記本，或者一臺雲主機。用桌面版，
-這一步是自動的：它會註冊好這臺電腦，順便檢測裝了哪些 Agent CLI。用網頁版、或者想再接一臺機器，就
-開啟**團隊 → runtime**，點**新增runtime → 其他機器或伺服器**，把彈窗裡的兩條命令粘到那臺機器的終端機裡。
+**1. 連線電腦。** Desktop 登入後會啟動 daemon，並為偵測到的每種受支援 CLI 註冊一個執行環境。如果同時裝有 Claude Code 和 Codex，就會看到兩個環境。使用 Web 或要接入另一部電腦時，從側邊欄開啟**執行環境**，選擇**新增電腦**，再到目標機器的終端機執行畫面提供的命令。
 
-**2. 建立 Agent。** 開啟側邊欄的**團隊**，點 **+**（**新建 Agent**）。選中剛接入的runtime，選一個提供方，
-起個名字——或者選**透過 AI 建立**，描述幾句，設定自動生成。這個名字就是它之後在看板和留言裡的身份。
+**2. 建立 Agent。** 開啟側邊欄的 **Agent**，選擇**建立 Agent**，挑選剛連線的執行環境及提供方，再填寫名稱。也可選擇**透過 AI 建立**，描述需求後產生設定。
 
-**2. 連線一臺電腦。** *執行環境*就是 Agent 工作的機器，例如筆電或雲端主機。使用桌面版時會自動註冊並偵測已安裝的 Agent CLI；使用網頁版或要再連線一臺機器時，請開啟側邊欄的**執行環境**，選擇**新增電腦**，並在目標機器的終端機執行畫面中的命令。
-
-新工作區預設也會在指派待規劃任務時啟動 Agent。若在設定的工作流程狀態庫停用了該狀態的自動觸發，準備完成後再將任務移至待辦。
-
-**3. 建立 Agent。** 開啟側邊欄的**Agent**，選擇**建立 Agent**，挑選剛連線的執行環境和提供方並設定名稱；也可以選擇**透過 AI 建立**並描述需求，讓系統產生設定。
-
-**4. 指派工作。** 建立任務並將 Agent 設為負責人。Agent 會接手工作、在你的機器上執行、回報進度，完成後將任務移至審查狀態。
-幹完把任務挪到稽核中。
+**3. 指派任務。** 新增一項待辦任務並把 Agent 設為負責人。你可以在**執行日誌**查看進度；預設 Agent 會在留言交付結果，並移至審查中。新工作區也預設在指派待規劃任務時啟動 Agent。若已關閉該狀態的自動觸發，準備就緒後再移至待辦。
 
 完整流程：[快速開始](https://multica.ai/docs/zh/cloud-quickstart) · [上手教程](https://multica.ai/docs/zh/tutorial)
 

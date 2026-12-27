@@ -14,8 +14,9 @@
 
 - **目的**　保留臺灣繁體介面、上游語系支援及已儲存的使用者偏好。
 - **hungyu 要的行為**　已確認（hungyu 2026-12-21 於 HYC-409 准予補登後合併）。目前 Web 新訪客在無有效偏好 cookie 時預設 `zh-Hans`，該相容 key 載入臺灣繁體文案，HTML 語言公布為 `zh-TW`，明確選過其他語言的訪客保留其偏好。共用 Views 仍支援上游其餘語系。介面使用「任務」、「執行」、「時間軸」、`Agent` 和 `artifacts` 等既有譯名。共用 Views 載入 `zh-Hans` 與 `zh-Hant` 時都套用 Core 的臺灣術語表。Mobile 的兩個中文語系包也套用相同術語表，並載入各自確認過的整句覆寫。
+  共用 Views 也載入各語系的整句覆寫，優先採用已確認的整句譯文。覆寫記下原始字串，供上游變更時核對。
 - **涉及的檔案**　見[附錄第 1 項](#files-01)的專屬／上游檔案清單。
-- **上游接點**　Web proxy、登入／入口路由、request locale、HTML lang、入口頁字典、Views 各語系 JSON、Core 的 `locale-overlay.ts` 與 `zh-tw-glossary.json`、Mobile 的 `lib/i18n/resources.ts` 與 `locales/zh-TW-overrides.json`，以及桌面語系預期。吸收上游新增 key、插值、複數規則及新語系，逐項保留功能新增的跨語系 key。
+- **上游接點**　Web proxy、登入／入口路由、request locale、HTML lang、入口頁字典、Views 各語系 JSON 與 `locales/zh-TW-overrides.json`、Core 的 `locale-overlay.ts` 與 `zh-tw-glossary.json`、Mobile 的 `lib/i18n/resources.ts` 與 `locales/zh-TW-overrides.json`，以及桌面語系預期。吸收上游新增 key、插值、複數規則及新語系，逐項保留功能新增的跨語系 key。
 - **merge 後驗證**　執行 `pnpm --filter @multica/web exec vitest run lib/locale-routing.test.ts lib/landing-locale-path.test.ts proxy.test.ts` 、`pnpm --filter @multica/views exec vitest run locales`、`pnpm --filter @multica/core exec vitest run i18n/locale-overlay.test.ts` 與 `pnpm --filter @multica/mobile exec vitest run lib/i18n/singleton.test.ts`。核對兩個中文語系包的術語、整句覆寫、插值與複數形式。在乾淨瀏覽器開首頁、登入頁及任務詳情，再選英文重載。核對預設繁中、`lang="zh-TW"`、英文偏好以及 PR、喚醒、時間軸和附件文案。
 - **HYC-404 預留驗收**　待遷移 PR 合入後，把繁中疊加到 `zh-Hant`，讓 `zh-Hans` 跟隨上游。核對 `zh`、`zh-CN`、`zh-Hans`、`zh-TW` 及舊的已儲存中文偏好都能載入 `zh-Hant`。同步檢查 Core、Web、入口頁、Desktop 對話框及 Mobile，並使用該 PR 的簡體字防回歸檢查。讀取既有 `zh-Hans` 偏好時對應到 `zh-Hant`，保留原儲存值。
 - **相關單號**　HYCLV-64、HYCLV-202、HYC-404、HYC-410。
@@ -34,8 +35,8 @@
 - **目的**　隔離繁中 App 的應用程式識別與資料目錄，維持 Web 登入交接。
 - **hungyu 要的行為**　已確認（hungyu 2026-12-21 於 HYC-409 准予補登後合併）。打包名稱為「Multica 繁中版」，bundle ID 為 `ai.multica.desktop.zh-tw.local`，App 的可執行檔由同一打包名稱決定。正式 App 以該名稱設定 `appData` 下的 `userData`，開發模式使用獨立路徑。兩版可並存，`multica://` 共用 scheme 由作業系統選擇處理者。macOS 套件用 ICNS，Dock 執行時及 Linux 尺寸資產沿用同一套圖示。
 - **涉及的檔案**　見[附錄第 3 項](#files-03)的專屬／上游檔案清單。
-- **上游接點**　Electron builder 的產品名、scheme、ICNS、macOS 最低版本及 `main/index.ts` 的單實例與多視窗 deep-link 分派。
-- **merge 後驗證**　比對 builder YAML、main 的 `PACKAGED_APP_NAME`、`app.setPath` 和 scheme。執行 Desktop 的 `desktop-deep-link.test.ts` 與 `App.auth-deep-link.test.tsx`。在隔離 Mac 核對既有 App 的 `Info.plist`、資料目錄、登入交接及 Dock／Finder 圖示。
+- **上游接點**　Electron builder 的產品名、scheme、ICNS、macOS 最低版本及 `main/index.ts` 的單一實例鎖與繁中資料目錄。鎖取得後才載入 `main/main-app.ts`，由它處理登入與多視窗 deep link。
+- **merge 後驗證**　比對 builder YAML、`main/index.ts` 的 `PACKAGED_APP_NAME`、`app.setPath` 和 scheme，檢查 `index.test.ts` 是否在載入主程式前先設定資料目錄及取得鎖。執行 Desktop 的 `desktop-deep-link.test.ts` 與 `App.auth-deep-link.test.tsx`。在隔離 Mac 核對既有 App 的 `Info.plist`、資料目錄、登入交接及 Dock／Finder 圖示。
 - **相關單號**　HYC-26、HYCLV-202。權限提示的既有調查見 [Desktop 權限調查](desktop-permissions.zh-tw.md)。
 
 ## 4. 建置、版本與產物身分
@@ -89,7 +90,7 @@
 - **hungyu 要的行為**　已確認（hungyu 2026-12-21 於 HYC-409 准予補登後合併）。由 daemon 查詢，Server 留存正規化快照，頁面 GET 讀取快取。註冊與五分鐘排程共用預約，手動更新共用 60 秒冷卻並遵守更長的 Retry-After。失敗、缺窗或離線時保留最近成功觀測，已越過重置時間的窗不呈現百分比。Claude 支援 macOS 認證備援，Codex 無可用百分比的回應拒絕寫成成功。Antigravity 只讀官方 `agy usage --output-format json`，依 Gemini、Claude／GPT 兩組顯示 5 小時與每週額度，官方另外回傳的群組（例如 Argon）照回傳內容顯示，缺值及未知模型維持未知。與上游「Quota」共用同一個查詢函式及其保護：版本下限、關閉自動更新、逾時、輸出上限，以及輸出顯示跑過模型就停用。
 - **涉及的檔案**　見[附錄第 9 項](#files-09)的專屬／上游檔案清單。
 - **上游接點**　daemon probe dispatch、Server 路由與 refresh job、runtime 存取權與 scope、protocol pending work、快照 schema、Agent usage card。Antigravity 的接點是上游 `rate_limit_probe.go` 的 `probeAntigravityRateLimits`，它改為呼叫繁中版的 `runAntigravityUsage`，上游若修改探測流程或保護條件，要併入後者。已發行的 migrations 與清除順序見第 10、11 項。
-- **merge 後驗證**　用 fixtures 跑 `(cd server/pkg/agent && python3 -m unittest provider_usage_probe_test)`、`antigravity_usage_test.go`、`rate_limit_probe_test.go`、`provider_usage_refresh_job_test.go`、`runtime_provider_usage_snapshot_test.go`、`agent-usage-summary.test.tsx`、`antigravity-usage.test.ts` 與 `bottom-bar-quota.test.tsx`。核對離線快照、手動倒數、錯誤保留、缺窗與未知模型。**每次同步上游後**，在有 agy 的機台執行 `agy usage --output-format json`，和用量卡片的來源資料逐窗比對（可用 [agy 額度核對](agy-quota.zh-tw.md#核對方式)的測試一次完成）。至少一個窗口低於 100% 才算驗過數字，全部都是 100% 時記為「未驗證」。**發版換機後**，再和用量卡片、底部列「Quota」的畫面數字逐窗比對。
+- **merge 後驗證**　用 fixtures 跑 `(cd server/pkg/agent && python3 -m unittest provider_usage_probe_test)`、`antigravity_usage_test.go`、`rate_limit_probe_test.go`、`provider_usage_refresh_job_test.go`、`runtime_provider_usage_snapshot_test.go`、`agent-usage-summary.test.tsx`、`antigravity-usage.test.ts` 與 `runtime-quota-popover.test.tsx`。核對離線快照、手動倒數、錯誤保留、缺窗與未知模型。**每次同步上游後**，在有 agy 的機台執行 `agy usage --output-format json`，和用量卡片的來源資料逐窗比對（可用 [agy 額度核對](agy-quota.zh-tw.md#核對方式)的測試一次完成）。至少一個窗口低於 100% 才算驗過數字，全部都是 100% 時記為「未驗證」。**發版換機後**，再和用量卡片、底部列「Quota」的畫面數字逐窗比對。
 - **相關單號**　HYCLV-80、HYCLV-93、HYCLV-292、HYCLV-363、HYC-406。
 
 ## 10. 任務額度 checkpoint 與 Chat 每次執行用量
@@ -149,10 +150,10 @@
 ## 16. 任務描述與 Agent 資料明示儲存
 
 - **目的**　讓編輯者決定何時寫回變更，並保護尚未儲存的草稿。
-- **hungyu 要的行為**　已確認（hungyu 2026-12-21 於 HYC-409 准予補登後合併）。單人模式的任務描述與 Agent 名稱、描述以「儲存變更／捨棄變更」處理。失焦與選取註解保留任務草稿，按儲存才綁定仍被引用的附件。Live editor 等單人草稿處理完成後接手，連線中斷帶回尚未持久化的內容。Agent 的開場問題維持自動儲存。按 Escape、切換設定分頁或從瀏覽器返回時，仍會送出完整的開場問題，Agent 名稱與描述的草稿則須明示儲存才會寫回。
+- **hungyu 要的行為**　已確認（hungyu 2026-12-21 於 HYC-409 准予補登後合併）。單人模式的任務描述與 Agent 名稱、描述以「儲存變更／捨棄變更」處理。失焦與選取註解保留任務草稿，按儲存才綁定仍被引用的附件。Live editor 等單人草稿處理完成後接手，連線中斷帶回尚未持久化的內容。單人草稿可在重開任務時復原，斷線重連或離開頁面時仍要經明示儲存才能送出。Agent 的開場問題維持自動儲存。按 Escape、切換設定分頁或從瀏覽器返回時，仍會送出完整的開場問題，Agent 名稱與描述的草稿則須明示儲存才會寫回。
 - **涉及的檔案**　見[附錄第 16 項](#files-16)的專屬／上游檔案清單。
 - **上游接點**　Issue detail 的 solo/live editor、附件及 annotation 流程，Agent inspector 的 profile 與 conversation starters，新增按鈕的跨語系資源。
-- **merge 後驗證**　跑 `issue-detail.test.tsx`、`agent-detail-inspector.description.test.tsx`、`agent-detail-inspector.profile.test.tsx`、`agent-detail-inspector.leave.test.tsx`。手動測輸入、失焦、選文字、附件、儲存失敗重試與捨棄。模擬 live editor 中斷及接手。
+- **merge 後驗證**　跑 `issue-detail.test.tsx`、`agent-detail-inspector.description.test.tsx`、`agent-detail-inspector.profile.test.tsx`、`agent-detail-inspector.test.tsx`。手動測輸入、失焦、選文字、附件、儲存失敗重試與捨棄。模擬 live editor 中斷及接手。
 - **相關單號**　HYCLV-88、HYC-101。整合提交 `687cd07efa`。
 
 ## 17. 可移動 Chat 浮動按鈕
@@ -224,6 +225,8 @@ apps/mobile/locales/zh-TW-overrides.json
 packages/core/i18n/locale-overlay.test.ts
 packages/core/i18n/locale-overlay.ts
 packages/core/i18n/zh-tw-glossary.json
+packages/views/locales/taiwan-locale-overlay.ts
+packages/views/locales/zh-TW-overrides.json
 ```
 
 **改到上游檔案的地方**
@@ -908,7 +911,7 @@ server/pkg/agent/provider_usage_test.go
 ```text
 packages/views/agents/components/agent-detail-page.test.tsx
 packages/views/agents/components/agent-detail-page.tsx
-packages/views/runtimes/components/bottom-bar-quota.test.tsx
+packages/views/runtimes/components/runtime-quota-popover.test.tsx
 server/cmd/server/private_project_routes_test.go
 server/internal/handler/agent.go
 server/pkg/agent/rate_limit_probe.go
@@ -1226,7 +1229,7 @@ server/internal/handler/daemon_test.go
 ```text
 packages/views/agents/components/agent-detail-inspector.description.test.tsx
 packages/views/agents/components/agent-detail-inspector.labels.test.tsx
-packages/views/agents/components/agent-detail-inspector.leave.test.tsx
+packages/views/agents/components/agent-detail-inspector.test.tsx
 packages/views/agents/components/agent-detail-inspector.profile.test.tsx
 packages/views/agents/components/agent-detail-inspector.tsx
 packages/views/issues/components/issue-detail.test.tsx

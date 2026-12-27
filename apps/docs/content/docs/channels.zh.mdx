@@ -8,7 +8,9 @@ import { ChannelChatDemo } from "@/components/demos/channel-chat-demo";
 
 接入聊天工具後，團隊不用開啟 Multica，就能在私聊裡向Agent提問、在群聊中 @ 它，或者直接在聊天視窗建立任務。
 
-目前支援飛書/Lark、Slack、釘釘、企業微信、Telegram 和微信。微信只接收掃碼連接賬號的私聊訊息。它們使用相同的會話、身份和執行機制，但安裝方式不同。
+目前支援飛書/Lark、Slack、釘釘、Telegram 和微信。微信只接收掃碼連接帳號的私聊訊息。它們使用相同的會話、身分和執行機制，但安裝方式不同。
+
+Multica Cloud 暫未開放企業微信。自託管部署啟用後才會顯示企業微信入口。
 
 ## 選擇平台
 
@@ -107,7 +109,7 @@ MULTICA_TELEGRAM_SECRET_KEY=<base64 編碼的 32 字節密鑰>
 MULTICA_WEIXIN_SECRET_KEY=<base64 編碼的 32 字節密鑰>
 ```
 
-這些金鑰用來加密儲存 Bot 憑證。產生、儲存和輪替方式請參閱[環境變數](/environment-variables)。Multica Cloud 已完成設定。
+這些密鑰用於加密儲存 Bot 憑據。產生、儲存和輪換方法見[環境變數](/environment-variables)。
 
 企業微信的回覆只能經由某個程序持有的 WebSocket 發出。回覆產生在其他副本上時，結果取決於即時中繼（realtime relay）的模式：
 

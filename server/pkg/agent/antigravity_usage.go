@@ -3,6 +3,7 @@ package agent
 import (
 	"context"
 	"errors"
+	"os"
 	"strings"
 	"sync"
 	"time"
@@ -60,7 +61,8 @@ func runAntigravityUsage(ctx context.Context, cmd Command) (antigravityUsageOutp
 	}
 	defer cleanup()
 
-	env := append([]string{"AGY_CLI_DISABLE_AUTO_UPDATE=true"}, miseEnv...)
+	baseEnv := append(os.Environ(), miseEnv...)
+	env := append(antigravityMissingDefaults(baseEnv), miseEnv...)
 	verOut, _, err := runProbeCommand(probeCtx, antigravityVersionTimeout, env, probeCmd, "--version")
 	if err != nil {
 		return antigravityUsageOutput{}, err

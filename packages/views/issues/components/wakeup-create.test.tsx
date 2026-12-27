@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { ApiError } from "@multica/core/api";
 import { configureShortcutPlatform } from "@multica/core/shortcuts";
 import { renderWithI18n } from "../../test/i18n";
@@ -207,6 +208,70 @@ describe("WakeupCreateForm", () => {
     fireEvent.change(input, { target: { value: "看一下 CI" } });
     fireEvent.keyDown(input, { key: "Enter", metaKey: true });
     await waitFor(() => expect(create).toHaveBeenCalledWith(expect.objectContaining({ kind: "at", mode: "once" })));
+  });
+
+  it("parses natural language custom wakeup times instead of native datetime-local", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      vi.setSystemTime(new Date(2026, 11, 20, 2, 18));
+      await renderForm();
+      await chooseCondition("在某個時間");
+      fireEvent.click(screen.getByRole("button", { name: /在某個時間: 1 小時後/ }));
+      fireEvent.click(await screen.findByRole("menuitemradio", { name: "自訂時間" }));
+
+      const timeInput = screen.getByPlaceholderText("試試 monday 9am、下週三下午3點、2小時後...");
+      fireEvent.change(timeInput, { target: { value: "下周三下午3点" } });
+      fireEvent.change(screen.getByLabelText("喚醒後要做什麼"), { target: { value: "跟进进度" } });
+      fireEvent.click(screen.getByRole("button", { name: /建立/ }));
+
+      await waitFor(() =>
+        expect(create).toHaveBeenCalledWith(
+          expect.objectContaining({
+            kind: "at",
+            mode: "once",
+            at: new Date(2026, 11, 23, 15, 0).toISOString(),
+          }),
+        ),
+      );
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("restores custom time display when switching presets and blocks empty submission", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      vi.setSystemTime(new Date(2026, 11, 20, 2, 18));
+      const user = userEvent.setup();
+      await renderForm();
+      await chooseCondition("在某個時間");
+      await user.click(screen.getByRole("button", { name: /在某個時間: 1 小時後/ }));
+      await user.click(await screen.findByRole("menuitemradio", { name: "自訂時間" }));
+
+      const timeInput = screen.getByPlaceholderText("試試 monday 9am、下週三下午3點、2小時後...");
+      fireEvent.change(timeInput, { target: { value: "fri 3pm" } });
+
+      // Switch to 1h preset and back to custom — saved draft value must display again.
+      await user.click(screen.getByRole("button", { name: /在某個時間: 自訂時間/ }));
+      await user.click(await screen.findByRole("menuitemradio", { name: "1 小時後" }));
+      await waitFor(() =>
+        expect(screen.queryByPlaceholderText("試試 monday 9am、下週三下午3點、2小時後...")).toBeNull(),
+      );
+      await user.click(screen.getByRole("button", { name: /在某個時間: 1 小時後/ }));
+      await user.click(await screen.findByRole("menuitemradio", { name: "自訂時間" }));
+
+      const restoredInput = await screen.findByPlaceholderText("試試 monday 9am、下週三下午3點、2小時後...");
+      expect((restoredInput as HTMLInputElement).value).toMatch(/12月25日|Dec 25/);
+
+      // Clearing the input must also clear draft.atCustom and reject submission.
+      fireEvent.change(restoredInput, { target: { value: "" } });
+      fireEvent.change(screen.getByLabelText("喚醒後要做什麼"), { target: { value: "跟进进度" } });
+      fireEvent.click(screen.getByRole("button", { name: /建立/ }));
+      expect(screen.getByRole("alert")).toHaveTextContent("請選擇未來的時間。");
+      expect(create).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 
