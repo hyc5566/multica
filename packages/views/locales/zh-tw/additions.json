@@ -2,257 +2,257 @@
   "agents": {
     "detail": {
       "usage": {
-        "title": "Usage & limits",
-        "source": "Source: {{source}}",
-        "source_official": "official",
-        "source_derived": "derived",
-        "source_unavailable": "unavailable",
-        "refresh": "Refresh usage",
-        "provider_quota": "Provider account quota",
-        "model": "Model: {{model}}",
-        "model_default": "runtime default",
-        "current_model": "Current model",
-        "updated_at": "Updated {{when}}",
-        "no_runtime": "Bind a runtime to read provider usage.",
-        "runtime_offline": "The runtime is offline. Usage cannot be refreshed.",
-        "unavailable": "The provider did not return a machine-readable quota snapshot.",
-        "auth_required": "No usable quota credential is available. Check provider authorization or credential renewal on this runtime.",
-        "claude_unavailable": "No Claude Code quota snapshot is available yet. Run one Claude task with a compatible Multica daemon, then refresh.",
-        "probe_error": "The runtime CLI could not provide an account-quota snapshot.",
-        "refresh_hint": "Refresh now; checks are limited to once every 60 seconds, or longer if the provider requires it. The time shown is the last observation.",
-        "refresh_countdown": "Refresh available in {{seconds}}s",
-        "refresh_failed": "Refresh failed. Any values shown are from the last successful observation.",
-        "stale": "This snapshot is out of date; values are historical, not current quota.",
+        "title": "用量與額度",
+        "source": "來源：{{source}}",
+        "source_official": "官方",
+        "source_derived": "可靠推導",
+        "source_unavailable": "無法取得",
+        "refresh": "重新整理用量",
+        "provider_quota": "供應商帳號額度",
+        "model": "模型：{{model}}",
+        "model_default": "執行環境預設模型",
+        "current_model": "目前模型",
+        "updated_at": "更新於 {{when}}",
+        "no_runtime": "請先綁定執行環境，才能讀取供應商用量。",
+        "runtime_offline": "執行環境目前離線，無法重新整理用量。",
+        "unavailable": "供應商未回傳可供程式讀取的額度資料。",
+        "auth_required": "目前無法取得有效的額度憑證，請檢查此執行環境的供應商授權或憑證續期狀態。",
+        "claude_unavailable": "目前還沒有 Claude Code 額度快照。請使用相容的 Multica 守護程式執行一次 Claude task，再回來重新整理。",
+        "probe_error": "執行環境的 CLI 無法提供帳號額度快照。",
+        "refresh_hint": "立即要求更新；每 60 秒最多查詢一次，供應商可能要求更長的等待時間。顯示時間為最後觀測時間。",
+        "refresh_countdown": "{{seconds}} 秒後可再次更新",
+        "refresh_failed": "更新失敗；若仍顯示數值，皆為上次成功觀測的資料。",
+        "stale": "快照已過期；數值為歷史資料，並非目前額度。",
         "window_expired": "重置時間已過，尚無目前用量。",
-        "multica_7d": "This agent in Multica · 7 days",
+        "multica_7d": "此 Agent 在 Multica · 近 7 天",
         "tokens": "tokens",
-        "runs": "runs",
-        "multica_scope_hint": "Captured Multica runs only; this is usage, not the provider account limit.",
-        "remaining_unknown": "remaining —",
-        "used": "{{value}}% used",
-        "remaining": "{{value}}% remaining",
-        "window_5h": "5 hour limit",
-        "window_weekly": "Weekly limit",
-        "antigravity_google": "Google models · shared pool",
-        "antigravity_third_party": "Claude / GPT · shared pool",
-        "window_value_unavailable": "Source did not provide a usable percentage.",
+        "runs": "執行次數",
+        "multica_scope_hint": "僅統計 Multica 執行的任務；這是使用量，不是供應商帳號額度。",
+        "remaining_unknown": "剩餘 —",
+        "used": "已用 {{value}}%",
+        "remaining": "剩餘 {{value}}%",
+        "window_5h": "5 小時額度",
+        "window_weekly": "每週額度",
+        "antigravity_google": "Google 模型 · 共用額度",
+        "antigravity_third_party": "其他供應商（Claude／GPT）· 共用額度",
+        "window_value_unavailable": "來源未提供可用的百分比。",
         "resets": "{{when}} 重置",
         "reset_unknown": "無法取得重置時間"
       }
     },
     "inspector": {
-      "section_profile_hint": "Set how this Agent appears across the workspace.",
-      "discard_changes": "Discard changes",
-      "save_changes": "Save changes"
+      "section_profile_hint": "管理該 Agent 在工作區內的展示方式。",
+      "discard_changes": "放棄變更",
+      "save_changes": "保留變更"
     },
     "tab_body": {
       "common": {
-        "discard_changes": "Discard changes",
-        "save_changes": "Save changes"
+        "discard_changes": "放棄變更",
+        "save_changes": "保留變更"
       }
     }
   },
   "chat": {
     "fab": {
-      "move_hint": "Drag to move. Use arrow keys when focused; Home resets the position."
+      "move_hint": "拖曳可移動位置。聚焦後可用方向鍵移動，Home 鍵重設位置。"
     },
     "message_list": {
-      "quota_title": "Provider quota",
-      "quota_attribution_note": "Account-level snapshots; changes may include other runs.",
-      "quota_no_window": "No comparable quota window (before: {{before}}, after: {{after}}).",
-      "quota_overlap": "{{count}} other run(s) overlapped these observations.",
-      "usage_missing": "No token usage recorded for this run.",
+      "quota_title": "Provider 額度",
+      "quota_attribution_note": "這是帳號層級快照，變化可能包含其他執行。",
+      "quota_no_window": "沒有可比較的額度區間（執行前：{{before}}，執行後：{{after}}）。",
+      "quota_overlap": "觀測期間另有 {{count}} 次執行重疊。",
+      "usage_missing": "這次執行尚無 token 用量紀錄。",
       "token_count": "{{value}} tokens",
       "quota_state": {
-        "comparable": "Comparable",
-        "same_observation": "Same observation",
+        "comparable": "可比較",
+        "same_observation": "同一次觀測",
         "reset_crossed": "跨越額度重置",
-        "stale": "Stale data",
-        "unavailable": "Unavailable",
-        "missing": "Missing checkpoint"
+        "stale": "資料已過期",
+        "unavailable": "無法取得",
+        "missing": "缺少 checkpoint"
       }
     },
     "header": {
-      "quota_summary": "Session quota summary",
+      "quota_summary": "會話額度摘要",
       "quota_summary_description": "「{{title}}」的 Provider 額度 checkpoint。",
-      "quota_empty": "No provider quota checkpoints were recorded for this session.",
+      "quota_empty": "此會話沒有 Provider 額度 checkpoint。",
       "export_json": "JSON",
       "export_csv": "CSV",
-      "run": "Run"
+      "run": "執行"
     }
   },
   "issues": {
     "display": {
-      "layout_section": "Layout",
-      "layout_compact": "Compact",
-      "layout_default": "Default"
+      "layout_section": "版面",
+      "layout_compact": "緊緻",
+      "layout_default": "預設"
     },
     "detail": {
-      "discard_changes": "Discard changes",
-      "save_changes": "Save changes"
+      "discard_changes": "放棄變更",
+      "save_changes": "保留變更"
     },
     "runs_timeline": {
-      "quota_title": "Provider quota checkpoints",
-      "quota_attribution_note": "Account-level observations; concurrent work may also affect the change.",
-      "quota_window": "Window",
-      "quota_before": "Before",
-      "quota_after": "After",
-      "quota_delta": "Change",
-      "quota_observed": "Observed",
-      "quota_reset": "Resets",
-      "quota_state": "State",
-      "quota_state_comparable": "Comparable",
-      "quota_state_same_observation": "Same observation",
-      "quota_state_reset_crossed": "Reset crossed",
-      "quota_state_stale": "Stale snapshot",
-      "quota_state_unavailable": "Provider unavailable",
-      "quota_state_missing": "Incomplete",
-      "quota_show_all_other": "Show {{count}} other windows",
-      "quota_requested_model": "Requested model",
-      "quota_overlap_other": "{{count}} concurrent runs",
-      "export_runs_csv": "Runs CSV",
-      "export_quota_csv": "Quota CSV"
+      "quota_title": "供應商額度觀測紀錄",
+      "quota_attribution_note": "這是帳號層級的觀測，同時進行的工作也可能影響變化。",
+      "quota_window": "額度週期",
+      "quota_before": "執行前",
+      "quota_after": "執行後",
+      "quota_delta": "變化",
+      "quota_observed": "觀測時間",
+      "quota_reset": "重設時間",
+      "quota_state": "狀態",
+      "quota_state_comparable": "可比較",
+      "quota_state_same_observation": "同一筆觀測",
+      "quota_state_reset_crossed": "跨越重設時間",
+      "quota_state_stale": "快照已過期",
+      "quota_state_unavailable": "供應商無法使用",
+      "quota_state_missing": "資料不完整",
+      "quota_show_all_other": "顯示其餘 {{count}} 個額度週期",
+      "quota_requested_model": "請求的模型",
+      "quota_overlap_other": "{{count}} 次同時執行",
+      "export_runs_csv": "執行紀錄 CSV",
+      "export_quota_csv": "額度紀錄 CSV"
     }
   },
   "settings": {
     "issue_statuses": {
-      "description": "Organize issue statuses into four lifecycle categories."
+      "description": "以四個生命週期分類組織任務狀態。"
     },
     "preferences": {
       "sticky_comment_bar": {
-        "hint": "Keep the comment bar pinned to the bottom while scrolling an issue page."
+        "hint": "滾動任務頁面時，留言欄始終固定在底部。"
       },
-      "general_title": "General",
-      "description": "Customize how you work in Multica.",
-      "issue_title": "Issue creation",
-      "device_hint": "Saved on this device.",
-      "issue_scope": "These preferences apply to this workspace on this device. They only change which fields you see when creating an issue."
+      "general_title": "一般",
+      "description": "調整你在 Multica 中的使用偏好。",
+      "issue_title": "任務建立",
+      "device_hint": "儲存在目前裝置上。",
+      "issue_scope": "這些偏好只對目前裝置上的目前工作區生效，只影響建立任務時顯示的欄位。"
     },
     "chat": {
-      "floating_title": "Floating window"
+      "floating_title": "懸浮窗"
     },
     "issue": {
-      "quick_create_title": "Create with agent",
-      "quick_create_description": "Fields shown in the quick create toolbar.",
-      "manual_create_title": "Create manually",
-      "manual_create_description": "Fields shown in the manual create toolbar."
+      "quick_create_title": "透過 Agent 建立",
+      "quick_create_description": "快速建立工具欄中顯示的欄位。",
+      "manual_create_title": "手動建立",
+      "manual_create_description": "手動建立工具欄中顯示的欄位。"
     },
     "mcp": {
       "title": "MCP",
-      "empty_description": "Add a server here, then assign it to the agents that should use it from their own MCP tab.",
-      "admin_only_note": "Only workspace owners and admins can change the shared MCP servers."
+      "empty_description": "先在這裡新增 MCP Server，再前往對應 Agent 的 MCP 頁面完成指派。",
+      "admin_only_note": "只有工作區 owner 和 admin 可以管理共享 MCP Server。"
     },
     "page": {
       "tabs": {
-        "chat": "Chat",
-        "repositories": "Repositories",
-        "integrations": "Integrations"
+        "chat": "聊天",
+        "repositories": "程式碼儲存庫",
+        "integrations": "整合"
       },
-      "device_scope": "This device"
+      "device_scope": "目前裝置"
     },
     "plugins": {
       "publish": {
-        "description": "Upload a plugin package. Multica stores and serves it, so a plugin author needs no server of their own."
+        "description": "上傳外掛產物包。Multica 負責儲存和分發，作者不需要自己的伺服器。"
       },
-      "description": "Publish plugins into this workspace, then install a specific version and review exactly what it is allowed to reach.",
-      "read_only": "Read-only access",
-      "read_only_description": "Workspace owners and admins can install, configure, and remove Plugins."
+      "description": "在這個工作區裡釋出外掛，然後安裝某個具體版本，並逐條確認它能存取什麼。",
+      "read_only": "只讀存取",
+      "read_only_description": "工作區 owner 和 admin 可以安裝、設定和移除 Plugin。"
     },
     "account": {
-      "toast_avatar_updated": "Avatar updated",
-      "toast_profile_updated": "Profile updated"
+      "toast_avatar_updated": "頭像已更新",
+      "toast_profile_updated": "資料已更新"
     },
     "notifications": {
       "system": {
-        "hint": "Show a banner from your operating system for new inbox items when the app isn't focused."
+        "hint": "App 未獲得焦點時，新的收件匣條目透過作業系統彈出通知橫幅。"
       }
     },
     "tokens": {
       "desktop_rotation": {
-        "title": "Regenerate Desktop API token?",
-        "description": "This App uses this token to sign in its daemon. Regenerate and reconnect? The old token is revoked only after the replacement is connected. Wait for running tasks to finish first. Cancel keeps the existing token.",
-        "confirm": "Regenerate and reconnect",
-        "success": "Desktop token replaced and daemon reconnected."
+        "title": "是否重新生成 Desktop API token？",
+        "description": "這台 App 的 daemon 正在使用此 token。是否重新生成並重新連線？新 token 連線成功後才會撤銷舊 token。請先等待執行中的任務完成；取消會保留原 token。",
+        "confirm": "重新生成並重新連線",
+        "success": "Desktop token 已更新，daemon 已重新連線。"
       }
     },
     "workspace": {
-      "toast_logo_updated": "Workspace logo updated",
-      "prefix_confirm_title": "Change issue prefix?",
-      "prefix_confirm_description": "All issues will be renumbered from {{oldPrefix}}-N to {{newPrefix}}-N. External references — pull request titles, branch names, links in docs and chat — that use {{oldPrefix}}-N will stop resolving.",
-      "manage_hint": "Only admins and owners can update workspace settings.",
-      "toast_saved": "Workspace settings saved"
+      "toast_logo_updated": "工作區圖示已更新",
+      "prefix_confirm_title": "確認修改任務字首？",
+      "prefix_confirm_description": "所有任務將從 {{oldPrefix}}-N 重新命名為 {{newPrefix}}-N。任何使用舊編號的外部引用——PR 標題、分支名、文件與聊天中的連結——都會失效。",
+      "manage_hint": "只有管理員和所有者可以修改工作區設定。",
+      "toast_saved": "已儲存工作區設定"
     },
     "github": {
       "page_description": "連線 GitHub App、控制 Pull Request 如何出現在 Multica 中，並決定 Agent 在 commit 記錄裡留下哪些痕跡。",
-      "section_master": "Enable GitHub features",
-      "master_description_on": "When off, every GitHub UI affordance is hidden and no new side-effects are written. Existing data is kept on the backend. Not a development team? Just turn it off here.",
-      "section_connection": "Connection",
+      "section_master": "啟用 GitHub 功能",
+      "master_description_on": "關閉後，所有 GitHub 入口都會被隱藏，也不再產生新的副作用。後端既有資料不會被刪除。團隊不使用 GitHub？在這裡直接關掉即可。",
+      "section_connection": "連線",
       "connection_title": "GitHub App",
-      "connection_description_prefix": "Link issues to pull requests automatically. A PR links when",
-      "connection_description_suffix": "is in its branch name or title, or its body says Closes MUL-123. Merging a PR with that closing keyword also moves the issue to",
-      "connection_description_done": "Done",
+      "connection_description_prefix": "自動將任務關聯到 Pull Request。只要 PR 的分支名稱或標題中出現",
+      "connection_description_suffix": "或內文中寫了 Closes MUL-123，PR 就會關聯到對應任務；只有帶有關閉關鍵字的 PR 合併後，任務才會轉為",
+      "connection_description_done": "已完成",
       "connection_identifier_example": "MUL-123",
-      "connect_disabled_tooltip": "GitHub App is not configured on this server",
-      "read_only_hint": "Read-only view. Only workspace admins and owners can connect or disconnect GitHub.",
-      "section_features": "Features",
-      "section_repositories": "Repositories",
+      "connect_disabled_tooltip": "伺服器端未設定 GitHub App",
+      "read_only_hint": "只讀檢視。只有管理員和所有者可以連線或斷開 GitHub。",
+      "section_features": "功能",
+      "section_repositories": "程式碼儲存庫",
       "repositories_shortcut_label": "儲存庫 URL 仍在「程式碼儲存庫」標籤頁中管理",
-      "repositories_shortcut_link": "Manage repositories →"
+      "repositories_shortcut_link": "前往管理 →"
     },
     "vcs": {
-      "toast_connected": "Provider connected",
-      "toast_rotated": "Webhook secret regenerated"
+      "toast_connected": "已連線程式碼託管",
+      "toast_rotated": "已重新生成 Webhook 金鑰"
     },
     "dingtalk": {
-      "groups_overview_description": "Each connection shows its Agent, DingTalk bot, and recently observed groups."
+      "groups_overview_description": "每條連線顯示 Agent、釘釘機器人和近期有互動的群。"
     },
     "repositories": {
-      "url_empty": "(empty URL)",
-      "complete_manual_entry_first": "Complete or remove the empty manual repository before importing.",
-      "delete_aria": "Delete repository",
-      "toast_saved": "Repositories saved"
+      "url_empty": "（空 URL）",
+      "complete_manual_entry_first": "請先補全或刪除空的手動儲存庫設定，再從 GitHub 匯入。",
+      "delete_aria": "刪除儲存庫",
+      "toast_saved": "已儲存程式碼儲存庫"
     },
     "desktop": {
       "updates": {
-        "available": "Update v{{version}} is available.",
-        "progress": "Downloading update: {{percent}}%",
-        "ready": "Update v{{version}} is ready.",
-        "installing": "Installing update...",
-        "unsupported": "Automatic updates are unavailable for this installation.",
-        "status_failed": "Unable to read update status.",
-        "restart_now": "Restart now",
-        "later": "Later",
-        "release_notes": "Release notes",
-        "defer_explanation": "Later defers installation for this session. After the next launch, the App will check and download again; you can also restart manually from Settings.",
-        "description": "Control automatic background updates or check for a new version manually."
+        "available": "已有 {{version}} 版更新。",
+        "progress": "正在下載更新：{{percent}}%",
+        "ready": "{{version}} 版更新已就緒。",
+        "installing": "正在安裝更新...",
+        "unsupported": "此安裝方式不支援自動更新。",
+        "status_failed": "無法讀取更新狀態。",
+        "restart_now": "立即重新啟動",
+        "later": "稍後",
+        "release_notes": "版本說明",
+        "defer_explanation": "選擇稍後會延後本次執行期間的安裝。下次啟動後會重新檢查並下載，也可在設定中手動重新啟動。",
+        "description": "控制背景自動更新，或手動檢查新版本。"
       },
       "daemon": {
-        "pinned_managed": "This daemon is managed independently.",
-        "pinned_incompatible": "The independent daemon is incompatible with this Desktop app. Update the app or daemon.",
-        "description": "Configure how the local agent daemon behaves with the desktop app.",
-        "diagnostics_description": "Identification and connection details. Useful when filing a bug report or investigating why a runtime isn't showing up.",
-        "waiting_logs_description": "New entries will appear in real time."
+        "pinned_managed": "此守護程式由外部獨立管理。",
+        "pinned_incompatible": "獨立守護程式與此桌面應用程式不相容，請更新應用程式或守護程式。",
+        "description": "設定本機 Agent 守護程式與桌面應用協同工作的方式。",
+        "diagnostics_description": "裝置標識與連線詳細資訊，可用於提交錯誤報告或診斷執行環境未顯示的問題。",
+        "waiting_logs_description": "新日誌會即時顯示在這裡。"
       }
     },
     "members": {
-      "section_title": "Members ({{count}})",
-      "pending_title": "Pending invitations ({{count}})",
-      "pending_status": "Pending",
-      "revoke_invitation_tooltip": "Revoke invitation",
-      "share_links_title": "Share links",
-      "role_field": "Role:",
-      "expiry_field": "Expiry:"
+      "section_title": "成員（{{count}}）",
+      "pending_title": "待處理邀請（{{count}}）",
+      "pending_status": "待處理",
+      "revoke_invitation_tooltip": "撤銷邀請",
+      "share_links_title": "分享連結",
+      "role_field": "角色：",
+      "expiry_field": "有效期："
     },
     "integrations": {
-      "description": "Connect your tools and manage each integration in one place.",
-      "code_title": "Code & repositories",
-      "messaging_title": "Messaging channels",
-      "apps_title": "Your connected apps",
-      "apps_scope": "These app connections belong to your account. Workspace channel connections are managed above.",
-      "github_hint": "Connect GitHub and configure pull request linking.",
-      "vcs_hint": "Connect GitLab, Gitea, or Forgejo.",
-      "back": "All integrations",
-      "channel_hint": "Chat with agents and create issues from {{channel}}."
+      "description": "連線常用工具，分別管理每項整合。",
+      "code_title": "程式碼與儲存庫",
+      "messaging_title": "訊息頻道",
+      "apps_title": "我的應用程式連線",
+      "apps_scope": "這些應用程式連線屬於你的帳號。工作區的訊息頻道連線在上方管理。",
+      "github_hint": "連線 GitHub，設定 PR 關聯。",
+      "vcs_hint": "連線 GitLab、Gitea 或 Forgejo。",
+      "back": "所有整合",
+      "channel_hint": "在 {{channel}} 中與 Agent 對話、建立任務。"
     }
   }
 }
