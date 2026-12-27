@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { ApiError } from "@multica/core/api";
 import { configureShortcutPlatform } from "@multica/core/shortcuts";
 import { renderWithI18n } from "../../test/i18n";
@@ -43,8 +44,8 @@ vi.mock("../../common/use-viewing-timezone", () => ({ useViewingTimezone: () => 
 
 async function renderForm(defaultAgentId = "emacs") {
   renderWithI18n(<WakeupCreate workspaceId="ws" issueId="issue" defaultAgentId={defaultAgentId} />, { locale: "zh-Hant" });
-  fireEvent.click(screen.getByRole("button", { name: "新建喚醒" }));
-  await screen.findByRole("form", { name: "新建喚醒" });
+  fireEvent.click(screen.getByRole("button", { name: "新增喚醒" }));
+  await screen.findByRole("form", { name: "新增喚醒" });
 }
 
 async function chooseCondition(label: string) {
@@ -68,7 +69,7 @@ describe("WakeupCreate", () => {
       <WakeupCreate workspaceId="ws" issueId="issue" defaultAgentId="emacs" defaultOpen onOpenChange={onOpenChange} />,
       { locale: "zh-Hant" },
     );
-    const form = await screen.findByRole("form", { name: "新建喚醒" });
+    const form = await screen.findByRole("form", { name: "新增喚醒" });
     fireEvent.keyDown(form, { key: "Escape" });
     await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
   });
@@ -78,11 +79,11 @@ describe("WakeupCreate", () => {
       <WakeupCreate workspaceId="ws" issueId="issue" defaultAgentId="emacs" defaultOpen={defaultOpen} />
     );
     const { rerender } = renderWithI18n(view(true), { locale: "zh-Hant" });
-    fireEvent.keyDown(await screen.findByRole("form", { name: "新建喚醒" }), { key: "Escape" });
-    await waitFor(() => expect(screen.queryByRole("form", { name: "新建喚醒" })).not.toBeInTheDocument());
+    fireEvent.keyDown(await screen.findByRole("form", { name: "新增喚醒" }), { key: "Escape" });
+    await waitFor(() => expect(screen.queryByRole("form", { name: "新增喚醒" })).not.toBeInTheDocument());
     rerender(view(false));
     rerender(view(true));
-    expect(await screen.findByRole("form", { name: "新建喚醒" })).toBeInTheDocument();
+    expect(await screen.findByRole("form", { name: "新增喚醒" })).toBeInTheDocument();
   });
 });
 
@@ -90,14 +91,14 @@ describe("WakeupCreateForm", () => {
   it("says a reply wait for the assignee joins the run a comment already starts", async () => {
     await renderForm();
     await chooseCondition("有人回覆");
-    expect(screen.getByText(/Emacs 是負責人，成員發評論時本來就會被觸發/)).toBeVisible();
+    expect(screen.getByText(/Emacs 是負責人，成員發留言時本來就會被觸發/)).toBeVisible();
   });
 
   it("says nothing when the rule wakes someone other than the assignee", async () => {
     assigneeAgent = "grok";
     await renderForm();
     await chooseCondition("有人回覆");
-    expect(screen.queryByText(/是負責人，成員發評論時本來就會被觸發/)).toBeNull();
+    expect(screen.queryByText(/是負責人，成員發留言時本來就會被觸發/)).toBeNull();
   });
 
   it("asks for a condition before creating anything", async () => {
@@ -112,7 +113,7 @@ describe("WakeupCreateForm", () => {
     await chooseCondition("有人回覆");
     expect(screen.getByRole("radiogroup", { name: "觸發次數" })).toBeVisible();
     expect(screen.getByRole("button", { name: /最多等待: 7 天/ })).toBeVisible();
-    expect(screen.getByRole("button", { name: /超時後: 喚醒 Emacs 處理/ })).toBeVisible();
+    expect(screen.getByRole("button", { name: /逾時後: 喚醒 Emacs 處理/ })).toBeVisible();
     fireEvent.change(screen.getByLabelText("喚醒後要做什麼"), { target: { value: "按回覆繼續實現階段 2" } });
     fireEvent.click(screen.getByRole("radio", { name: "重複喚醒" }));
     // A repeating wait gets a cap on how many runs it may start.
@@ -130,7 +131,7 @@ describe("WakeupCreateForm", () => {
         on_timeout: "wake",
       }),
     );
-    await waitFor(() => expect(screen.queryByRole("form", { name: "新建喚醒" })).toBeNull());
+    await waitFor(() => expect(screen.queryByRole("form", { name: "新增喚醒" })).toBeNull());
   });
 
   it("requires an agent when the issue has no agent assignee", async () => {
@@ -138,20 +139,20 @@ describe("WakeupCreateForm", () => {
     await chooseCondition("在某個時間");
     fireEvent.change(screen.getByLabelText("喚醒後要做什麼"), { target: { value: "看一下 CI" } });
     fireEvent.click(screen.getByRole("button", { name: /建立/ }));
-    expect(screen.getByRole("alert")).toHaveTextContent("請選擇要喚醒的 AI 代理");
+    expect(screen.getByRole("alert")).toHaveTextContent("請選擇要喚醒的 Agent");
   });
 
   it("asks for an agent instead of preselecting an assignee this member cannot run", async () => {
     await renderForm("secret");
-    expect(screen.getByRole("button", { name: /選擇 AI 代理/ })).toBeVisible();
-    fireEvent.click(screen.getByRole("button", { name: /選擇 AI 代理/ }));
+    expect(screen.getByRole("button", { name: /選擇 Agent/ })).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: /選擇 Agent/ }));
     expect(await screen.findByText("Emacs")).toBeVisible();
     expect(screen.queryByText("Secret")).toBeNull();
     fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" });
     await chooseCondition("在某個時間");
     fireEvent.change(screen.getByLabelText("喚醒後要做什麼"), { target: { value: "看一下 CI" } });
     fireEvent.click(screen.getByRole("button", { name: /建立/ }));
-    expect(screen.getByRole("alert")).toHaveTextContent("請選擇要喚醒的 AI 代理");
+    expect(screen.getByRole("alert")).toHaveTextContent("請選擇要喚醒的 Agent");
     expect(create).not.toHaveBeenCalled();
   });
 
@@ -163,9 +164,9 @@ describe("WakeupCreateForm", () => {
     await chooseCondition("在某個時間");
     fireEvent.change(screen.getByLabelText("喚醒後要做什麼"), { target: { value: "看一下 CI" } });
     fireEvent.click(screen.getByRole("button", { name: /建立/ }));
-    expect(await screen.findByRole("alert")).toHaveTextContent("你無權執行這個 AI 代理");
+    expect(await screen.findByRole("alert")).toHaveTextContent("你無權執行這個 Agent");
     expect(screen.getByLabelText("喚醒後要做什麼")).toHaveValue("看一下 CI");
-    expect(screen.getByRole("form", { name: "新建喚醒" })).toBeVisible();
+    expect(screen.getByRole("form", { name: "新增喚醒" })).toBeVisible();
   });
 
   it("does not blame rule management for another refusal on create", async () => {
@@ -197,7 +198,7 @@ describe("WakeupCreateForm", () => {
     fireEvent.click(screen.getByRole("button", { name: /建立/ }));
     expect(await screen.findByRole("alert")).toHaveTextContent("已達上限");
     expect(screen.getByLabelText("喚醒後要做什麼")).toHaveValue("看一下 CI");
-    expect(screen.getByRole("form", { name: "新建喚醒" })).toBeVisible();
+    expect(screen.getByRole("form", { name: "新增喚醒" })).toBeVisible();
   });
 
   it("submits with Cmd+Enter", async () => {
@@ -207,6 +208,70 @@ describe("WakeupCreateForm", () => {
     fireEvent.change(input, { target: { value: "看一下 CI" } });
     fireEvent.keyDown(input, { key: "Enter", metaKey: true });
     await waitFor(() => expect(create).toHaveBeenCalledWith(expect.objectContaining({ kind: "at", mode: "once" })));
+  });
+
+  it("parses natural language custom wakeup times instead of native datetime-local", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      vi.setSystemTime(new Date(2026, 11, 20, 2, 18));
+      await renderForm();
+      await chooseCondition("在某個時間");
+      fireEvent.click(screen.getByRole("button", { name: /在某個時間: 1 小時後/ }));
+      fireEvent.click(await screen.findByRole("menuitemradio", { name: "自訂時間" }));
+
+      const timeInput = screen.getByPlaceholderText("試試 monday 9am、下週三下午3點、2小時後...");
+      fireEvent.change(timeInput, { target: { value: "下周三下午3点" } });
+      fireEvent.change(screen.getByLabelText("喚醒後要做什麼"), { target: { value: "跟进进度" } });
+      fireEvent.click(screen.getByRole("button", { name: /建立/ }));
+
+      await waitFor(() =>
+        expect(create).toHaveBeenCalledWith(
+          expect.objectContaining({
+            kind: "at",
+            mode: "once",
+            at: new Date(2026, 11, 23, 15, 0).toISOString(),
+          }),
+        ),
+      );
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("restores custom time display when switching presets and blocks empty submission", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      vi.setSystemTime(new Date(2026, 11, 20, 2, 18));
+      const user = userEvent.setup();
+      await renderForm();
+      await chooseCondition("在某個時間");
+      await user.click(screen.getByRole("button", { name: /在某個時間: 1 小時後/ }));
+      await user.click(await screen.findByRole("menuitemradio", { name: "自訂時間" }));
+
+      const timeInput = screen.getByPlaceholderText("試試 monday 9am、下週三下午3點、2小時後...");
+      fireEvent.change(timeInput, { target: { value: "fri 3pm" } });
+
+      // Switch to 1h preset and back to custom — saved draft value must display again.
+      await user.click(screen.getByRole("button", { name: /在某個時間: 自訂時間/ }));
+      await user.click(await screen.findByRole("menuitemradio", { name: "1 小時後" }));
+      await waitFor(() =>
+        expect(screen.queryByPlaceholderText("試試 monday 9am、下週三下午3點、2小時後...")).toBeNull(),
+      );
+      await user.click(screen.getByRole("button", { name: /在某個時間: 1 小時後/ }));
+      await user.click(await screen.findByRole("menuitemradio", { name: "自訂時間" }));
+
+      const restoredInput = await screen.findByPlaceholderText("試試 monday 9am、下週三下午3點、2小時後...");
+      expect((restoredInput as HTMLInputElement).value).toMatch(/12月25日|Dec 25/);
+
+      // Clearing the input must also clear draft.atCustom and reject submission.
+      fireEvent.change(restoredInput, { target: { value: "" } });
+      fireEvent.change(screen.getByLabelText("喚醒後要做什麼"), { target: { value: "跟进进度" } });
+      fireEvent.click(screen.getByRole("button", { name: /建立/ }));
+      expect(screen.getByRole("alert")).toHaveTextContent("請選擇未來的時間。");
+      expect(create).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 

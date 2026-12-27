@@ -1,4 +1,16 @@
 {
+  "agents:app_requests.new_app": {
+    "upstream": "此 AI 代理的新應用",
+    "translation": "這個 Agent 的新應用程式"
+  },
+  "agents:apps_section.empty": {
+    "upstream": "這個 AI 代理還沒有使用任何應用。",
+    "translation": "這個 Agent 尚未使用任何應用程式。"
+  },
+  "agents:archived.title": {
+    "upstream": "已歸檔 AI 代理",
+    "translation": "已封存 Agent"
+  },
   "agents:bulk_env.duplicate_key": {
     "upstream": "\"{{key}}\" 重複了。",
     "translation": "「{{key}}」重複了。"
@@ -6,6 +18,10 @@
   "agents:bulk_env.invalid_key": {
     "upstream": "\"{{key}}\" 不是有效的變數名稱：只能用字母、數字和底線，且不能以數字開頭。",
     "translation": "「{{key}}」不是有效的變數名稱：只能用字母、數字和底線，且不能以數字開頭。"
+  },
+  "agents:conversation_starters.create_hint": {
+    "upstream": "選填。新建與這個 AI 代理的對話時顯示。",
+    "translation": "選填。開始與這個 Agent 對話時會顯示。"
   },
   "agents:create_dialog.runtime_private_locked_tooltip": {
     "upstream": "私有執行時——只有執行時所有者可在其上建立 AI 代理。如果需要共享，請聯絡所有者切換為\"公開\"。",
@@ -26,6 +42,10 @@
   "agents:no_matches.search_archived": {
     "upstream": "沒有已歸檔 AI 代理匹配\"{{query}}\"。",
     "translation": "沒有已歸檔 Agent 符合「{{query}}」。"
+  },
+  "agents:page.scope_title.archived": {
+    "upstream": "已歸檔 AI 代理",
+    "translation": "已封存 Agent"
   },
   "agents:pickers.model_custom_tooltip": {
     "upstream": "使用\"{{value}}\"作為自定義模型 ID",

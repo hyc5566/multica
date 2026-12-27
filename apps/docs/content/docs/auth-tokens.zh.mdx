@@ -9,7 +9,7 @@ import { Callout } from "fumadocs-ui/components/callout";
 
 ## 瀏覽器登入工作階段
 
-使用電子郵件驗證碼或 Google 登入後，Multica 會將 JWT 儲存在名為 `multica_auth` 的 HttpOnly cookie 中。瀏覽器會自動傳送這個 cookie；JavaScript 無法直接讀取。
+透過電子郵件驗證碼、Google 或[通行金鑰](/two-step-verification)登入後，Multica 會把 JWT 儲存到名為 `multica_auth` 的 HttpOnly cookie 中。瀏覽器自動攜帶它，JavaScript 無法直接讀取。
 
 工作階段預設有效 30 天，但不會從登入時起固定倒數：持續使用的工作階段會在到期前重新簽發，因此不必定期重新登入。只有剩餘有效期限不到一半時才會重新簽發，所以閒置的工作階段可能在最後使用後不到 30 天就失效。自架管理員可透過 `AUTH_TOKEN_TTL` 調整期限，請參閱[登入與註冊](/auth-setup#登入有效期)。登出會清除目前瀏覽器中的驗證和 CSRF cookie。
 
@@ -19,7 +19,7 @@ import { Callout } from "fumadocs-ui/components/callout";
 
 個人存取權杖（PAT）以 `mul_` 開頭，代表你的帳號。它能存取你有權使用的所有工作區和 API，請像密碼一樣妥善保管。
 
-在 **設定 → API Token** 中建立權杖時，需要填寫名稱，並選擇 30 天、90 天、1 年或永不過期，預設選中 90 天。完整權杖只顯示一次；收起後，Multica 只保留：
+在 **設定 → 開發者接入 → API Token** 中建立權杖時，需要填寫名稱，並選擇 30 天、90 天、1 年或永不過期，預設選中 90 天。完整權杖只顯示一次；收起後，Multica 只保留：
 
 - 權杖的雜湊值；
 - 用於辨識權杖的前幾個字元；
@@ -27,7 +27,7 @@ import { Callout } from "fumadocs-ui/components/callout";
 
 完整權杖無法復原。若遺失，請撤銷舊權杖並建立新的。
 
-仅限 [Multica MCP](/multica-mcp) 使用的静态 `mul_` 令牌（权限限定为 `mcp:read` 或 `mcp:read` + `mcp:write`，并绑定到单个工作区）在 **设置 → Multica MCP** 中生成与吊销，不显示在 **设置 → API Token** 中，且无法调用常规 REST、守护进程或 WebSocket 接口。
+僅限 [Multica MCP](/multica-mcp) 使用的靜態 `mul_` 權杖（權限限定為 `mcp:read` 或 `mcp:read` + `mcp:write`，並綁定單一工作區）在 **設定 → 開發者接入 → 外部用戶端 (MCP)** 中產生與撤銷，不會顯示在 **設定 → 開發者接入 → API Token** 中，也無法呼叫一般 REST、常駐程式或 WebSocket 介面。
 
 <Callout type="warning">
 請勿將 PAT 放進儲存庫、任務、留言、螢幕截圖或日誌，也不要直接寫在會被儲存的 shell 命令中。
@@ -79,7 +79,7 @@ API 請求按呼叫方限流，演算法是漏桶：每個桶裝得下一小時�
 
 - **個人訪問令牌**：每人在每個工作區一個桶，這個人的所有令牌共用。工作區取令牌繫結的工作區，或 `X-Workspace-ID` header、`workspace_id` 查詢引數指定的工作區。不帶工作區的請求，每人另有一個共用的桶；用 slug 指定工作區、或指定了兩個不同 ID 的請求，也計入這個桶。
 - **登入會話**（網頁、桌面端、移動端）：和令牌分開計，指令碼用完自己的額度，不會把你鎖在應用之外。
-- **Agent執行**：每次執行的臨時令牌各有一個桶。
+- **Agent 執行**：每位 Agent 所有者在每個工作區一個桶，這個人名下所有 Agent 的每次執行共用，和他的權杖分開計。沒有所有者的 Agent，計到它所在執行環境的所有者名下。
 - **認證失敗**：按 IP 地址計。
 
 在 Multica Cloud 上，個人訪問令牌的額度取決於工作區的套餐。自託管例項預設不限流，除非管理員設定了額度，見[環境變數](/environment-variables)。
@@ -91,6 +91,9 @@ API 請求按呼叫方限流，演算法是漏桶：每個桶裝得下一小時�
 | `X-RateLimit-Requests-Limit` | 每小時允許的請求數 |
 | `X-RateLimit-Requests-Remaining` | 現在還能發出的請求數 |
 | `X-RateLimit-Requests-Reset` | 桶重新裝滿的時間，UTC 毫秒時間戳 |
+| `X-RateLimit-Requests-Cost` | 大回應個人存取權杖請求消耗的額度單位（大於 `1` 時返回） |
+
+對個人存取權杖而言，不超過 64 KiB 的回應計為 `1` 次請求，更大的回應按每 64 KiB（未壓縮）折算 `1` 個額度單位；對同一 issue 反覆拉取大體積留言列表還受單獨的單 issue 小時限額約束，請改用 `--since <RFC3339>` 或 `--roots-only --summary` 增量/摘要讀取。
 
 超出額度的請求會收到 HTTP `429`，帶有以秒為單位的 `Retry-After` header，正文類似：
 
@@ -104,11 +107,11 @@ API 請求按呼叫方限流，演算法是漏桶：每個桶裝得下一小時�
 
 `multica auth logout` 只會刪除目前 CLI profile 中儲存的 PAT；在 Web 登出只會刪除目前瀏覽器的 cookie。兩者都不會撤銷伺服器上的個人存取權杖。
 
-如果權杖可能已外洩，請立即前往 **設定 → API 權杖** 撤銷。撤銷後，這個 PAT 將無法再使用；其他儲存了它的電腦和指令碼也會失去存取權。
+如果權杖可能洩露，到 **設定 → 開發者接入 → API Token** 中立即吊銷。吊銷後，這個 PAT 無法再次使用，已經儲存它的其他電腦和腳本也會失去存取權限。
 
 ## Multica MCP OAuth 2.1 權杖
 
-透過 [Multica MCP](/multica-mcp) OAuth 2.1 連線的外部 MCP 使用者端會獲得有效期 1 小時的 `moa_` 訪問權杖與有效期 30 天的輪換式 `mor_` 重新整理權杖（重放已輪換或已吊銷的重新整理權杖會立即吊銷整組授權）。`moa_` 權杖僅可用於 MCP 端點，常規 REST 與daemon介面會拒絕它；隨時可在 **設定 → Multica MCP → 連線** 斷開以立即吊銷對應授權和全部權杖。
+透過 [Multica MCP](/multica-mcp) OAuth 2.1 連接的外部 MCP 用戶端會獲得有效期 1 小時的 `moa_` 存取權杖與有效期 30 天的輪換式 `mor_` 更新權杖（重放已輪換或已吊銷的更新權杖會立即吊銷整組授權）。`moa_` 權杖僅可用於 MCP 端點，常規 REST 與常駐程式介面會拒絕它；隨時可在 **設定 → 開發者接入 → 外部用戶端 (MCP)** 斷開以立即吊銷對應授權和全部權杖。
 
 ## Agent 執行的臨時權杖
 

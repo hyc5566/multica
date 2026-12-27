@@ -320,7 +320,7 @@ class AccountScopeTests(unittest.TestCase):
             manifest = {'version': '3.0.0', 'commit': third_commit, 'data_compatibility': 'multica-profile-v1',
                         'assets': [{'role': 'binary', 'size': len(b'third binary'), 'sha256': third_hash}]}
             cfg2 = dict(cfg, staged=str(third), cli=str(observer2), evidence_dir=str(self.asset / 'evidence-second'))
-            def processes(uid, guard=None):
+            def processes(uid, guard=None, **inventory_options):
                 return [{'pid': state['pid'], 'uid': uid, 'exe': str(self.binary), 'app': False}]
             with mock.patch.object(u, 'build_plan', side_effect=real_build_plan), \
                  mock.patch.object(u, 'target_machine_fingerprint', return_value='e' * 64), \
@@ -853,6 +853,21 @@ class PreparationTests(unittest.TestCase):
             with self.assertRaises(u.updater.Refusal):
                 u.validate_manifest(manifest)
         u.validate_manifest(self.manifest())
+
+    def test_release_version_accepts_upstream_build_metadata(self):
+        manifest = self.manifest()
+        manifest['version'] += '+up.5fbd8da'
+        manifest['assets'][0]['url'] = manifest['assets'][0]['url'].replace(
+            '0.8.1-zh-tw.3', manifest['version'])
+        self.assertIs(u.validate_manifest(manifest), manifest)
+
+    def test_release_version_rejects_unrecognized_build_metadata(self):
+        manifest = self.manifest()
+        manifest['version'] += '+xxx'
+        manifest['assets'][0]['url'] = manifest['assets'][0]['url'].replace(
+            '0.8.1-zh-tw.3', manifest['version'])
+        with self.assertRaisesRegex(u.updater.Refusal, 'invalid release version'):
+            u.validate_manifest(manifest)
 
     def test_release_url_and_redirect_origin(self):
         version = '0.8.1-zh-tw.3'

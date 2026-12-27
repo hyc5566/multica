@@ -4,12 +4,11 @@ import { describe, expect, it } from "vitest";
 import type { TFunction } from "i18next";
 import { createI18n } from "@multica/core/i18n/react";
 import enAutopilots from "../../../locales/en/autopilots.json";
-import { describeSchedule } from "./describe";
+import zhHant from "../../../locales/zh-Hant";
+import { describeSchedule, describeScheduleCompact } from "./describe";
 import { parseCron } from "./cron-mapping";
 import { getDefaultScheduleConfig } from "./model";
-import zhHant from "../../../locales/zh-Hant";
 
-const zhAutopilots = zhHant["autopilots"];
 
 // The description is the editor's plain-language readback of the structured
 // model. Advanced-only expressions have no structured model to describe, so
@@ -59,7 +58,7 @@ describe("describeSchedule (en)", () => {
 });
 
 describe("describeSchedule (zh-Hant)", () => {
-  const t = fixedT("zh-Hant", zhAutopilots);
+  const t = fixedT("zh-Hant", zhHant.autopilots!);
   const describeExpr = (expr: string) => describeSchedule(t, parseCron(expr, TZ));
 
   it.each([
@@ -69,5 +68,28 @@ describe("describeSchedule (zh-Hant)", () => {
     ["30 10 15 * *", "10:30 · 每月 15 日"],
   ])("%s → %s", (expr, expected) => {
     expect(describeExpr(expr)).toBe(expected);
+  });
+});
+
+describe("describeScheduleCompact", () => {
+  const en = fixedT("en", enAutopilots);
+  const zh = fixedT("zh-Hant", zhHant.autopilots!);
+
+  // One line of a list row: days lead, and what every schedule has is left out.
+  it.each([
+    ["0 9 * * *", "Every day at 09:00"],
+    ["30 18 * * 1-5", "Mon–Fri at 18:30"],
+    ["0 */2 * * *", "Every 2 hours"],
+  ])("puts %s as %s", (expr, text) => {
+    expect(describeScheduleCompact(en, parseCron(expr, TZ))).toBe(text);
+  });
+
+  it("reads naturally in Chinese", () => {
+    expect(describeScheduleCompact(zh, parseCron("0 2 * * *", TZ))).toBe("每天 02:00");
+    expect(describeScheduleCompact(zh, parseCron("0 */2 * * *", TZ))).toBe("每 2 小時");
+  });
+
+  it("has no words for an advanced expression", () => {
+    expect(describeScheduleCompact(en, parseCron("0 9 1-3 2 *", TZ))).toBeNull();
   });
 });

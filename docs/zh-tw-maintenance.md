@@ -23,10 +23,12 @@ Keep the legacy App channel empty; only protocol-aware clients consume `coordina
 
 Apply these layers in order when rebuilding the branch:
 
-1. UI copy: convert `packages/views/locales/zh-Hans/*.json`, landing-page copy,
-   Taiwan-facing web metadata, and generated workspace names. Keep the internal
-   `zh-Hans` locale key for API and storage compatibility, but expose `zh-TW` in
-   HTML and platform metadata.
+1. UI copy: keep the upstream `zh-Hans` and `zh-Hant` locale files unchanged and
+   put Taiwan wording in the overlay (`packages/core/i18n/zh-tw-glossary.json`,
+   `packages/views/locales/zh-tw/`, `apps/mobile/locales/zh-tw/`). Every Chinese
+   preference, including a stored `zh-Hans`, resolves to `zh-Hant`; HTML and
+   platform metadata expose `zh-TW`. Landing-page copy, web metadata, and
+   generated workspace names are still edited in place.
 2. Desktop identity: use `apps/desktop/electron-builder.zh-tw.yml` to give the
    local edition its own product name, bundle identifier, executable name,
    and user-data directory. Use the upstream `multica://` protocol for Web
@@ -75,8 +77,9 @@ patch. Rebuild it as two small commits after the localization layers:
 
 1. Direct daemon probes: replay the self-contained provider probe files under
    `server/pkg/agent/`, the narrow daemon dispatch hook, and their fixture-only
-   tests. The probe reads local OAuth credentials and calls fixed Codex,
-   Claude, or Antigravity endpoints without starting an agent task. See
+   tests. Codex and Claude read local OAuth credentials and call fixed
+   endpoints; Antigravity runs the official `agy usage` command. None of them
+   starts an agent task. See
    `server/pkg/agent/provider_usage_probe.md` for the credential and rate-limit
    boundary.
 2. Refresh coordinator and presentation: add the provider-usage snapshot
@@ -123,17 +126,20 @@ and the Agent usage component. During a future rebuild, prefer adapting those
 small seams to the latest upstream contracts over copying old surrounding
 files.
 
-### Antigravity explicit quota-summary layer (HYCLV-80)
+### Antigravity official usage layer
 
-Replay the direct `retrieveUserQuotaSummary` probe, the Antigravity UI pool helper,
-translations and the task checkpoint pool selection together. Preserve explicit
-five-hour/weekly windows, unknown values and provider-confirmed shared bucket
-IDs. Do not replay agy-hud's reset-time inference or missing-value defaults.
-Keep the production `cloudcode-pa.googleapis.com` quota-summary endpoint
-(HYCLV-363); the earlier `daily-` backend can return only third-party pools.
-Verify all four explicit windows against the published Python probe on a real
-runtime, since HTTP 200 and fixture tests alone do not establish quota coverage.
-See [source evidence, tests and rebuilding](agy-quota.zh-tw.md).
+Replay `antigravity_usage.go`, the Antigravity UI pool helper, translations and
+the task checkpoint pool selection together. Upstream's
+`probeAntigravityRateLimits` calls the shared `runAntigravityUsage`, so port any
+upstream change to its version floor, environment defaults, timeouts or
+model-turn guard there.
+Preserve explicit five-hour/weekly windows, unknown values and
+provider-confirmed shared bucket IDs. Do not bring back the direct
+`retrieveUserQuotaSummary` request, per-model pool estimates, reset-time
+inference or missing-value defaults. Compare every window with
+`agy usage --output-format json` on a real runtime with some usage: fixture
+tests, HTTP 200 or a uniform 100% do not show that the numbers are right.
+See [source, display rules and verification](agy-quota.zh-tw.md).
 
 ### Task quota checkpoint layer
 
@@ -368,8 +374,8 @@ is explicitly authorized.
   the board layout preference, LAN trust and isolated Desktop identity. Attach
   quota controls to the new upstream page/header structure rather than restoring
   retired layouts. Do not restore the deleted onboarding bootstrap shim.
-- Upstream now supports `zh-Hant` and `es`. Keep `zh-Hans` as the Taiwan
-  compatibility key, preserve both new supported locales, and translate Taiwan
+- Upstream now supports `zh-Hant` and `es`. Accept a stored `zh-Hans` as
+  Taiwan Chinese and load `zh-Hant` for it, preserve both new supported locales, and translate Taiwan
   feature keys for every locale. HTML language maps must include the full locale
   catalog. Resolve operator installer settings through the upstream setup-target
   readiness contract; missing configuration must not fall back to Cloud setup.
@@ -522,7 +528,7 @@ download hashes and a protocol-aware App receiving latest after publication.
 
 繁中介面中的 agent 一律保留英文 `Agent`，列表標題可用 `Agents`；不翻成「智能體」「智慧體」「助理」或「代理」。此規則包含 Web／Desktop 共用 locale、入口頁、內建上手引導、CLI 顯示文案及分支內相關說明文件；網路 proxy 的「代理」與使用者自行命名的內容不在替換範圍。
 
-未儲存語系偏好的 Web 新訪客預設繁體中文；明確選擇英文等既有語系時保留 cookie 偏好。入口頁和登入頁透過 `apps/web/lib/locale-routing.ts` 共用這項決策。相容性 key `zh-Hans` 仍載入繁中資源，不更動 API／資料庫語系 enum。重建時檢查首頁、登入頁、導航與 Agent 頁，並核對翻譯 key 和插值不變。
+未儲存語系偏好的 Web 新訪客預設繁體中文；明確選擇英文等既有語系時保留 cookie 偏好。入口頁和登入頁透過 `apps/web/lib/locale-routing.ts` 共用這項決策。已儲存的 `zh-Hans` 偏好會載入 `zh-Hant` 的繁中資源，不更動 API／資料庫語系 enum。重建時檢查首頁、登入頁、導航與 Agent 頁，並核對翻譯 key 和插值不變。
 
 ## Uniform board layout layer (HYCLV-43)
 
@@ -536,7 +542,7 @@ To rebuild this optional Taiwan-edition UI feature on a fresh upstream:
    220px is the compact preset's lower bound; there is no per-column resizing.
 3. Add the two pressed-state buttons under Display in `issues-header.tsx`, only
    for board and swimlane. Localize `display.layout_*` in all four issue bundles;
-   the Taiwan edition's `zh-Hans` bundle reads `版面`, `緊緻`, `預設`.
+   the Taiwan overlay (`zh-tw/additions.json`) reads `版面`, `緊緻`, `預設`.
 4. Use the width in `board-column.tsx`, the board drag overlay (subtract 24px for
    existing column/card padding), and `swimlane-view.tsx` (grid, track and overlay).
    Keep all columns equal, even when grouping by assignee/project/property.
@@ -582,7 +588,7 @@ this feature does not authorize deployment.
 
 ## HYCLV-202：任務側邊面板與 artifacts 用語
 
-沿用 `zh-Hans` 相容性 key，修正 `issues.json` 的 PR 顯示、`pr_automation`、
+用語現由 `packages/views/locales/zh-tw/` 疊加層維護，範圍包含 `issues.json` 的 PR 顯示、`pr_automation`、
 `execution_log`、`runs_timeline`、`wakeups`、`deliverables`，以及 `editor.json`
 的附件預覽。產物名稱統一為小寫 `artifacts`；Run 使用「執行」，時間線使用
 「時間軸」，Agent 保留英文。額度觀測與 CSV 匯出的 20 個缺漏 key 也須保留。

@@ -161,7 +161,7 @@ func TestChatQuotaCheckpointHydration(t *testing.T) {
 		testPool.Exec(ctx, `DELETE FROM agent_task_queue WHERE id = $1`, taskID)
 	})
 
-	if err := testHandler.Queries.UpsertTaskUsage(ctx, db.UpsertTaskUsageParams{
+	if _, err := testHandler.Queries.UpsertTaskUsage(ctx, db.UpsertTaskUsageParams{
 		TaskID: parseUUID(taskID), Provider: "codex", Model: "gpt-6-astra",
 		InputTokens: 100, OutputTokens: 20, CacheReadTokens: 30, CacheWriteTokens: 5,
 	}); err != nil {

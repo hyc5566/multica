@@ -1,43 +1,6 @@
 package agent
 
-import (
-	"context"
-	"os"
-	"path/filepath"
-	"runtime"
-	"strings"
-	"testing"
-)
-
-func TestRefreshAntigravityCredentialUsesExplicitUncachedModelsCommand(t *testing.T) {
-	if runtime.GOOS == "windows" {
-		t.Skip("shell fixture")
-	}
-	marker := filepath.Join(t.TempDir(), "calls")
-	t.Setenv("MULTICA_TEST_RENEW_MARKER", marker)
-	path := filepath.Join(t.TempDir(), "fake-agy")
-	if err := os.WriteFile(path, []byte("#!/bin/sh\n[ \"$#\" = 1 ] && [ \"$1\" = models ] || exit 9\necho call >> \"$MULTICA_TEST_RENEW_MARKER\"\necho fixture-output\necho fixture-error >&2\n"), 0700); err != nil {
-		t.Fatal(err)
-	}
-	for range 2 {
-		if !RefreshAntigravityCredential(context.Background(), NewCommand(path, nil)) {
-			t.Fatal("native model command failed")
-		}
-	}
-	if data, err := os.ReadFile(marker); err != nil || string(data) != "call\ncall\n" {
-		t.Fatalf("renewal was cached: %q, %v", data, err)
-	}
-	for _, cmd := range []Command{{}, NewCommand(filepath.Join(t.TempDir(), "missing"), nil), NewCommand(path, []string{"unexpected"})} {
-		if RefreshAntigravityCredential(context.Background(), cmd) {
-			t.Fatal("missing or failing command reported success")
-		}
-	}
-	ctx, cancel := context.WithCancel(context.Background())
-	cancel()
-	if RefreshAntigravityCredential(ctx, NewCommand(path, nil)) {
-		t.Fatal("canceled renewal reported success")
-	}
-}
+import "testing"
 
 func TestParseProviderUsageProbeAcceptsRateLimitMetadata(t *testing.T) {
 	t.Parallel()
@@ -55,14 +18,6 @@ func TestParseProviderUsageProbeAcceptsRateLimitMetadata(t *testing.T) {
 	}
 	if got.Status != "rate_limited" || got.RetryAfterSeconds == nil || *got.RetryAfterSeconds != 25 {
 		t.Fatalf("rate-limited snapshot = %+v", got)
-	}
-}
-
-func TestParseProviderUsageProbeAcceptsNativeRefreshHint(t *testing.T) {
-	raw := []byte(`{"provider":"antigravity","status":"auth_required","source":"unavailable","observed_at":"2026-08-31T10:00:00Z","credential_refresh_needed":true}`)
-	usage, err := parseProviderUsageProbe(raw, "antigravity")
-	if err != nil || !usage.CredentialRefreshNeeded {
-		t.Fatalf("refresh hint was lost: %+v, %v", usage, err)
 	}
 }
 
@@ -89,33 +44,6 @@ func TestParseProviderUsageProbeAcceptsQuotaWindows(t *testing.T) {
 		t.Fatal(err)
 	}
 	if len(got.Windows) != 1 || got.Windows[0].UsedPercent == nil || *got.Windows[0].UsedPercent != 23.5 {
-		t.Fatalf("quota snapshot = %+v", got)
-	}
-}
-
-func TestParseProviderUsageProbeKeepsQuotaGroupModels(t *testing.T) {
-	t.Parallel()
-	raw := []byte(`{
-		"provider":"antigravity",
-		"status":"available",
-		"source":"official",
-		"observed_at":"2026-08-31T10:00:00Z",
-		"windows":[{
-			"id":"gemini-5h",
-			"group":"Gemini Models",
-			"label":"Five Hour Limit Remaining",
-			"used_percent":10,
-			"remaining_percent":90,
-			"window_duration_mins":300,
-			"unit":"percent",
-			"models":["Gemini 4 Neon","Gemini 3.8 Flash"]
-		}]
-	}`)
-	got, err := parseProviderUsageProbe(raw, "antigravity")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(got.Windows) != 1 || strings.Join(got.Windows[0].Models, ",") != "Gemini 4 Neon,Gemini 3.8 Flash" {
 		t.Fatalf("quota snapshot = %+v", got)
 	}
 }

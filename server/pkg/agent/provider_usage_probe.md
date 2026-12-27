@@ -1,7 +1,10 @@
 # Direct provider usage probe
 
-The Multica daemon uses `provider_usage_probe.py` to fetch account quota data
-without starting an agent CLI or creating a model request. The Python source is
+The Multica daemon uses `provider_usage_probe.py` to fetch Claude Code and Codex
+account quota data without starting an agent CLI or creating a model request.
+Antigravity does not use this helper: the daemon runs the official
+`agy usage --output-format json` command instead. See
+[Antigravity quota](../../../docs/agy-quota.zh-tw.md). The Python source is
 embedded in the daemon binary and executed with the runtime user's environment.
 
 Supported providers:
@@ -9,29 +12,11 @@ Supported providers:
 | Provider | Local credential | Direct endpoint |
 |---|---|---|
 | Claude Code | `~/.claude/.credentials.json` (or `CLAUDE_CONFIG_DIR`), then macOS Keychain `Claude Code-credentials` | `https://api.anthropic.com/api/oauth/usage` |
-| Antigravity | macOS Keychain or `~/.gemini/...` OAuth files | `https://daily-cloudcode-pa.googleapis.com/v1internal:retrieveUserQuotaSummary` |
 | Codex | `~/.codex/auth.json` (or `CODEX_HOME`) | `https://chatgpt.com/backend-api/wham/usage` |
 
 These endpoints are provider-owned client backends rather than a stable public
 quota API contract. Schema changes fail closed with a credential-free error;
 the probe never substitutes a local usage cache and labels it fresh.
-
-Antigravity uses explicit quota-summary groups/buckets: Google `gemini-5h` /
-`gemini-weekly`, the shared Claude/GPT pool `3p-5h` / `3p-weekly`, and the
-weekly-only Argon group (`gemini-argon-*`). A group's
-`Models within this group: ...` description becomes the window's `models`
-list; any other description is a plan note and is dropped.
-`remainingFraction` is remaining, not used; `window` identifies the period.
-Disabled, missing, invalid or amount-based values never become percentages.
-Do not infer periods from reset timestamps or fill a missing window with 100%.
-See [source evidence and rebuild rules](../../../docs/agy-quota.zh-tw.md).
-
-Send the agy CLI User-Agent (`antigravity/cli/<version> (aidev_client; ...)`)
-to the `daily-cloudcode-pa.googleapis.com` host. Google omits every Gemini
-group for a generic IDE identity on either host, returning only the 3p group.
-agy itself only calls the daily host, so the production host's summary never
-reflects agy's consumption. An authenticated partial response is not evidence
-that the account lacks Gemini quota. Do not merge responses from the two hosts.
 
 ## Standalone use
 
@@ -39,7 +24,6 @@ From a source checkout:
 
 ```bash
 scripts/provider-usage.sh claude
-scripts/provider-usage.sh antigravity
 scripts/provider-usage.sh codex
 scripts/provider-usage.sh all
 ```
@@ -58,8 +42,8 @@ the fixed provider HTTPS endpoints, not to the daemon's Server transport.
 Codex responses without any usable numeric quota window are probe errors, not
 successful empty snapshots, so callers retain the last successful observation.
 
-The probe requires Python 3. It uses only the Python standard library. It does
-not execute `claude`, `agy`, `codex`, or any other agent executable.
+The probe requires Python 3. It uses only the Python standard library and does
+not execute `claude`, `codex`, or any other agent executable.
 
 ## Local request limit
 
@@ -126,31 +110,11 @@ python3 -m unittest server/pkg/agent/provider_usage_probe_test.py
 The script also exposes `--normalize <provider>` for fixture-driven parsing on
 stdin. The daemon never uses that mode.
 
-## Antigravity native renewal
-
-The direct Python probe remains read-only and never executes an agent CLI.
-If all access-token sources are unusable and the native Keychain/file credential
-has a parseable expired token and a refresh token, it emits the non-secret
-`credential_refresh_needed` hint. HUD mirrors alone cannot authorize renewal.
-
-Only the daemon's manual/scheduled built-in Antigravity refresh can then run
-its already registered executable with the fixed `models` argument (uncached,
-10-second deadline, no prompt/model turn, stdout/stderr discarded). The native
-client owns Google renewal and credential persistence; Multica does not copy a
-Google client secret, rewrite credentials, or use another provider's login.
-A subsequent direct quota query must succeed before the Server gets fresh data.
-A command failure, revoked grant, missing executable or custom profile retains
-the failed observation; it is not reported as a successful refresh.
-
-Manual/scheduled observations have a 45-second total budget (below the Server's
-60-second running-request timeout), including a possible native renewal.
-Task checkpoints retain their 3-second limit even while waiting for a shared
-refresh, and never initiate credential renewal. Native renewal therefore requires
-an installed client version that supports noninteractive `models`; agy 1.2.2
-was observed renewing its own credential in the earlier HYCLV-92 operation.
-This candidate still requires authorized expiry/reconnect acceptance on both Macs.
-
 ## Task checkpoint consumers
+
+Manual and scheduled observations have a 45-second total budget, below the
+Server's 60-second running-request timeout. Task checkpoints keep a 3-second
+limit (8 seconds for Antigravity), even while waiting for a shared refresh.
 
 The daemon may call this probe immediately before and after an agent backend
 run. Those callers coalesce requests by provider account, reuse a successful

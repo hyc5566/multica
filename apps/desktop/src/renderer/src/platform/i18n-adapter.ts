@@ -21,6 +21,7 @@ export function createDesktopLocaleAdapter(systemLocale: string): LocaleAdapter 
       return systemLocale ? [systemLocale, "zh-Hant"] : ["zh-Hant"];
     },
     persist(locale: SupportedLocale) {
+      window.desktopAPI?.setLocale?.(locale);
       try {
         window.localStorage.setItem(STORAGE_KEY, locale);
       } catch {

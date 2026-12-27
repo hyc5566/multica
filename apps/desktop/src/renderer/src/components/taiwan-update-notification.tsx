@@ -32,7 +32,7 @@ export function TaiwanUpdateNotification() {
   if (!statusError && !actionError && (!status || !["downloading", "ready", "installing", "pending", "error"].includes(status.phase) || (status.phase === "ready" && status.deferred))) return null;
 
   return (
-    <div role="status" className="fixed bottom-4 right-4 z-50 w-80 rounded-lg border border-border bg-background p-4 shadow-lg">
+    <div role="status" className="fixed bottom-4 right-4 z-50 w-80 rounded-lg border border-border bg-background p-4 shadow-floating">
       <p className="text-body font-medium">{t(($) => $.desktop.updates.title)}</p>
       {status?.phase === "downloading" && <p>{t(($) => $.desktop.updates.progress, { percent: Math.round(status.percent ?? 0) })}</p>}
       {status?.phase === "installing" && <p>{t(($) => $.desktop.updates.installing)}</p>}

@@ -198,6 +198,16 @@ describe("Wakeups sidebar", () => {
       expect(row).not.toHaveTextContent("Today");
     });
   });
+  it("leaves out when the platform next checks a condition", async () => {
+    wakeup.kind = "event";
+    wakeup.interval_seconds = null;
+    wakeup.condition = { type: "issue_field", field: "status", value: "in_review" };
+    wakeup.next_fire_at = "2099-09-23T14:05:00Z";
+    renderWithI18n(<WakeupsSection issueId="issue" />);
+    fireEvent.click(screen.getByRole("button", { name: /Emacs/ }));
+    await waitFor(() => expect(screen.getByText("Check CI")).toBeVisible());
+    expect(screen.queryByText(/2099/)).toBeNull();
+  });
   it("keeps the toggle and the full prompt in details", async () => {
     renderWithI18n(<WakeupsSection issueId="issue" />);
     expect(screen.queryByText("Check CI")).not.toBeVisible();
@@ -308,6 +318,35 @@ it("requires a new future time for an expired one-shot", async () => {
     }),
   );
 });
+it("accepts natural language when rescheduling a one-shot wakeup", async () => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  try {
+    vi.setSystemTime(new Date(2026, 11, 20, 2, 18));
+    wakeup.enabled = false;
+    wakeup.disabled_at = "2020-01-01T00:00:00Z";
+    wakeup.kind = "at";
+    wakeup.mode = "once";
+    wakeup.next_fire_at = "2020-01-01T00:00:00Z";
+    status = "completed";
+    renderWithI18n(<WakeupsSection issueId="issue" />);
+    fireEvent.click(screen.getByRole("button", { name: "Wakeup history · 1" }));
+    fireEvent.click(screen.getByRole("button", { name: /Wake Emacs/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Set a new time" }));
+    const input = await screen.findByLabelText(/Time \(/);
+    fireEvent.change(input, { target: { value: "fri 3pm" } });
+    fireEvent.submit(input.closest("form")!);
+    await waitFor(() =>
+      expect(enable).toHaveBeenCalledWith({
+        id: "wake",
+        revision: 2,
+        at: new Date(2026, 11, 25, 15, 0).toISOString(),
+        rearm: true,
+      }),
+    );
+  } finally {
+    vi.useRealTimers();
+  }
+});
 it("uses explicit resubscribe for a completed one-shot event", async () => {
   wakeup.enabled = false;
   wakeup.kind = "event";
@@ -349,7 +388,7 @@ it("describes the source condition in Chinese, keeping instructions in details",
   fireEvent.click(trigger);
   await waitFor(() => expect(screen.getByText("喚醒後要做什麼")).toBeVisible());
   expect(screen.getByText(/以下任一事件發生時/)).toHaveTextContent("當 Grok 的執行失敗時");
-  expect(screen.getByText(/監聽範圍/)).toHaveTextContent("當前任務");
+  expect(screen.getByText(/監聽範圍/)).toHaveTextContent("目前任務");
 });
 
 it("shows a disabled rule without repeating its successful last run", () => {
@@ -387,7 +426,7 @@ it("names the monitored member in the condition and details", async () => {
   const trigger = screen.getByRole("button", { name: /由 Jiayuan 觸發/ });
   expect(trigger).toHaveTextContent("Jiayuan");
   fireEvent.click(trigger);
-  await waitFor(() => expect(screen.getByText(/監聽的成員或 AI 代理/)).toBeVisible());
+  await waitFor(() => expect(screen.getByText(/監聽的成員或 Agent/)).toBeVisible());
   expect(screen.getByText(/以下任一事件發生時/)).toHaveTextContent("由 Jiayuan 觸發");
 });
 
@@ -425,7 +464,7 @@ describe("v2 sidebar", () => {
       expect(row).toHaveTextContent("喚醒 Emacs · 僅觸發一次 · 還剩 2 天 22 小時");
       fireEvent.click(row);
       await waitFor(() => expect(screen.getByText(/來源/)).toHaveTextContent("Emacs 建立（代表 Jiayuan）"));
-      expect(screen.getByText(/有效期/)).toHaveTextContent("超時後喚醒 Emacs 處理");
+      expect(screen.getByText(/有效期/)).toHaveTextContent("逾時後喚醒 Emacs 處理");
     } finally {
       vi.useRealTimers();
     }
@@ -483,7 +522,7 @@ describe("conditions, limits and history", () => {
     expect(await screen.findByText("觸發記錄")).toBeVisible();
     expect(screen.getByText("靜默檢查")).toBeVisible();
     expect(screen.getByText(/Progress 38%/)).toBeVisible();
-    expect(screen.getByText("執行成功 · 發表了評論")).toBeVisible();
+    expect(screen.getByText("執行成功 · 發表了留言")).toBeVisible();
   });
 
   it("wakes the agent now and deletes the rule after confirmation", async () => {

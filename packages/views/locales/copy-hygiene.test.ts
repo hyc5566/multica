@@ -44,10 +44,11 @@ function interpolationTokens(text: string): string[] {
 
 const toTraditional = Converter({ from: "cn", to: "t" });
 // These characters also have established Traditional uses, such as 干擾 and 癸丑.
+// 划算 is excluded as a phrase below, because 划 on its own is the Simplified 劃.
 const SHARED_HAN_CHARACTERS = new Set("丑占台干准游群");
 
 function simplifiedCharacters(value: string): string[] {
-  const prose = value.replace(/`[^`]*`|\{\{[^{}]+\}\}/g, "");
+  const prose = value.replace(/`[^`]*`|\{\{[^{}]+\}\}|划算/g, "");
   return [...new Set([...prose])].filter(
     (character) =>
       /\p{Script=Han}/u.test(character) &&
