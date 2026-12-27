@@ -3,16 +3,11 @@
 
 from __future__ import annotations
 
-import base64
 import contextlib
 import datetime as dt
 import json
-import math
 import os
 import pathlib
-import platform
-import re
-import shutil
 import ssl
 import subprocess
 import sys
@@ -24,31 +19,6 @@ from typing import Any, Dict, Iterator, List, Mapping, Optional
 
 
 CLAUDE_USAGE_URL = "https://api.anthropic.com/api/oauth/usage"
-# agy sends every request to the daily backend, so only its summary reflects
-# agy's own consumption. The service omits Gemini groups unless the caller
-# identifies as the agy CLI; a generic IDE identity yields only the 3p group.
-ANTIGRAVITY_USAGE_URL = (
-    "https://daily-cloudcode-pa.googleapis.com/"
-    "v1internal:retrieveUserQuotaSummary"
-)
-# Fallback identity when the installed agy version cannot be read.
-ANTIGRAVITY_CLI_VERSION = "1.6.1"
-ANTIGRAVITY_GROUP_MODELS_PREFIX = "Models within this group:"
-# Legacy summaries publish these shared-pool buckets with an explicit window.
-ANTIGRAVITY_LEGACY_BUCKETS = {"gemini-5h", "gemini-weekly", "3p-5h", "3p-weekly"}
-# Newer summaries only publish per-model buckets. Google documents three quota
-# pools (Gemini Pro, Gemini Flash, Claude/GPT), each with a 5-hour and a weekly
-# cap, and reports for every model the cap that is closest to being reached.
-ANTIGRAVITY_POOLS = (
-    ("pool-gemini-pro", "Gemini Pro"),
-    ("pool-gemini-flash", "Gemini Flash"),
-    ("pool-3p", "Claude / GPT"),
-)
-ANTIGRAVITY_POOL_LABEL = "Closest limit"
-# The native agy credential. agy 1.5.30 renamed the file and Keychain account
-# to "-unified"; older installs keep the original names.
-ANTIGRAVITY_TOKEN_PREFIX = "antigravity-oauth-token"
-ANTIGRAVITY_KEYCHAIN_ACCOUNTS = ("antigravity-unified", "antigravity")
 CODEX_USAGE_URL = "https://chatgpt.com/backend-api/wham/usage"
 
 MAX_RESPONSE_BYTES = 2 * 1024 * 1024
@@ -62,14 +32,11 @@ class ProbeFailure(Exception):
         status: str,
         message: str,
         retry_after_seconds: Optional[int] = None,
-        *,
-        credential_refresh_needed: bool = False,
     ) -> None:
         super().__init__(message)
         self.status = status
         self.message = message
         self.retry_after_seconds = retry_after_seconds
-        self.credential_refresh_needed = credential_refresh_needed
 
 
 def utc_now() -> dt.datetime:
@@ -122,7 +89,6 @@ def window(
     remaining_percent: Optional[float] = None,
     duration_minutes: Optional[int] = None,
     resets_at: Any = None,
-    models: Optional[List[str]] = None,
 ) -> Dict[str, Any]:
     result: Dict[str, Any] = {
         "id": window_id,
@@ -130,8 +96,6 @@ def window(
         "label": label,
         "unit": "percent",
     }
-    if models:
-        result["models"] = models
     if used_percent is not None:
         result["used_percent"] = clamp_percent(used_percent)
     if remaining_percent is not None:
@@ -202,231 +166,6 @@ def normalize_claude(payload: Mapping[str, Any], observed_at: dt.datetime) -> Di
     status = "available" if windows else "partial"
     message = "" if windows else "Anthropic returned no subscriber quota windows."
     return snapshot("claude", windows, observed_at, status=status, message=message)
-
-
-def normalize_antigravity(
-    payload: Mapping[str, Any], observed_at: dt.datetime
-) -> Dict[str, Any]:
-    groups = payload.get("groups", [])
-    buckets = payload.get("buckets", [])
-    if not isinstance(groups, list) or not isinstance(buckets, list):
-        raise ProbeFailure("error", "Google returned an invalid quota summary.")
-    for group in groups:
-        if not isinstance(group, Mapping) or not isinstance(group.get("buckets"), list):
-            raise ProbeFailure("error", "Google returned an invalid quota group.")
-    every_bucket = [*buckets, *(item for group in groups for item in group["buckets"])]
-    # Keep the explicit-window format working if Google publishes it again.
-    if any(
-        isinstance(item, Mapping)
-        and (item.get("bucketId") in ANTIGRAVITY_LEGACY_BUCKETS or "window" in item)
-        for item in every_bucket
-    ):
-        return normalize_antigravity_legacy(groups, buckets, observed_at)
-    return normalize_antigravity_pools(groups, buckets, observed_at)
-
-
-def antigravity_remaining_percent(bucket: Mapping[str, Any]) -> Optional[float]:
-    # remainingAmount is a different unit; disabled/missing/malformed values
-    # must not become 0% used or a full remaining allowance.
-    fraction = number(bucket.get("remainingFraction"))
-    if (
-        bucket.get("disabled", False) is False
-        and "remainingAmount" not in bucket
-        and fraction is not None and math.isfinite(fraction) and 0 <= fraction <= 1
-    ):
-        return fraction * 100
-    return None
-
-
-def antigravity_model_pool(model_id: str) -> Optional[str]:
-    """Map a model or bucket ID to its documented quota pool.
-
-    Only Gemini names that carry "flash" are Flash models; other Gemini models
-    (including the Gemini 4 family) count against the Pro pool. Unknown model
-    families stay independent instead of being merged into a pool.
-    """
-    key = model_id.strip().lower()
-    if key.startswith(("claude-", "gpt-")):
-        return "pool-3p"
-    if key.startswith("gemini-"):
-        return "pool-gemini-flash" if "flash" in key else "pool-gemini-pro"
-    return None
-
-
-def antigravity_infer_duration(reset: Optional[str], observed_at: dt.datetime) -> Optional[int]:
-    # A per-model bucket reports whichever cap is closer to being reached. A
-    # reset within five hours can only belong to the 5-hour cap or to a weekly
-    # cap that is about to reset; prefer the 5-hour reading, which is the one
-    # the remaining fraction refers to in the common case.
-    if reset is None:
-        return None
-    parsed = dt.datetime.fromisoformat(reset.replace("Z", "+00:00"))
-    minutes = (parsed - observed_at).total_seconds() / 60
-    if minutes <= 0:
-        return None
-    if minutes <= 300:
-        return 300
-    if minutes <= 10080:
-        return 10080
-    return None
-
-
-def normalize_antigravity_pools(
-    groups: List[Any], buckets: List[Any], observed_at: dt.datetime
-) -> Dict[str, Any]:
-    pools: Dict[str, List[Dict[str, Any]]] = {pool_id: [] for pool_id, _ in ANTIGRAVITY_POOLS}
-    independent: List[Dict[str, Any]] = []
-    seen = set()
-    for group in [{"buckets": buckets}, *groups]:
-        group_name = group.get("displayName")
-        group_name = group_name.strip() if isinstance(group_name, str) else ""
-        for bucket in group["buckets"]:
-            if not isinstance(bucket, Mapping):
-                raise ProbeFailure("error", "Google returned an invalid quota bucket.")
-            bucket_id = bucket.get("bucketId")
-            if not isinstance(bucket_id, str) or not bucket_id.strip() or bucket_id in seen:
-                raise ProbeFailure("error", "Google returned an ambiguous quota bucket.")
-            seen.add(bucket_id)
-            label = bucket.get("displayName")
-            member = {
-                "id": bucket_id,
-                "group": group_name,
-                "label": label.strip() if isinstance(label, str) and label.strip() else bucket_id,
-                "remaining": antigravity_remaining_percent(bucket),
-                "reset": parse_reset(bucket.get("resetTime")),
-            }
-            pool = antigravity_model_pool(bucket_id)
-            (pools[pool] if pool else independent).append(member)
-    if not seen:
-        raise ProbeFailure("error", "Google returned no quota summary buckets.")
-    windows: List[Dict[str, Any]] = []
-    for pool_id, pool_name in ANTIGRAVITY_POOLS:
-        members = pools[pool_id]
-        if not members:
-            continue
-        known = [item for item in members if item["remaining"] is not None]
-        # Each pool shows the cap closest to being reached: the lowest
-        # remaining value among its models. Ties keep the earliest reset.
-        closest = min(
-            known,
-            key=lambda item: (item["remaining"], item["reset"] or "~"),
-            default=None,
-        )
-        remaining = closest["remaining"] if closest else None
-        reset = closest["reset"] if closest else None
-        windows.append(window(
-            pool_id,
-            pool_name,
-            ANTIGRAVITY_POOL_LABEL,
-            used_percent=100 - remaining if remaining is not None else None,
-            remaining_percent=remaining,
-            duration_minutes=antigravity_infer_duration(reset, observed_at),
-            resets_at=reset,
-            models=[item["label"] for item in members][:32],
-        ))
-    for item in independent:
-        windows.append(window(
-            item["id"],
-            item["group"],
-            item["label"],
-            used_percent=100 - item["remaining"] if item["remaining"] is not None else None,
-            remaining_percent=item["remaining"],
-            resets_at=item["reset"],
-        ))
-    complete = all("used_percent" in item for item in windows) and not independent
-    return snapshot("antigravity", windows, observed_at, status="available" if complete else "partial")
-
-
-def normalize_antigravity_legacy(
-    groups: List[Any], buckets: List[Any], observed_at: dt.datetime
-) -> Dict[str, Any]:
-    # Legacy summaries publish explicit windows and shared buckets.
-    windows: List[Dict[str, Any]] = []
-    seen = set()
-    for group in [{"buckets": buckets}, *groups]:
-        if not isinstance(group, Mapping) or not isinstance(group.get("buckets"), list):
-            raise ProbeFailure("error", "Google returned an invalid quota group.")
-        group_name = group.get("displayName")
-        group_name = group_name.strip() if isinstance(group_name, str) else ""
-        group_models = antigravity_group_models(group.get("description"))
-        for bucket in group["buckets"]:
-            if not isinstance(bucket, Mapping):
-                raise ProbeFailure("error", "Google returned an invalid quota bucket.")
-            bucket_id = bucket.get("bucketId")
-            if not isinstance(bucket_id, str) or not bucket_id.strip() or bucket_id in seen:
-                raise ProbeFailure("error", "Google returned an ambiguous quota bucket.")
-            seen.add(bucket_id)
-            period = bucket.get("window")
-            duration = {"5h": 300, "weekly": 10080}.get(period) if isinstance(period, str) else None
-            remaining = antigravity_remaining_percent(bucket)
-            label = bucket.get("displayName")
-            windows.append(window(
-                bucket_id,
-                group_name,
-                label.strip() if isinstance(label, str) and label.strip() else bucket_id,
-                used_percent=100 - remaining if remaining is not None else None,
-                remaining_percent=remaining,
-                duration_minutes=duration,
-                resets_at=bucket.get("resetTime"),
-                models=group_models,
-            ))
-    if not windows:
-        raise ProbeFailure("error", "Google returned no quota summary buckets.")
-    complete = ANTIGRAVITY_LEGACY_BUCKETS.issubset(seen) and all(
-        "used_percent" in item and "window_duration_mins" in item for item in windows
-    )
-    return snapshot("antigravity", windows, observed_at, status="available" if complete else "partial")
-
-
-def antigravity_group_models(description: Any) -> List[str]:
-    # Only the explicit member list is a model list; other group descriptions
-    # are plan notes and must not be presented as model names.
-    if not isinstance(description, str):
-        return []
-    text = description.strip()
-    if not text.startswith(ANTIGRAVITY_GROUP_MODELS_PREFIX):
-        return []
-    names = [name.strip() for name in text[len(ANTIGRAVITY_GROUP_MODELS_PREFIX):].split(",")]
-    return [name for name in names if name][:32]
-
-
-def antigravity_cli_version() -> str:
-    """Return the installed agy version, or the bundled default.
-
-    The daemon passes its registered agy executable through
-    MULTICA_ANTIGRAVITY_CLI_PATH. `--version` only prints the version; it does
-    not sign in, contact Google or start a model turn.
-    """
-    configured = os.environ.get("MULTICA_ANTIGRAVITY_CLI_PATH", "").strip()
-    executable = configured or shutil.which("agy") or ""
-    if not executable:
-        return ANTIGRAVITY_CLI_VERSION
-    try:
-        result = subprocess.run(
-            [executable, "--version"],
-            check=False,
-            stdin=subprocess.DEVNULL,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.DEVNULL,
-            text=True,
-            timeout=5,
-        )
-    except (OSError, subprocess.SubprocessError, ValueError):
-        return ANTIGRAVITY_CLI_VERSION
-    match = re.search(r"\b(\d+\.\d+\.\d+)\b", result.stdout or "")
-    if result.returncode != 0 or match is None:
-        return ANTIGRAVITY_CLI_VERSION
-    return match.group(1)
-
-
-def antigravity_user_agent(version: Optional[str] = None) -> str:
-    os_type = {"darwin": "darwin", "win32": "windows"}.get(sys.platform, "linux")
-    machine = platform.machine().lower()
-    arch = {"x86_64": "amd64", "aarch64": "arm64"}.get(machine, machine or "amd64")
-    return (
-        f"antigravity/cli/{version or antigravity_cli_version()} "
-        f"(aidev_client; os_type={os_type}; arch={arch}; auth_method=consumer)"
-    )
 
 
 def append_codex_windows(
@@ -821,184 +560,6 @@ def fetch_claude(limiter: LocalRateLimiter, observed_at: dt.datetime) -> Dict[st
     return normalize_claude(payload, observed_at)
 
 
-def usable_antigravity_token(value: Mapping[str, Any]) -> str:
-    nested = value.get("token")
-    if isinstance(nested, Mapping):
-        value = nested
-    tokens = value.get("tokens")
-    if isinstance(tokens, list):
-        for item in tokens:
-            if isinstance(item, Mapping):
-                token = usable_antigravity_token(item)
-                if token:
-                    return token
-        return ""
-    token = value.get("access_token", value.get("accessToken"))
-    if not isinstance(token, str) or not token:
-        return ""
-    expiry = value.get("expiry", value.get("expiry_date"))
-    if expiry is not None:
-        if isinstance(expiry, str):
-            # Python 3.10 accepts only 3 or 6 fractional digits, unlike Go RFC3339Nano.
-            expiry = re.sub(r"\.(\d+)", lambda m: "." + m[1][:6].ljust(6, "0"), expiry)
-        parsed = parse_reset(expiry)
-        if parsed is None or dt.datetime.fromisoformat(parsed.replace("Z", "+00:00")) <= utc_now():
-            return ""
-    return token
-
-
-def token_from_antigravity_file(path: pathlib.Path) -> str:
-    if not path.is_file():
-        return ""
-    return usable_antigravity_token(
-        read_json(path, "Antigravity is not signed in on this machine.")
-    )
-
-
-def antigravity_refresh_available(value: Mapping[str, Any]) -> bool:
-    # Only the native account credential can authorize native renewal. HUD
-    # mirrors are access-token caches and must never cause an interactive login.
-    value = value.get("token", value)
-    if not isinstance(value, Mapping):
-        return False
-    refresh = value.get("refresh_token")
-    if not isinstance(refresh, str) or not refresh:
-        return False
-    expiry = value.get("expiry", value.get("expiry_date"))
-    if expiry is None:
-        return False
-    if isinstance(expiry, str):
-        expiry = re.sub(r"\.(\d+)", lambda m: "." + m[1][:6].ljust(6, "0"), expiry)
-    parsed = parse_reset(expiry)
-    return parsed is not None and dt.datetime.fromisoformat(parsed.replace("Z", "+00:00")) <= utc_now()
-
-
-def is_antigravity_native_credential(value: Any) -> bool:
-    # Only an OAuth document with an access token counts. Neighbouring files
-    # such as "antigravity-oauth-token-unified-session" are not credentials.
-    if not isinstance(value, Mapping):
-        return False
-    nested = value.get("token")
-    if isinstance(nested, Mapping):
-        value = nested
-    token = value.get("access_token")
-    return isinstance(token, str) and bool(token)
-
-
-def antigravity_native_credential_rank(name: str) -> int:
-    # Prefer the agy 1.5.30+ "-unified" credential over the legacy file when
-    # both exist; any other matching file comes last.
-    if name == ANTIGRAVITY_TOKEN_PREFIX + "-unified":
-        return 0
-    if name == ANTIGRAVITY_TOKEN_PREFIX:
-        return 1
-    return 2
-
-
-def antigravity_native_credential_file() -> Optional[Mapping[str, Any]]:
-    """Return the selected native agy credential file, or None.
-
-    Every "antigravity-oauth-token*" file is considered, but only one that
-    holds an OAuth access token is selected. Token selection and the renewal
-    check both read this same file.
-    """
-    folder = pathlib.Path.home() / ".gemini" / "antigravity-cli"
-    try:
-        paths = [path for path in folder.glob(ANTIGRAVITY_TOKEN_PREFIX + "*") if path.is_file()]
-    except OSError:
-        return None
-    for path in sorted(paths, key=lambda item: (antigravity_native_credential_rank(item.name), item.name)):
-        try:
-            value = read_json(path, "Antigravity is not signed in on this machine.")
-        except ProbeFailure:
-            continue
-        if is_antigravity_native_credential(value):
-            return value
-    return None
-
-
-def antigravity_keychain_credential() -> Optional[Mapping[str, Any]]:
-    """Read agy's macOS Keychain credential, newest account name first."""
-    if sys.platform != "darwin":
-        return None
-    for account in ANTIGRAVITY_KEYCHAIN_ACCOUNTS:
-        try:
-            result = subprocess.run(
-                ["security", "find-generic-password", "-s", "gemini", "-a", account, "-w"],
-                check=False,
-                stdin=subprocess.DEVNULL,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.DEVNULL,
-                text=True,
-                timeout=5,
-            )
-            raw = (result.stdout or "").strip()
-            if raw.startswith("go-keyring-base64:"):
-                raw = base64.b64decode(raw.removeprefix("go-keyring-base64:")).decode("utf-8")
-            value = json.loads(raw) if raw.startswith("{") else None
-        except (OSError, subprocess.SubprocessError, ValueError, UnicodeError):
-            continue
-        if is_antigravity_native_credential(value):
-            return value
-    return None
-
-
-def antigravity_token() -> str:
-    refreshable = False
-    keychain = antigravity_keychain_credential()
-    if keychain is not None:
-        refreshable = antigravity_refresh_available(keychain)
-        token = usable_antigravity_token(keychain)
-        if token:
-            return token
-    try:
-        token = token_from_antigravity_file(
-            pathlib.Path.home() / ".gemini" / "antigravity-cli" / "agy-hud-token.json"
-        )
-    except ProbeFailure:
-        token = ""
-    if token:
-        return token
-    native = antigravity_native_credential_file()
-    if native is not None:
-        token = usable_antigravity_token(native)
-        if token:
-            return token
-        refreshable = refreshable or antigravity_refresh_available(native)
-    if refreshable:
-        raise ProbeFailure(
-            "auth_required", "The Antigravity access token expired; native credential renewal is needed.",
-            credential_refresh_needed=True,
-        )
-    raise ProbeFailure("auth_required", "No usable Antigravity quota credential is available on this machine.")
-
-
-def fetch_antigravity(
-    limiter: LocalRateLimiter, observed_at: dt.datetime
-) -> Dict[str, Any]:
-    token = antigravity_token()
-    limiter.admit("antigravity")
-    payload = http_json(
-        ANTIGRAVITY_USAGE_URL,
-        method="POST",
-        headers={
-            "Authorization": "Bearer " + token,
-            "Content-Type": "application/json",
-            "User-Agent": antigravity_user_agent(),
-            "Client-Metadata": json.dumps(
-                {
-                    "ideType": "IDE_UNSPECIFIED",
-                    "platform": "PLATFORM_UNSPECIFIED",
-                    "pluginType": "GEMINI",
-                },
-                separators=(",", ":"),
-            ),
-        },
-        body={},
-    )
-    return normalize_antigravity(payload, observed_at)
-
-
 def codex_credential_path() -> pathlib.Path:
     codex_home = os.environ.get("CODEX_HOME", "").strip()
     if codex_home:
@@ -1039,13 +600,11 @@ def fetch_provider(provider: str) -> Dict[str, Any]:
     try:
         if provider == "claude":
             return fetch_claude(limiter, observed_at)
-        if provider == "antigravity":
-            return fetch_antigravity(limiter, observed_at)
         if provider == "codex":
             return fetch_codex(limiter, observed_at)
         raise ProbeFailure("unavailable", "This provider has no direct usage probe.")
     except ProbeFailure as exc:
-        result = snapshot(
+        return snapshot(
             provider,
             [],
             observed_at,
@@ -1054,9 +613,6 @@ def fetch_provider(provider: str) -> Dict[str, Any]:
             message=exc.message,
             retry_after_seconds=exc.retry_after_seconds,
         )
-        if exc.credential_refresh_needed:
-            result["credential_refresh_needed"] = True
-        return result
     except Exception:
         return snapshot(
             provider,
@@ -1078,8 +634,6 @@ def normalize_stdin(provider: str) -> Dict[str, Any]:
     observed_at = dt.datetime(2026, 1, 1, tzinfo=dt.timezone.utc)
     if provider == "claude":
         return normalize_claude(value, observed_at)
-    if provider == "antigravity":
-        return normalize_antigravity(value, observed_at)
     if provider == "codex":
         return normalize_codex(value, observed_at)
     raise ProbeFailure("unavailable", "This provider has no direct usage probe.")
@@ -1093,13 +647,13 @@ def main(argv: List[str]) -> int:
         if provider == "all":
             result = {
                 "observed_at": iso_utc(utc_now()),
-                "providers": [fetch_provider(name) for name in ("claude", "antigravity", "codex")],
+                "providers": [fetch_provider(name) for name in ("claude", "codex")],
             }
         else:
             result = fetch_provider(provider)
     else:
         print(
-            "usage: provider_usage_probe.py [claude|antigravity|codex|all]",
+            "usage: provider_usage_probe.py [claude|codex|all]",
             file=sys.stderr,
         )
         return 2

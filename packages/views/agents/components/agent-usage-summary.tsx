@@ -18,11 +18,7 @@ import { Skeleton } from "@multica/ui/components/ui/skeleton";
 import { cn } from "@multica/ui/lib/utils";
 import { useViewingTimezone } from "../../common/use-viewing-timezone";
 import { useT } from "../../i18n";
-import {
-  antigravityQuotaPool,
-  isAntigravityClosestLimitPool,
-  prioritizeAntigravityWindows,
-} from "./antigravity-usage";
+import { antigravityQuotaPool, prioritizeAntigravityWindows } from "./antigravity-usage";
 
 export function AgentUsageSummary({
   agent,
@@ -116,21 +112,6 @@ export function AgentUsageSummary({
       ),
     [agent.model, runtime?.provider, usage?.provider, usage?.windows],
   );
-
-  const antigravityPoolLabel = (pool: ReturnType<typeof antigravityQuotaPool>) => {
-    switch (pool) {
-      case "google":
-        return t(($) => $.detail.usage.antigravity_google);
-      case "gemini-pro":
-        return t(($) => $.detail.usage.antigravity_gemini_pro);
-      case "gemini-flash":
-        return t(($) => $.detail.usage.antigravity_gemini_flash);
-      case "other":
-        return t(($) => $.detail.usage.antigravity_third_party);
-      default:
-        return undefined;
-    }
-  };
 
   return (
     <section
@@ -240,9 +221,12 @@ export function AgentUsageSummary({
                   grouped={usage?.provider === "antigravity"}
                   current={current}
                   displayLabel={usage?.provider === "antigravity"
-                    ? antigravityPoolLabel(antigravityQuotaPool(window.id)) ?? displayLabel
+                    ? antigravityQuotaPool(window.id) === "google"
+                      ? t(($) => $.detail.usage.antigravity_google)
+                      : antigravityQuotaPool(window.id) === "other"
+                        ? t(($) => $.detail.usage.antigravity_third_party)
+                        : displayLabel
                     : displayLabel}
-                  closestLimit={usage?.provider === "antigravity" && isAntigravityClosestLimitPool(window.id)}
                   locale={locale}
                   tz={tz}
                 />
@@ -252,12 +236,6 @@ export function AgentUsageSummary({
               ) : null}
             </div>
           )}
-          {!providerUnavailable && usage?.provider === "antigravity" &&
-          quotaWindows.some(({ window }) => isAntigravityClosestLimitPool(window.id)) ? (
-            <p data-quota-closest-hint className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
-              {t(($) => $.detail.usage.antigravity_closest_hint)}
-            </p>
-          ) : null}
         </div>
 
         <div className="border-t pt-3 lg:border-l lg:border-t-0 lg:pl-3 lg:pt-0">
@@ -288,7 +266,6 @@ function QuotaWindow({
   stale,
   displayLabel,
   grouped,
-  closestLimit,
   locale,
   tz,
 }: {
@@ -297,9 +274,6 @@ function QuotaWindow({
   stale: boolean;
   displayLabel: string;
   grouped?: boolean;
-  // The window reports whichever of its 5-hour or weekly caps is closer to
-  // being used up; a known duration only says which one that currently is.
-  closestLimit?: boolean;
   locale: string;
   tz: string;
 }) {
@@ -315,13 +289,8 @@ function QuotaWindow({
     hour: "2-digit",
     minute: "2-digit",
   });
-  const windowLabel = closestLimit
-    ? window.window_duration_mins === 300
-      ? t(($) => $.detail.usage.window_closest_5h)
-      : window.window_duration_mins === 10080
-        ? t(($) => $.detail.usage.window_closest_weekly)
-        : t(($) => $.detail.usage.window_closest)
-    : window.window_duration_mins === 300
+  const windowLabel =
+    window.window_duration_mins === 300
       ? t(($) => $.detail.usage.window_5h)
       : window.window_duration_mins === 10080
         ? t(($) => $.detail.usage.window_weekly)

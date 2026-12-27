@@ -276,6 +276,36 @@ describe("RuntimeQuotaStatus", () => {
     expect(mocks.push).toHaveBeenCalledWith("/acme/runtimes/local%3Ad-1/runtime/rt-shared");
   });
 
+  it("lists every Antigravity window with the remaining share agy reports", async () => {
+    const reset = new Date(NOW + 2 * 60 * 60_000).toISOString();
+    mocks.listRuntimes.mockResolvedValue([
+      makeRuntime({ id: "rt-agy", name: "Antigravity (MacBook)", provider: "antigravity" }),
+    ]);
+    mocks.listRuntimeRateLimits.mockResolvedValue({
+      rate_limits: {
+        "rt-agy": {
+          windows: [
+            { kind: "session", label: "Claude and GPT models · Five Hour Limit Remaining", used_percent: 0, window_minutes: 300, status: "allowed" },
+            { kind: "session", label: "Gemini Models · Five Hour Limit Remaining", used_percent: 5.64, window_minutes: 300, resets_at: reset, status: "allowed" },
+            { kind: "weekly", label: "Claude and GPT models · Weekly Limit Remaining", used_percent: 0, window_minutes: 10080, status: "allowed" },
+            { kind: "weekly", label: "Gemini Models · Weekly Limit Remaining", used_percent: 22.28, window_minutes: 10080, resets_at: reset, status: "allowed" },
+          ],
+          observed_at: new Date(NOW - 60_000).toISOString(),
+        },
+      },
+    });
+
+    render(<RuntimeQuotaStatus wsId="ws-1" />, { wrapper: Wrapper });
+    fireEvent.click(await screen.findByRole("button", { name: "Runtime quota" }));
+    const meters = await screen.findAllByRole("meter");
+    expect(meters.map((m) => [m.getAttribute("aria-label"), m.getAttribute("aria-valuenow")])).toEqual([
+      ["Claude / GPT · Five Hour Limit Remaining", "100"],
+      ["Claude / GPT · Weekly Limit Remaining", "100"],
+      ["Gemini · Five Hour Limit Remaining", "94"],
+      ["Gemini · Weekly Limit Remaining", "78"],
+    ]);
+  });
+
   it("shows a concise pace warning inside the popover only when genuinely ahead of pace", async () => {
     const myClaude = makeRuntime({ id: "rt-claude", name: "Claude Code (MacBook)", provider: "claude" });
     mocks.listRuntimes.mockResolvedValue([myClaude]);

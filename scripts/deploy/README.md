@@ -35,10 +35,9 @@ Desktop maintenance. With `--update-command`, it runs an already-authorized
 installer and then automatically requests quota from the updated daemon. Without
 that option it only runs the quota check. It does not restart the daemon itself.
 
-The installed daemon must support native renewal (Taiwan edition `.15` or later).
 The request uses the daemon's credential context, not the SSH process's Google
-credentials. Existing valid credentials are reused; expired native credentials
-are renewed by the daemon when possible. Revoked grants still require login.
+credentials. For Antigravity the daemon asks the installed `agy`, which reuses or
+renews its own sign-in. Revoked grants still require login.
 Only a successful new quota result and stored snapshot pass; retained old quota,
 a failed attempt, an unexpected daemon version or a timeout return exit code 1.
 This is deployment tooling, not a hook inside Electron's automatic updater.
