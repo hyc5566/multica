@@ -212,6 +212,8 @@ func TestToolPermissionHTTPDiagnosticLines(t *testing.T) {
 		ghBare403       = "HTTP 403: Resource not accessible by integration (https://api.github.com/user)"
 		ghTail403       = "gh: Resource not accessible by integration (HTTP 403)"
 		ghTail401       = "gh: Bad credentials (HTTP 401)"
+		ghJSON403       = `{"message":"Resource not accessible by integration","documentation_url":"https://docs.github.com/rest","status":"403"}`
+		ghJSON401       = `{"message":"Bad credentials","documentation_url":"https://docs.github.com/rest","status":"401"}`
 		multica403      = "You do not have permission to access this resource. Check that you are in the right workspace, or ask an administrator to grant access."
 		multica401      = "Your session has expired or you are not signed in. Run `multica login` to sign in again. On a self-hosted or non-OAuth setup, ask your administrator for valid credentials."
 		multicaCall     = `"$MULTICA_CLI_PATH" issue comment list fixture`
@@ -234,6 +236,12 @@ func TestToolPermissionHTTPDiagnosticLines(t *testing.T) {
 		{"Antigravity Multica 401 after tool error", "antigravity", "run_command", multicaCall, "Tool error: tool failed\nCommand exited with code 1.\n" + multica401, "http_401", true},
 		{"Codex gh JSON then 403", "codex", "exec_command", "gh api user", "{\"message\":\"Resource not accessible by integration\"}\n" + ghTail403 + "\n", "http_403", true},
 		{"Claude gh JSON then 401", "claude", "Bash", "gh api user", claudeExit + "{\"message\":\"Bad credentials\"}\n" + ghTail401, "http_401", true},
+		{"Codex gh JSON joined to 403", "codex", "exec_command", "gh api user", ghJSON403 + ghTail403 + "\n", "http_403", true},
+		{"Claude gh JSON joined to 401", "claude", "Bash", "gh api user", claudeExit + ghJSON401 + ghTail401, "http_401", true},
+		{"Codex gh multiline JSON joined to 403", "codex", "exec_command", "gh api user", "{\n  \"message\": \"Example text mentions }gh: within JSON\"\n}" + ghTail403, "http_403", true},
+		{"Failed reader printing the joined gh diagnostic", "codex", "exec_command", "cat notes.txt; false", ghJSON403 + ghTail403, "", true},
+		{"Failed gh with malformed JSON prefix", "codex", "exec_command", "gh api user", `{"message":}` + ghTail403, "", true},
+		{"Codex gh JSON joined to 404", "codex", "exec_command", "gh api user", `{"message":"Not Found","documentation_url":"https://docs.github.com/rest","status":"404"}gh: Not Found (HTTP 404)`, "", true},
 		{"Claude Git bare 403", "claude", "Bash", "git push", claudeExit + "The requested URL returned error: 403", "http_403", true},
 		{"Claude curl HTTP header", "claude", "Bash", "curl -sSI --fail https://example.test", claudeExit + "HTTP/2 401\r\ncontent-length: 0\r\n", "http_401", true},
 		{"Successful Multica comment list quoting formatter", "claude", "Bash", multicaCall, multica403 + " (HTTP 403, request_id=fixture-request)", "", false},

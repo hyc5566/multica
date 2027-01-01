@@ -93,7 +93,6 @@ func shellPermissionSignals(provider string, evidence shellToolEvidence, output 
 
 	diagnosticOutput := shellOutputAfterExitHeader(provider, output)
 	firstLine, _, _ := strings.Cut(diagnosticOutput, "\n")
-	lastLine := diagnosticOutput[strings.LastIndexByte(diagnosticOutput, '\n')+1:]
 	var authCodes [2]bool
 	addHTTP := func(code string) {
 		if code == "401" {
@@ -112,7 +111,6 @@ func shellPermissionSignals(provider string, evidence shellToolEvidence, output 
 		{programs["git_remote"], output, gitDenial},
 		{programs["git_remote"] && failed, firstLine, gitBareDenial},
 		{programs["gh"] && failed, firstLine, ghDenial},
-		{programs["gh"] && failed, lastLine, ghDenialTail},
 		{programs["curl_headers"], firstLine, httpHeader},
 	} {
 		if check.enabled {
@@ -121,6 +119,11 @@ func shellPermissionSignals(provider string, evidence shellToolEvidence, output 
 					addHTTP(code)
 				}
 			}
+		}
+	}
+	if programs["gh"] && failed {
+		if match := ghDenialTail.FindStringSubmatch(ghDiagnosticLine(diagnosticOutput)); match != nil {
+			addHTTP(match[1])
 		}
 	}
 	if programs["multica"] && failed {
@@ -141,6 +144,23 @@ func shellPermissionSignals(provider string, evidence shellToolEvidence, output 
 		kinds = append(kinds, "file_permission")
 	}
 	return kinds
+}
+
+// gh api can write a JSON response without a newline before writing its
+// diagnostic to stderr. With merged output, use the end of the JSON value
+// to locate the diagnostic on the final line.
+func ghDiagnosticLine(output string) string {
+	lineStart := strings.LastIndexByte(output, '\n') + 1
+	line := output[lineStart:]
+	if (strings.HasPrefix(output, "{") || strings.HasPrefix(output, "[")) &&
+		(strings.Contains(line, "}gh: ") || strings.Contains(line, "]gh: ")) {
+		decoder := json.NewDecoder(strings.NewReader(output))
+		var body json.RawMessage
+		if err := decoder.Decode(&body); err == nil && decoder.InputOffset() > int64(lineStart) {
+			return output[decoder.InputOffset():]
+		}
+	}
+	return line
 }
 
 // Strip the provider's envelope only from the beginning of shell output.
