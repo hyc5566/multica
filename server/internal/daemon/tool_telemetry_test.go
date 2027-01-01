@@ -206,3 +206,62 @@ func TestToolPermissionDiagnosticForms(t *testing.T) {
 		}
 	})
 }
+
+func TestToolPermissionHTTPDiagnosticLines(t *testing.T) {
+	const (
+		ghBare403       = "HTTP 403: Resource not accessible by integration (https://api.github.com/user)"
+		ghTail403       = "gh: Resource not accessible by integration (HTTP 403)"
+		ghTail401       = "gh: Bad credentials (HTTP 401)"
+		multica403      = "You do not have permission to access this resource. Check that you are in the right workspace, or ask an administrator to grant access."
+		multica401      = "Your session has expired or you are not signed in. Run `multica login` to sign in again. On a self-hosted or non-OAuth setup, ask your administrator for valid credentials."
+		multicaCall     = `"$MULTICA_CLI_PATH" issue comment list fixture`
+		claudeExit      = "Exit code 1\n"
+		antigravityExit = "exited with code 1\n"
+	)
+	for _, tc := range []struct {
+		name, provider, tool, command, output, want string
+		failed                                      bool
+	}{
+		{"Codex gh first line", "codex", "exec_command", "gh api user", ghBare403, "http_403", true},
+		{"Codex Multica first line", "codex", "exec_command", multicaCall, multica403, "http_403", true},
+		{"Claude gh bare 403", "claude", "Bash", "gh api user", claudeExit + "\n" + ghBare403, "http_403", true},
+		{"Claude gh prefixed 403", "claude", "Bash", "gh api user", claudeExit + ghTail403, "http_403", true},
+		{"Claude gh prefixed 401", "claude", "Bash", "gh api user", "Exit code 1\r\n" + ghTail401, "http_401", true},
+		{"Claude Multica 403 without request ID", "claude", "Bash", multicaCall, claudeExit + multica403, "http_403", true},
+		{"Claude Multica 403 with request ID", "claude", "Bash", multicaCall, claudeExit + multica403 + " (HTTP 403, request_id=fixture-request)", "http_403", true},
+		{"Claude Multica 401", "claude", "Bash", multicaCall, claudeExit + multica401, "http_401", true},
+		{"Antigravity Multica 403", "antigravity", "run_command", multicaCall, antigravityExit + multica403, "http_403", true},
+		{"Antigravity Multica 401 after tool error", "antigravity", "run_command", multicaCall, "Tool error: tool failed\nCommand exited with code 1.\n" + multica401, "http_401", true},
+		{"Codex gh JSON then 403", "codex", "exec_command", "gh api user", "{\"message\":\"Resource not accessible by integration\"}\n" + ghTail403 + "\n", "http_403", true},
+		{"Claude gh JSON then 401", "claude", "Bash", "gh api user", claudeExit + "{\"message\":\"Bad credentials\"}\n" + ghTail401, "http_401", true},
+		{"Claude Git bare 403", "claude", "Bash", "git push", claudeExit + "The requested URL returned error: 403", "http_403", true},
+		{"Claude curl HTTP header", "claude", "Bash", "curl -sSI --fail https://example.test", claudeExit + "HTTP/2 401\r\ncontent-length: 0\r\n", "http_401", true},
+		{"Successful Multica comment list quoting formatter", "claude", "Bash", multicaCall, multica403 + " (HTTP 403, request_id=fixture-request)", "", false},
+		{"Successful gh comments quoting diagnostic", "codex", "exec_command", "gh issue view 42 --comments", "Comment body:\n" + ghTail403, "", false},
+		{"Successful compound gh command", "claude", "Bash", "gh api user; true", ghTail403, "", false},
+		{"Successful compound Multica command", "claude", "Bash", multicaCall + "; true", multica403, "", false},
+		{"Failed reader quoting gh and header", "claude", "Bash", "cat notes.txt", claudeExit + ghTail403, "", true},
+		{"Failed gh with diagnostic in the middle of content", "codex", "exec_command", "gh api user", "Content starts\n" + ghTail403 + "\nContent continues", "", true},
+		{"Failed gh with bare HTTP in the body", "codex", "exec_command", "gh api user", "Content starts\n" + ghBare403, "", true},
+		{"Codex exit header lookalike", "codex", "exec_command", multicaCall, claudeExit + multica403, "", true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			output := tc.output
+			if tc.provider == "claude" {
+				encoded, err := json.Marshal(output)
+				if err != nil {
+					t.Fatal(err)
+				}
+				output = string(encoded)
+			}
+			msg := agent.Message{Output: output, ToolOutcome: agent.ToolOutcome{Failed: &tc.failed}}
+			var want []string
+			if tc.want != "" {
+				want = []string{tc.want}
+			}
+			if got := toolPermissionSignals(tc.provider, tc.tool, tc.command, msg); !slices.Equal(got, want) {
+				t.Errorf("HTTP classification = %v, want %v", got, want)
+			}
+		})
+	}
+}

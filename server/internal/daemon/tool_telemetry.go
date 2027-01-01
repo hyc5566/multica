@@ -20,11 +20,15 @@ var (
 	gitDenial     = regexp.MustCompile(`(?im)^fatal: unable to access [^\r\n]+: the requested url returned error: (401|403)\b`)
 	gitBareDenial = regexp.MustCompile(`(?i)^the requested url returned error: (401|403)\b`)
 	ghDenial      = regexp.MustCompile(`(?i)^(?:http[ :]+(401|403)\b|gh: [^\r\n]*?\b(?:http(?: error)?[ :]+|status(?: code)?[ :]+)(401|403)\b)`)
+	ghDenialTail  = regexp.MustCompile(`(?i)^gh: [^\r\n]* \(HTTP (401|403)\)$`)
 	httpHeader    = regexp.MustCompile(`(?i)^http/[0-9.]+[ \t]+(401|403)\b`)
 	readDenial    = regexp.MustCompile(`(?i)^(?:error: |tool error: )?(?:EACCES|EPERM): (?:permission denied|operation not permitted)\b`)
 	toolDenial    = regexp.MustCompile(`(?i)^(?:error: |tool error: )?(?:exec command rejected by user|command denied by sandbox|tool use was denied|tool use rejected by user|the user (?:doesn't want to proceed with|rejected) this tool use|permission to use [a-z0-9_.:-]+ (?:was|has been) denied)\b`)
 	claudeDenial  = regexp.MustCompile(`(?i)^(?:error: |tool error: )?(?:permission for this tool use was denied|permission for this action was denied by the Claude Code auto mode|permission to use [a-z0-9_.:-]+ with command .+ (?:was|has been) denied|claude requested permissions to .+, but you haven't granted it yet)\b`)
 	codexDenial   = regexp.MustCompile(`(?i)^(?:\x60(?s:.*?)\x60 |[^\r\n]* )?rejected: blocked by policy\b`)
+
+	claudeExitLine      = regexp.MustCompile(`^Exit code -?[0-9]+$`)
+	antigravityExitLine = regexp.MustCompile(`(?i)^(?:command )?exited with code -?[0-9]+[.:]?$`)
 )
 
 func toolResultData(cli, tool string, command string, msg agent.Message) TaskMessageData {
@@ -55,7 +59,7 @@ func toolPermissionSignals(provider, tool string, command string, msg agent.Mess
 	switch tool {
 	case "bash", "exec_command", "run_command", "terminal", "shell":
 		evidence := shellEvidence(command)
-		kinds := shellPermissionSignals(evidence, output, failed)
+		kinds := shellPermissionSignals(provider, evidence, output, failed)
 		if approvedDenial {
 			kinds = append(kinds, "tool_denied")
 		}
@@ -80,14 +84,16 @@ func toolPermissionSignals(provider, tool string, command string, msg agent.Mess
 	return nil
 }
 
-func shellPermissionSignals(evidence shellToolEvidence, output string, failed bool) []string {
+func shellPermissionSignals(provider string, evidence shellToolEvidence, output string, failed bool) []string {
 	programs := evidence.programs
 	var kinds []string
 	if (programs["ssh"] || programs["scp"] || programs["sftp"] || programs["git"] || programs["rsync"]) && sshDenial.MatchString(output) {
 		kinds = append(kinds, "ssh_key")
 	}
 
-	firstLine, _, _ := strings.Cut(output, "\n")
+	diagnosticOutput := shellOutputAfterExitHeader(provider, output)
+	firstLine, _, _ := strings.Cut(diagnosticOutput, "\n")
+	lastLine := diagnosticOutput[strings.LastIndexByte(diagnosticOutput, '\n')+1:]
 	var authCodes [2]bool
 	addHTTP := func(code string) {
 		if code == "401" {
@@ -106,6 +112,7 @@ func shellPermissionSignals(evidence shellToolEvidence, output string, failed bo
 		{programs["git_remote"], output, gitDenial},
 		{programs["git_remote"] && failed, firstLine, gitBareDenial},
 		{programs["gh"] && failed, firstLine, ghDenial},
+		{programs["gh"] && failed, lastLine, ghDenialTail},
 		{programs["curl_headers"], firstLine, httpHeader},
 	} {
 		if check.enabled {
@@ -134,6 +141,30 @@ func shellPermissionSignals(evidence shellToolEvidence, output string, failed bo
 		kinds = append(kinds, "file_permission")
 	}
 	return kinds
+}
+
+// Strip the provider's envelope only from the beginning of shell output.
+// Codex returns command output without adding an exit-code line to it.
+func shellOutputAfterExitHeader(provider, output string) string {
+	var exitLine *regexp.Regexp
+	body := output
+	switch provider {
+	case "claude":
+		exitLine = claudeExitLine
+	case "antigravity":
+		exitLine = antigravityExitLine
+		// The adapter can put a tool error before the command's exit line.
+		if strings.HasPrefix(body, "Tool error: ") {
+			_, body, _ = strings.Cut(body, "\n")
+		}
+	default:
+		return output
+	}
+	line, rest, _ := strings.Cut(body, "\n")
+	if exitLine.MatchString(strings.TrimSpace(line)) {
+		return strings.TrimSpace(rest)
+	}
+	return output
 }
 
 func shellFileDenied(evidence shellToolEvidence, output string, failed bool) bool {
