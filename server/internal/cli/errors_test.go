@@ -770,3 +770,34 @@ func TestWithUserMessageUnlessNetwork(t *testing.T) {
 		}
 	})
 }
+
+func TestFormattedAuthorizationStatus(t *testing.T) {
+	t.Setenv("MULTICA_DEBUG", "")
+	for _, locale := range []string{"en_US.UTF-8", "zh_TW.UTF-8"} {
+		t.Run(locale, func(t *testing.T) {
+			withLang(t, locale)
+			for _, tc := range []struct {
+				status     int
+				taskScoped bool
+				requestID  string
+				want       int
+			}{
+				{401, false, "", 401},
+				{401, true, "fixture-request", 401},
+				{403, false, "", 403},
+				{403, false, "fixture-request", 403},
+				{404, false, "fixture-request", 0},
+			} {
+				message := FormatError(&HTTPError{StatusCode: tc.status, TaskScoped: tc.taskScoped, requestID: tc.requestID}, false)
+				if got := FormattedAuthorizationStatus(message); got != tc.want {
+					t.Errorf("formatted status %d (task=%v, request ID=%v) = %d, want %d", tc.status, tc.taskScoped, tc.requestID != "", got, tc.want)
+				}
+			}
+		})
+	}
+	for _, message := range []string{"Documentation refers to HTTP 403.", "HTTP 403: from a comment", "Example (HTTP 403, request_id=)"} {
+		if got := FormattedAuthorizationStatus(message); got != 0 {
+			t.Errorf("documentation matched an authorization error: %d", got)
+		}
+	}
+}

@@ -100,7 +100,7 @@ func TestACPToolOutcome(t *testing.T) {
 		status string
 		want   *bool
 		kind   string
-	}{{"completed", &passed, ""}, {"failed", &failed, "failed"}, {"", nil, ""}} {
+	}{{"completed", &passed, ""}, {"failed", &failed, "failed"}} {
 		var result Message
 		client := &hermesClient{onMessage: func(message Message) {
 			if message.Type == MessageToolResult {
@@ -111,6 +111,27 @@ func TestACPToolOutcome(t *testing.T) {
 			`{"toolCallId":"tool_1","status":%q,"output":"fixture"}`, tc.status)))
 		assertToolOutcome(t, result, tc.want, nil, tc.kind)
 	}
+}
+
+func TestACPStatuslessOutputDoesNotCompleteToolCall(t *testing.T) {
+	var messages []Message
+	client := &hermesClient{onMessage: func(message Message) { messages = append(messages, message) }}
+	client.handleToolCallStart(json.RawMessage(`{"toolCallId":"call_1","title":"terminal","rawInput":{"command":"false"}}`))
+	for _, update := range []string{
+		`{"toolCallId":"call_1","rawOutput":"partial one"}`,
+		`{"toolCallId":"call_1","rawOutput":"partial two"}`,
+	} {
+		client.handleToolCallUpdate(json.RawMessage(update))
+		if len(messages) != 1 || messages[0].Type != MessageToolUse {
+			t.Fatalf("statusless output changed the transcript: %+v", messages)
+		}
+	}
+	client.handleToolCallUpdate(json.RawMessage(`{"toolCallId":"call_1","status":"failed","rawOutput":"finished"}`))
+	if len(messages) != 2 || messages[0].CallID != messages[1].CallID || messages[1].Output != "finished" {
+		t.Fatalf("expected a single paired tool result: %+v", messages)
+	}
+	failed := true
+	assertToolOutcome(t, messages[1], &failed, nil, "failed")
 }
 
 func TestAntigravityToolOutcome(t *testing.T) {

@@ -2266,11 +2266,9 @@ func (c *hermesClient) handleToolCallUpdate(data json.RawMessage) {
 		title = msg.Name
 	}
 
-	// Mid-stream: only buffer updates. Kimi emits many of these per
-	// tool call, each carrying the cumulative args JSON so far.
-	hasOutput := len(msg.RawOutput) > 0 && string(msg.RawOutput) != "null" ||
-		len(msg.Output) > 0 && string(msg.Output) != "null"
-	if msg.Status != "completed" && msg.Status != "failed" && !(msg.Status == "" && hasOutput) {
+	// ACP updates can omit status and carry partial output. Only an explicit
+	// terminal status ends the call. Until then the outcome remains unknown.
+	if msg.Status != "completed" && msg.Status != "failed" {
 		if pending := c.getPendingTool(msg.ToolCallID); pending != nil && !pending.emitted {
 			if c.toolInputArrivesInProgress {
 				// in_progress means the tool is executing, so its input is

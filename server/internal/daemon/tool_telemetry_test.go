@@ -122,3 +122,87 @@ func TestToolTelemetryNewDaemonWithLegacyServerDecoder(t *testing.T) {
 		t.Fatalf("legacy server accepted %d transcript rows", accepted.Load())
 	}
 }
+
+func TestToolPermissionShellForms(t *testing.T) {
+	const denial = "build@example.test: Permission denied (publickey)."
+	for _, tc := range []struct {
+		name, invoked, textOnly string
+	}{
+		{"newline", "cd /tmp\nssh h true", "cd /tmp\nprintf '%s' 'ssh h true'"},
+		{"leading comment", "# Connect to the fixture\nssh h true", "# ssh h true\ncat notes.txt"},
+		{"loop", "for h in a b; do ssh \"$h\" true; done", "for h in ssh a b; do printf '%s' \"$h\"; done"},
+		{"substitution", "o=$(ssh h true)", "o='$(ssh h true)'; printf '%s' \"$o\""},
+		{"timeout", "timeout 20 ssh h true", "timeout 20 cat ssh-notes.txt"},
+		{"sudo", "sudo -n -u tester ssh h true", "sudo -n -u tester cat ssh-notes.txt"},
+		{"env", "env -i FIXTURE=1 /usr/bin/ssh h true", "env -i TOOL=ssh cat notes.txt"},
+		{"nested wrappers", "timeout -k 1s 20s env -u FIXTURE sudo -n -- /usr/bin/ssh h true", "timeout -k 1s 20s env -u FIXTURE sudo -n -- grep ssh notes.txt"},
+		{"shell command string", "bash -lc 'cd /tmp; ssh h true'", "bash -lc \"cat <<'EOF'\nssh h true\nEOF\""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			msg := agent.Message{Output: denial}
+			if got := toolPermissionSignals("codex", "exec_command", tc.invoked, msg); !slices.Equal(got, []string{"ssh_key"}) {
+				t.Errorf("invocation signal = %v, want SSH denial", got)
+			}
+			if got := toolPermissionSignals("codex", "exec_command", tc.textOnly, msg); len(got) > 0 {
+				t.Errorf("data or comments matched an invocation: %v", got)
+			}
+		})
+	}
+}
+
+func TestToolPermissionDiagnosticForms(t *testing.T) {
+	passed, failed := false, true
+	for _, tc := range []struct {
+		name, provider, command, output, want, reader string
+		readerFailed                                  bool
+	}{
+		{"Claude tool use", "claude", "true", "Permission for this tool use was denied. The tool was not allowed.", "tool_denied", "cat notes.txt", false},
+		{"Claude auto mode", "claude", "true", "Permission for this action was denied by the Claude Code auto mode.", "tool_denied", "cat notes.txt", false},
+		{"Claude with command", "claude", "true", "Permission to use Bash with command true has been denied.", "tool_denied", "cat notes.txt", false},
+		{"Claude request", "claude", "true", "Claude requested permissions to use a fixture tool, but you haven't granted it yet.", "tool_denied", "cat notes.txt", false},
+		{"Codex policy", "codex", "true", "`true` rejected: blocked by policy", "tool_denied", "cat notes.txt", false},
+		{"Codex policy multiline", "codex", "true\nfalse", "`true\nfalse` rejected: blocked by policy", "tool_denied", "cat notes.txt", false},
+		{"cat denial", "codex", "cat fixture.txt", "cat: fixture.txt: Permission denied", "file_permission", "cat notes.txt", false},
+		{"ls denial", "codex", "ls fixture-dir", "ls: cannot open directory 'fixture-dir': Permission denied", "file_permission", "cat notes.txt", true},
+		{"script denial", "codex", "./fixture.sh", "bash: line 1: ./fixture.sh: Permission denied", "file_permission", "cat notes.txt", true},
+		{"redirection denial", "codex", "echo x > /etc/x", "bash: line 1: /etc/x: Permission denied", "file_permission", "echo x", true},
+		{"git HTTPS", "codex", "git push", "fatal: unable to access 'https://example.test/fixture/': The requested URL returned error: 403", "http_403", "git show HEAD", true},
+		{"git bare HTTPS", "codex", "git -C fixture push", "The requested URL returned error: 403", "http_403", "git show HEAD -- push", true},
+		{"gh bare HTTP", "codex", "gh api sample", "HTTP 403: Forbidden (https://example.test)", "http_403", "gh issue view 42 --comments", false},
+		{"Multica CLI alias", "codex", `"$MULTICA_CLI_PATH" issue comment list fixture`, "You do not have permission to access this resource. Check that you are in the right workspace, or ask an administrator to grant access.", "http_403", `"$MULTICA_CLI_PATH" issue comment list fixture`, false},
+		{"Multica CLI localized", "codex", "${MULTICA_CLI_PATH} issue get fixture", "无权访问该资源。请确认当前 workspace 是否正确，或联系管理员授予权限。", "http_403", "cat notes.txt", true},
+		{"Multica CLI request ID", "codex", "/fixture/multica issue get fixture", "Unable to look up fixture (HTTP 401, request_id=fixture-request)", "http_401", "gh issue view 42 --comments", true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			output := tc.output
+			if tc.provider == "claude" {
+				encoded, err := json.Marshal(output)
+				if err != nil {
+					t.Fatal(err)
+				}
+				output = string(encoded)
+			}
+			msg := agent.Message{Output: output, ToolOutcome: agent.ToolOutcome{Failed: &failed}}
+			if got := toolPermissionSignals(tc.provider, "bash", tc.command, msg); !slices.Equal(got, []string{tc.want}) {
+				t.Errorf("diagnostic classification = %v, want %s", got, tc.want)
+			}
+			msg.ToolOutcome.Failed = &passed
+			if tc.readerFailed {
+				msg.ToolOutcome.Failed = &failed
+			}
+			if got := toolPermissionSignals(tc.provider, "bash", tc.reader, msg); len(got) > 0 {
+				t.Errorf("reader content counted as a diagnostic: %v", got)
+			}
+		})
+	}
+
+	t.Run("diagnostic mentioned in failed Claude tool output", func(t *testing.T) {
+		msg := agent.Message{
+			Output:      `"A review quotes this diagnostic:\nPermission for this tool use was denied."`,
+			ToolOutcome: agent.ToolOutcome{Failed: &failed},
+		}
+		if got := toolPermissionSignals("claude", "Bash", "cat notes.txt", msg); len(got) > 0 {
+			t.Errorf("content line matched the provider envelope: %v", got)
+		}
+	})
+}

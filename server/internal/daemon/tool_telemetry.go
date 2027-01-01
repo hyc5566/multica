@@ -4,23 +4,27 @@ import (
 	"encoding/json"
 	"path"
 	"regexp"
-	"slices"
 	"strings"
 
-	"github.com/mattn/go-shellwords"
+	"github.com/multica-ai/multica/server/internal/cli"
 	"github.com/multica-ai/multica/server/pkg/agent"
 	"github.com/multica-ai/multica/server/pkg/protocol"
 )
 
 var (
-	sshDenial  = regexp.MustCompile(`(?im)^(?:[^\s:]+@[^\s:]+: |ssh: )?permission denied \([^)\r\n]*\bpublickey\b[^)\r\n]*\)\.?[ \t\r]*$`)
-	fileDenial = regexp.MustCompile(`(?im)^(?:[^\r\n:]+: ){1,5}(?:permission denied|operation not permitted|access is denied|read-only file system)\.?[ \t\r]*$`)
-	curlDenial = regexp.MustCompile(`(?im)^curl: \(22\) the requested url returned error: (401|403)\b`)
-	wgetDenial = regexp.MustCompile(`(?im)^(?:wget: )?error (401|403): (?:unauthorized|forbidden)\b`)
-	httpCLI    = regexp.MustCompile(`(?im)^(?:gh|multica): (?:[^\r\n]*?\b)?(?:http(?: error)?[ :]+|status(?: code)?[ :]+)(401|403)\b`)
-	httpHeader = regexp.MustCompile(`(?i)^http/[0-9.]+[ \t]+(401|403)\b`)
-	readDenial = regexp.MustCompile(`(?i)^(?:error: |tool error: )?(?:EACCES|EPERM): (?:permission denied|operation not permitted)\b`)
-	toolDenial = regexp.MustCompile(`(?i)^(?:error: |tool error: )?(?:exec command rejected by user|command denied by sandbox|tool use was denied|tool use rejected by user|the user (?:doesn't want to proceed with|rejected) this tool use|permission to use [a-z0-9_.:-]+ (?:was|has been) denied)\b`)
+	sshDenial     = regexp.MustCompile(`(?im)^(?:[^\s:]+@[^\s:]+: |ssh: )?permission denied \([^)\r\n]*\bpublickey\b[^)\r\n]*\)\.?[ \t\r]*$`)
+	fileDenial    = regexp.MustCompile(`(?im)^([^\r\n]+): (?:permission denied|operation not permitted|access is denied|read-only file system)\.?[ \t\r]*$`)
+	originShell   = regexp.MustCompile(`^(?:[^\r\n]*[/\\])?(?:sh|bash|zsh|dash|ksh): (?:line [0-9]+: )?(.+)$`)
+	curlDenial    = regexp.MustCompile(`(?im)^curl: \(22\) the requested url returned error: (401|403)\b`)
+	wgetDenial    = regexp.MustCompile(`(?im)^(?:wget: )?error (401|403): (?:unauthorized|forbidden)\b`)
+	gitDenial     = regexp.MustCompile(`(?im)^fatal: unable to access [^\r\n]+: the requested url returned error: (401|403)\b`)
+	gitBareDenial = regexp.MustCompile(`(?i)^the requested url returned error: (401|403)\b`)
+	ghDenial      = regexp.MustCompile(`(?i)^(?:http[ :]+(401|403)\b|gh: [^\r\n]*?\b(?:http(?: error)?[ :]+|status(?: code)?[ :]+)(401|403)\b)`)
+	httpHeader    = regexp.MustCompile(`(?i)^http/[0-9.]+[ \t]+(401|403)\b`)
+	readDenial    = regexp.MustCompile(`(?i)^(?:error: |tool error: )?(?:EACCES|EPERM): (?:permission denied|operation not permitted)\b`)
+	toolDenial    = regexp.MustCompile(`(?i)^(?:error: |tool error: )?(?:exec command rejected by user|command denied by sandbox|tool use was denied|tool use rejected by user|the user (?:doesn't want to proceed with|rejected) this tool use|permission to use [a-z0-9_.:-]+ (?:was|has been) denied)\b`)
+	claudeDenial  = regexp.MustCompile(`(?i)^(?:error: |tool error: )?(?:permission for this tool use was denied|permission for this action was denied by the Claude Code auto mode|permission to use [a-z0-9_.:-]+ with command .+ (?:was|has been) denied|claude requested permissions to .+, but you haven't granted it yet)\b`)
+	codexDenial   = regexp.MustCompile(`(?i)^(?:\x60(?s:.*?)\x60 |[^\r\n]* )?rejected: blocked by policy\b`)
 )
 
 func toolResultData(cli, tool string, command string, msg agent.Message) TaskMessageData {
@@ -37,73 +41,126 @@ func toolResultData(cli, tool string, command string, msg agent.Message) TaskMes
 	return TaskMessageData{Type: "tool_result", Tool: tool, Output: output, OutputTruncated: &truncated, ToolTelemetry: telemetry}
 }
 
-func toolPermissionSignals(cli, tool string, command string, msg agent.Message) []string {
+func toolPermissionSignals(provider, tool string, command string, msg agent.Message) []string {
 	tool = strings.ToLower(tool)
 	failed := msg.ToolOutcome.Failed != nil && *msg.ToolOutcome.Failed
-	var programs map[string]bool
-	var fileTool bool
-	switch tool {
-	case "bash", "exec_command", "run_command", "terminal", "shell":
-		programs = make(map[string]bool)
-		shellPrograms(command, programs, 0)
-	case "edit", "write", "patch_apply", "apply_patch", "edit_file", "write_file":
-		fileTool = true
-		if !failed {
-			return nil
-		}
-	default:
-		// Read tools and MCP responses may contain arbitrary files or posts.
-		// Only accept a provider denial envelope on an explicitly failed call.
-		if !failed {
-			return nil
-		}
-		output := strings.TrimSpace(claudeToolText(cli, msg.Output))
-		if toolDenial.MatchString(output) {
-			return []string{"tool_denied"}
-		}
-		if (tool == "read" || tool == "read_file") && readDenial.MatchString(output) {
-			return []string{"file_permission"}
-		}
+	output := strings.TrimSpace(claudeToolText(provider, msg.Output))
+	if output == "" {
 		return nil
 	}
+	approvedDenial := failed && (toolDenial.MatchString(output) ||
+		(provider == "claude" && claudeDenial.MatchString(output)) ||
+		(provider == "codex" && codexDenial.MatchString(output)))
 
-	output := strings.TrimSpace(claudeToolText(cli, msg.Output))
+	switch tool {
+	case "bash", "exec_command", "run_command", "terminal", "shell":
+		evidence := shellEvidence(command)
+		kinds := shellPermissionSignals(evidence, output, failed)
+		if approvedDenial {
+			kinds = append(kinds, "tool_denied")
+		}
+		return kinds
+	case "edit", "write", "patch_apply", "apply_patch", "edit_file", "write_file":
+		if failed && (fileDenial.MatchString(output) || readDenial.MatchString(output)) {
+			if approvedDenial {
+				return []string{"file_permission", "tool_denied"}
+			}
+			return []string{"file_permission"}
+		}
+	case "read", "read_file":
+		if failed && readDenial.MatchString(output) {
+			return []string{"file_permission"}
+		}
+	}
+	// Native readers and MCP responses can include arbitrary files or posts.
+	// A provider denial envelope is evidence here only on an explicit failure.
+	if approvedDenial {
+		return []string{"tool_denied"}
+	}
+	return nil
+}
+
+func shellPermissionSignals(evidence shellToolEvidence, output string, failed bool) []string {
+	programs := evidence.programs
 	var kinds []string
 	if (programs["ssh"] || programs["scp"] || programs["sftp"] || programs["git"] || programs["rsync"]) && sshDenial.MatchString(output) {
 		kinds = append(kinds, "ssh_key")
 	}
+
+	firstLine, _, _ := strings.Cut(output, "\n")
+	var authCodes [2]bool
+	addHTTP := func(code string) {
+		if code == "401" {
+			authCodes[0] = true
+		} else if code == "403" {
+			authCodes[1] = true
+		}
+	}
 	for _, check := range []struct {
 		enabled bool
+		output  string
 		pattern *regexp.Regexp
 	}{
-		{programs["curl"], curlDenial},
-		{programs["wget"], wgetDenial},
-		{programs["gh"] || programs["multica"], httpCLI},
-		{programs["curl_headers"], httpHeader},
+		{programs["curl"], output, curlDenial},
+		{programs["wget"], output, wgetDenial},
+		{programs["git_remote"], output, gitDenial},
+		{programs["git_remote"] && failed, firstLine, gitBareDenial},
+		{programs["gh"] && failed, firstLine, ghDenial},
+		{programs["curl_headers"], firstLine, httpHeader},
 	} {
-		if !check.enabled {
-			continue
-		}
-		for _, match := range check.pattern.FindAllStringSubmatch(output, -1) {
-			kind := "http_" + match[1]
-			if !programs[kind] {
-				kinds = append(kinds, kind)
-				programs[kind] = true
+		if check.enabled {
+			for _, match := range check.pattern.FindAllStringSubmatch(check.output, -1) {
+				for _, code := range match[1:] {
+					addHTTP(code)
+				}
 			}
 		}
 	}
-	if fileTool ||
-		programs["mkdir"] || programs["touch"] || programs["chmod"] || programs["chown"] ||
-		programs["cp"] || programs["mv"] || programs["rm"] || programs["tee"] ||
-		programs["sh"] || programs["bash"] || programs["zsh"] {
-		if fileDenial.MatchString(output) {
-			kinds = append(kinds, "file_permission")
+	if programs["multica"] && failed {
+		switch cli.FormattedAuthorizationStatus(strings.TrimSpace(firstLine)) {
+		case 401:
+			addHTTP("401")
+		case 403:
+			addHTTP("403")
 		}
 	}
-	if failed && toolDenial.MatchString(output) {
-		kinds = append(kinds, "tool_denied")
+	if authCodes[0] {
+		kinds = append(kinds, "http_401")
+	}
+	if authCodes[1] {
+		kinds = append(kinds, "http_403")
+	}
+	if shellFileDenied(evidence, output, failed) {
+		kinds = append(kinds, "file_permission")
 	}
 	return kinds
+}
+
+func shellFileDenied(evidence shellToolEvidence, output string, failed bool) bool {
+	for _, match := range fileDenial.FindAllStringSubmatch(output, -1) {
+		prefix := match[1]
+		executable, _, hasDetail := strings.Cut(prefix, ": ")
+		program := path.Base(executable)
+		switch program {
+		case "mkdir", "touch", "chmod", "chown", "cp", "mv", "rm", "tee":
+			if hasDetail && evidence.programs[program] {
+				return true
+			}
+		case "cat", "ls":
+			// A successful reader can return a file containing an entire
+			// diagnostic. Require explicit failure for these commands.
+			if hasDetail && failed && evidence.programs[program] {
+				return true
+			}
+		}
+		if shellMatch := originShell.FindStringSubmatch(prefix); shellMatch != nil {
+			prefix = shellMatch[1]
+		}
+		if failed && evidence.targets[prefix] {
+			return true
+		}
+	}
+	return false
 }
 
 // Claude transports the result as JSON (a string or a list of text blocks).
@@ -130,47 +187,4 @@ func claudeToolText(cli, output string) string {
 		}
 	}
 	return strings.Join(lines, "\n")
-}
-
-// Parse argv without expansion or command substitution. Only the executable of
-// each simple command is evidence that a matching diagnostic came from it.
-func shellPrograms(command string, programs map[string]bool, depth int) {
-	if depth > 2 {
-		return
-	}
-	parser := shellwords.NewParser()
-	parser.ParseEnv = false
-	parser.ParseBacktick = false
-	parser.SetExcludeSeparators('<', '>')
-	for command != "" {
-		args, err := parser.Parse(command)
-		if err != nil {
-			return
-		}
-		for len(args) > 0 && strings.Contains(args[0], "=") {
-			args = args[1:]
-		}
-		if len(args) > 0 {
-			program := path.Base(args[0])
-			if (program == "sh" || program == "bash" || program == "zsh") && len(args) >= 3 &&
-				(args[1] == "-c" || args[1] == "-lc" || args[1] == "-cl") {
-				shellPrograms(args[2], programs, depth+1)
-			} else {
-				programs[program] = true
-				if program == "curl" {
-					for _, arg := range args[1:] {
-						if slices.Contains([]string{"-I", "-i", "-sI", "-sSI", "-si", "-sSi", "--head", "--include"}, arg) {
-							programs["curl_headers"] = true
-						}
-					}
-				}
-			}
-		}
-		if parser.Position < 0 {
-			return
-		}
-		// shellwords reports a rune offset where it encountered an operator.
-		runes := []rune(command)
-		command = strings.TrimLeft(string(runes[parser.Position:]), ";&| \t\r\n")
-	}
 }
