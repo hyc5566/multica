@@ -76,6 +76,10 @@ function todayIso() {
   return new Date().toISOString().slice(0, 10);
 }
 
+vi.mock("./tool-telemetry-tab", () => ({
+  ToolTelemetryTab: () => <section aria-label="Tool telemetry panel" />,
+}));
+
 vi.mock("@tanstack/react-query", async () => {
   const actual =
     await vi.importActual<typeof import("@tanstack/react-query")>(
@@ -716,6 +720,14 @@ describe("DashboardPage — the two questions are separate tabs", () => {
     expect(
       screen.queryByRole("list", { name: "Leaderboard" }),
     ).not.toBeInTheDocument();
+  });
+
+  it("opens the tool statistics as a separate dashboard tab", async () => {
+    const user = userEvent.setup();
+    renderDashboard();
+    await user.click(screen.getByRole("tab", { name: "Tool errors" }));
+    expect(replaceSpy).toHaveBeenLastCalledWith("/acme/usage?tab=tools");
+    expect(screen.getByRole("region", { name: "Tool telemetry panel" })).toBeInTheDocument();
   });
 
   it("puts the tab in the URL so an Errors view can be linked", async () => {

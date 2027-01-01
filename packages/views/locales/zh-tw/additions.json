@@ -254,5 +254,48 @@
       "back": "所有整合",
       "channel_hint": "在 {{channel}} 中與 Agent 對話、建立任務。"
     }
+  },
+  "usage": {
+    "tools": {
+      "tab": "工具錯誤",
+      "title": "權限與錯誤統計",
+      "all": "全部",
+      "days": "最近 {{days}} 天",
+      "machine": "機台",
+      "agent": "Agent",
+      "kind": "類型",
+      "permission": "權限被拒",
+      "nonzero_exit": "非零結束",
+      "failed": "CLI 回報失敗",
+      "declined": "CLI 拒絕執行",
+      "ssh_key": "SSH 金鑰驗證",
+      "file_permission": "檔案權限",
+      "tool_denied": "工具權限被拒",
+      "unknown": "結果未知",
+      "success": "成功",
+      "exit_code": "結束代碼 {{code}}",
+      "no_records": "沒有符合條件的紀錄",
+      "no_data": "尚無資料，daemon 版本可能較舊。",
+      "old_server": "此伺服器版本尚未提供工具統計。",
+      "request_failed": "無法載入工具統計，請重新整理。",
+      "incidents": "工具事件",
+      "trend": "每日趨勢（UTC）",
+      "coverage": "{{total}} 次執行中有 {{observed}} 次具備資料",
+      "call_count": "{{total}} 筆工具結果",
+      "nonzero_hint": "非零結束可能符合預期，例如 grep 找不到相符項目。",
+      "permission_ranking": "權限被拒排行",
+      "error_ranking": "高頻錯誤",
+      "recent": "近期明細",
+      "time": "時間",
+      "cli_signal": "CLI 回報",
+      "text_signal": "輸出規則",
+      "open_run": "開啟執行紀錄",
+      "machine_coverage": "機台涵蓋範圍",
+      "drop_coverage": "{{observed}} 次具備資料的執行中有 {{covered}} 次回報遺失計數。",
+      "buffer_dropped": "緩衝丟棄",
+      "upload_dropped": "上傳丟棄",
+      "unknown_machine": "機台不明",
+      "run_unavailable": "目前無法查看這次執行。"
+    }
   }
 }

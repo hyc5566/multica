@@ -4172,3 +4172,50 @@ describe("listRecentDesktopClients schema validation", () => {
     }
   });
 });
+
+describe("tool telemetry version compatibility", () => {
+  it("recognizes an older server through config without calling a missing API", async () => {
+    const fetchMock = vi.fn(async (_url: string) => Response.json({}));
+    const warn = vi.fn();
+    const error = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    const client = new ApiClient("https://api.example.test", { logger: { debug: vi.fn(), info: vi.fn(), warn, error } });
+
+    await expect(client.getToolTelemetry({ days: 7 })).resolves.toBeNull();
+    expect(fetchMock.mock.calls.map(([url]) => new URL(url).pathname)).toEqual(["/api/config"]);
+    expect(warn).not.toHaveBeenCalled();
+    expect(error).not.toHaveBeenCalled();
+  });
+
+  it("keeps null totals and filters across the new-server JSON boundary", async () => {
+    const fetchMock = vi.fn(async (url: string) =>
+      new URL(url).pathname === "/api/config"
+        ? Response.json({ tool_telemetry_supported: true })
+        : Response.json({ coverage: { runs: 6, observed_runs: 0 }, totals: null }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    const client = new ApiClient("https://api.example.test");
+
+    await expect(client.getToolTelemetry({ days: 7, kind: "permission", cli: "claude" }))
+      .resolves.toMatchObject({ totals: null, coverage: { runs: 6, observed_runs: 0 } });
+    const filter = new URL(fetchMock.mock.calls[1]![0]).searchParams;
+    expect(filter.get("kind")).toBe("permission");
+    expect(filter.get("cli")).toBe("claude");
+    expect(Date.parse(filter.get("until")!) - Date.parse(filter.get("since")!)).toBe(7 * 86_400_000);
+  });
+
+  it("keeps a route rollback neutral when config was served by another version", async () => {
+    const warn = vi.fn();
+    const error = vi.fn();
+    vi.stubGlobal("fetch", vi.fn(async (url: string) =>
+      new URL(url).pathname === "/api/config"
+        ? Response.json({ tool_telemetry_supported: true })
+        : new Response("missing", { status: 404 }),
+    ));
+    const client = new ApiClient("https://api.example.test", { logger: { debug: vi.fn(), info: vi.fn(), warn, error } });
+
+    await expect(client.getToolTelemetry({ days: 7 })).resolves.toBeNull();
+    expect(warn).not.toHaveBeenCalled();
+    expect(error).not.toHaveBeenCalled();
+  });
+});

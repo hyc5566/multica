@@ -212,7 +212,7 @@ func (b *claudeBackend) Execute(ctx context.Context, prompt string, opts ExecOpt
 			"cwd", opts.Cwd,
 			"model", opts.Model,
 		)
-		trySend(msgCh, Message{Type: MessageStatus, Status: "running", SessionID: proc.sessionID})
+		turn.coalescer.send(Message{Type: MessageStatus, Status: "running", SessionID: proc.sessionID})
 	} else {
 		// Start reading only once the turn is attached so no early event is
 		// dropped.
@@ -320,6 +320,7 @@ func (b *claudeBackend) Execute(ctx context.Context, prompt string, opts ExecOpt
 
 		turn.mu.Lock()
 		turn.coalescer.flushAll()
+		turn.coalescer.resetMessage()
 		sawResult := turn.sawResult
 		resultIsError := turn.resultIsError
 		terminalReasonError := turn.terminalReasonError
@@ -539,7 +540,7 @@ func (b *claudeBackend) Execute(ctx context.Context, prompt string, opts ExecOpt
 		}
 	}()
 
-	session := &Session{Messages: msgCh, Result: resCh}
+	session := &Session{Messages: msgCh, Result: resCh, DroppedMessages: turn.coalescer.dropped.Load}
 	if supplements != nil {
 		session.Supplement = supplements.supplement
 		session.SupplementReady = supplements.ready
@@ -661,7 +662,7 @@ func (t *claudeTurn) handleMessage(msg claudeSDKMessage) {
 		t.mu.Unlock()
 	case "user":
 		t.coalescer.flushAll()
-		for _, id := range t.backend.handleUser(msg, t.msgCh) {
+		for _, id := range t.backend.handleUserWithSender(msg, t.coalescer.send) {
 			t.sawAsyncLaunch = true
 			if t.asyncLaunches == nil {
 				t.asyncLaunches = make(map[string]struct{})
@@ -719,7 +720,7 @@ func (t *claudeTurn) handleMessage(msg claudeSDKMessage) {
 		end, failed := t.endIfDoneLocked()
 		sid := t.sessionID
 		t.mu.Unlock()
-		trySend(t.msgCh, Message{Type: MessageStatus, Status: "running", SessionID: sid})
+		t.coalescer.send(Message{Type: MessageStatus, Status: "running", SessionID: sid})
 		if end {
 			t.endTurn(failed)
 		}
@@ -804,7 +805,7 @@ func (t *claudeTurn) handleMessage(msg claudeSDKMessage) {
 	case "log":
 		t.mu.Unlock()
 		if msg.Log != nil {
-			trySend(t.msgCh, Message{
+			t.coalescer.send(Message{
 				Type:    MessageLog,
 				Level:   msg.Log.Level,
 				Content: msg.Log.Message,
@@ -993,6 +994,10 @@ func (b *claudeBackend) handleAssistant(msg claudeSDKMessage, ch chan<- Message,
 }
 
 func (b *claudeBackend) handleAssistantWithStream(msg claudeSDKMessage, ch chan<- Message, usage map[string]TokenUsage, seenUsage map[string]struct{}, coalescer *claudeStreamCoalescer) assistantTurn {
+	send := func(message Message) { trySend(ch, message) }
+	if coalescer != nil {
+		send = coalescer.send
+	}
 	var content claudeMessageContent
 	if err := json.Unmarshal(msg.Message, &content); err != nil {
 		// Unreadable body: understood stays false so the caller drops any
@@ -1034,14 +1039,14 @@ func (b *claudeBackend) handleAssistantWithStream(msg claudeSDKMessage, ch chan<
 			if block.Text != "" {
 				assistantText.WriteString(block.Text)
 				if coalescer == nil || msg.ParentToolUseID != "" || !coalescer.hasStreamedText() {
-					trySend(ch, Message{Type: MessageText, Content: block.Text})
+					send(Message{Type: MessageText, Content: block.Text})
 				}
 			}
 		case "thinking":
 			if block.Thinking != "" {
 				assistantThinking.WriteString(block.Thinking)
 				if coalescer == nil || msg.ParentToolUseID != "" || !coalescer.hasStreamedThinking() {
-					trySend(ch, Message{Type: MessageThinking, Content: block.Thinking})
+					send(Message{Type: MessageThinking, Content: block.Thinking})
 				}
 			}
 		case "redacted_thinking":
@@ -1056,7 +1061,7 @@ func (b *claudeBackend) handleAssistantWithStream(msg claudeSDKMessage, ch chan<
 			if block.Input != nil {
 				_ = json.Unmarshal(block.Input, &input)
 			}
-			trySend(ch, Message{
+			send(Message{
 				Type:   MessageToolUse,
 				Tool:   block.Name,
 				CallID: block.ID,
@@ -1090,8 +1095,9 @@ const (
 // trailing suffix not already delivered and resets per-message state so zero
 // text is duplicated or dropped.
 type claudeStreamCoalescer struct {
-	ch  chan<- Message
-	now func() time.Time
+	dropped atomic.Int64
+	ch      chan<- Message
+	now     func() time.Time
 
 	streamedText     bool
 	deliveredText    strings.Builder
@@ -1108,6 +1114,14 @@ func newClaudeStreamCoalescer(ch chan<- Message, now func() time.Time) *claudeSt
 		now = time.Now
 	}
 	return &claudeStreamCoalescer{ch: ch, now: now}
+}
+
+// Use send only for messages whose contents cannot be retried. The streaming
+// flushes keep their pending text on backpressure and count at reconciliation.
+func (c *claudeStreamCoalescer) send(message Message) {
+	if !trySend(c.ch, message) {
+		c.dropped.Add(1)
+	}
 }
 
 func (c *claudeStreamCoalescer) hasStreamedText() bool {
@@ -1214,7 +1228,8 @@ func (c *claudeStreamCoalescer) reconcileAssistant(fullText, fullThinking string
 		delivered := c.deliveredText.String()
 		if len(fullText) > len(delivered) && strings.HasPrefix(fullText, delivered) {
 			if tail := fullText[len(delivered):]; tail != "" {
-				trySend(c.ch, Message{Type: MessageText, Content: tail})
+				c.send(Message{Type: MessageText, Content: tail})
+				c.pendingText.Reset()
 			}
 		}
 	}
@@ -1222,7 +1237,8 @@ func (c *claudeStreamCoalescer) reconcileAssistant(fullText, fullThinking string
 		delivered := c.deliveredThink.String()
 		if len(fullThinking) > len(delivered) && strings.HasPrefix(fullThinking, delivered) {
 			if tail := fullThinking[len(delivered):]; tail != "" {
-				trySend(c.ch, Message{Type: MessageThinking, Content: tail})
+				c.send(Message{Type: MessageThinking, Content: tail})
+				c.pendingThink.Reset()
 			}
 		}
 	}
@@ -1230,6 +1246,12 @@ func (c *claudeStreamCoalescer) reconcileAssistant(fullText, fullThinking string
 }
 
 func (c *claudeStreamCoalescer) resetMessage() {
+	if c.pendingText.Len() > 0 {
+		c.dropped.Add(1)
+	}
+	if c.pendingThink.Len() > 0 {
+		c.dropped.Add(1)
+	}
 	c.streamedText = false
 	c.deliveredText.Reset()
 	c.pendingText.Reset()
@@ -1242,7 +1264,7 @@ func (c *claudeStreamCoalescer) resetMessage() {
 
 // handleUser streams the message's tool results and returns the tool_use ids
 // of those that report an async launch.
-func (b *claudeBackend) handleUser(msg claudeSDKMessage, ch chan<- Message) []string {
+func (b *claudeBackend) handleUserWithSender(msg claudeSDKMessage, send func(Message)) []string {
 	var content claudeMessageContent
 	if err := json.Unmarshal(msg.Message, &content); err != nil {
 		return nil
@@ -1258,10 +1280,15 @@ func (b *claudeBackend) handleUser(msg claudeSDKMessage, ch chan<- Message) []st
 					asyncLaunches = append(asyncLaunches, block.ToolUseID)
 				}
 			}
-			trySend(ch, Message{
-				Type:   MessageToolResult,
-				CallID: block.ToolUseID,
-				Output: resultStr,
+			outcome := ToolOutcome{Failed: block.IsError}
+			if block.IsError != nil && *block.IsError {
+				outcome.FailureKind = "failed"
+			}
+			send(Message{
+				Type:        MessageToolResult,
+				CallID:      block.ToolUseID,
+				Output:      resultStr,
+				ToolOutcome: outcome,
 			})
 		}
 	}
@@ -1822,6 +1849,7 @@ func claudeUsageHasTokens(input, output, cacheRead, cacheWrite int64) bool {
 
 type claudeContentBlock struct {
 	Type      string          `json:"type"`
+	IsError   *bool           `json:"is_error,omitempty"`
 	Text      string          `json:"text,omitempty"`
 	Thinking  string          `json:"thinking,omitempty"`
 	ID        string          `json:"id,omitempty"`

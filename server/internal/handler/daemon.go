@@ -6841,13 +6841,15 @@ type TaskMessageRequest struct {
 	// a pointer all the way to the column: nil must persist as NULL (unknown),
 	// never as false. Recording an unmeasured output as complete is the one
 	// claim this data is not entitled to make.
-	OutputTruncated *bool `json:"output_truncated,omitempty"`
+	OutputTruncated *bool           `json:"output_truncated,omitempty"`
+	ToolTelemetry   json.RawMessage `json:"tool_telemetry,omitempty"`
 	// IdempotencyKey scopes provider event replays to this task.
 	IdempotencyKey string `json:"idempotency_key,omitempty"`
 }
 
 type TaskMessageBatchRequest struct {
-	Messages []TaskMessageRequest `json:"messages"`
+	Messages       []TaskMessageRequest `json:"messages"`
+	ToolDropReport json.RawMessage      `json:"tool_drop_report,omitempty"`
 	// FlushIntervalMs is the report interval the daemon used for this batch.
 	// Older daemons omit it.
 	FlushIntervalMs int64 `json:"flush_interval_ms,omitempty"`
@@ -6880,7 +6882,8 @@ func (h *Handler) ReportTaskMessages(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "invalid request body")
 		return
 	}
-	if len(req.Messages) == 0 {
+	dropReport := parseToolDropReport(req.ToolDropReport)
+	if len(req.Messages) == 0 && dropReport == nil {
 		writeJSON(w, http.StatusOK, map[string]string{"status": "ok"})
 		return
 	}
@@ -6900,6 +6903,22 @@ func (h *Handler) ReportTaskMessages(w http.ResponseWriter, r *http.Request) {
 	// retry, and drop.
 	if task.TranscriptPurgedAt.Valid {
 		writeJSON(w, http.StatusOK, map[string]string{"status": "ok"})
+		return
+	}
+
+	if dropReport != nil {
+		report, _ := json.Marshal(dropReport)
+		// Report writes are isolated from the transcript batch so a failure
+		// recording drop counters never makes messages fail to upload.
+		if err := h.Queries.StoreToolDropReport(r.Context(), db.StoreToolDropReportParams{
+			TaskID: task.ID, ReportID: dropReport.ID, Report: report,
+		}); err != nil && len(req.Messages) == 0 {
+			writeError(w, http.StatusServiceUnavailable, "tool telemetry unavailable")
+			return
+		}
+	}
+	if len(req.Messages) == 0 {
+		h.writeTaskMessagesAccepted(w, r, task)
 		return
 	}
 
@@ -6936,6 +6955,7 @@ func (h *Handler) ReportTaskMessages(w http.ResponseWriter, r *http.Request) {
 		// Tri-state through a text[]: "" is NULL, matching how the query maps
 		// every other nullable column in this batch.
 		OutputTruncations: make([]string, 0, n),
+		ToolTelemetries:   make([]string, 0, n),
 	}
 	createdAts := taskMessageCreatedAts(req.Messages, time.Now().UTC())
 	for i, msg := range req.Messages {
@@ -7005,6 +7025,11 @@ func (h *Handler) ReportTaskMessages(w http.ResponseWriter, r *http.Request) {
 		params.Outputs = append(params.Outputs, msg.Output)
 		params.CreatedAts = append(params.CreatedAts, createdAts[i])
 		params.OutputTruncations = append(params.OutputTruncations, boolArrayElement(msg.OutputTruncated))
+		telemetry := ""
+		if msg.Type == "tool_result" {
+			telemetry = encodeToolTelemetry(msg.ToolTelemetry)
+		}
+		params.ToolTelemetries = append(params.ToolTelemetries, telemetry)
 	}
 
 	created, err := h.Queries.CreateTaskMessages(r.Context(), params)
@@ -7828,62 +7853,64 @@ func (h *Handler) loadTaskForUser(w http.ResponseWriter, r *http.Request) (db.Ag
 		return db.AgentTaskQueue{}, false
 	}
 
-	// Verify the task belongs to the caller's workspace. A failed lookup is a
-	// 5xx here too: this endpoint does not drive the daemon's interrupt, but
-	// telling a reader "this task does not exist" because the DB blinked is
-	// the same lie, and it trains clients to give up on a retryable error.
-	scope, err := h.TaskService.ResolveTaskScopeChecked(r.Context(), task)
-	if err != nil {
-		slog.Warn("resolve task workspace failed", "task_id", taskID, "error", err)
-		writeError(w, http.StatusInternalServerError, "failed to load task")
+	if status, message := h.taskTranscriptAccess(r, task); status != http.StatusOK {
+		writeError(w, status, message)
 		return db.AgentTaskQueue{}, false
-	}
-	// Mismatch stays a 404 rather than a 403: a task in another workspace must
-	// be indistinguishable from one that does not exist.
-	wsID := scope.WorkspaceID
-	if wsID == "" || wsID != middleware.WorkspaceIDFromContext(r.Context()) {
-		writeError(w, http.StatusNotFound, "task not found")
-		return db.AgentTaskQueue{}, false
-	}
-	// Only a private chat has a transcript owner. A project channel has none.
-	if task.ChatSessionID.Valid && !h.requestIsUser(r, parseUUIDOrInvalid(scope.ChatSessionOwnerID)) {
-		writeError(w, http.StatusNotFound, "task not found")
-		return db.AgentTaskQueue{}, false
-	}
-	// A run's transcript is visible exactly where the projects it reads are
-	// (MUL-8472), including runs that have no issue. Task ids reach every
-	// member through task lifecycle events, so this cannot rely on the issue
-	// page being unreachable.
-	if !h.requireTaskVisible(w, r, wsID, task, http.StatusNotFound, "task not found") {
-		return db.AgentTaskQueue{}, false
-	}
-	// A project conversation's run names no project itself; its session does.
-	if task.ChatSessionID.Valid {
-		projectID, err := h.projectChatProjectID(r.Context(), task.ChatSessionID)
-		if err != nil {
-			writeError(w, http.StatusInternalServerError, "failed to resolve project access")
-			return db.AgentTaskQueue{}, false
-		}
-		if projectID.Valid && !h.requireProjectVisible(w, r, wsID, projectID, http.StatusNotFound, "task not found") {
-			return db.AgentTaskQueue{}, false
-		}
-	}
-	// A doc discussion run has no project to gate it. If the doc is private
-	// (or deleted), its transcript belongs solely to its owner/originator;
-	// otherwise it follows the agent's own visibility (MUL-9933).
-	if task.DocID.Valid {
-		if scope.DocPrivate && !h.requestIsUser(r, parseUUIDOrInvalid(scope.DocOwnerID)) {
-			writeError(w, http.StatusNotFound, "task not found")
-			return db.AgentTaskQueue{}, false
-		}
-		agent, err := h.Queries.GetAgentInWorkspace(r.Context(), db.GetAgentInWorkspaceParams{ID: task.AgentID, WorkspaceID: parseUUID(wsID)})
-		actorType, actorID := h.resolveActor(r, requestUserID(r), wsID)
-		if err != nil || !h.canAccessPrivateAgent(r.Context(), agent, actorType, actorID, wsID) {
-			writeError(w, http.StatusNotFound, "task not found")
-			return db.AgentTaskQueue{}, false
-		}
 	}
 	return task, true
+}
+
+// taskTranscriptAccess is shared by the per-run transcript and statistics.
+// Returning a decision lets aggregate readers exclude inaccessible runs before
+// any counts or machine dimensions are assembled.
+func (h *Handler) taskTranscriptAccess(r *http.Request, task db.AgentTaskQueue) (int, string) {
+	const notFound = "task not found"
+	ctx := r.Context()
+	scope, err := h.TaskService.ResolveTaskScopeChecked(ctx, task)
+	if err != nil {
+		slog.Warn("resolve task workspace failed", "task_id", uuidToString(task.ID), "error", err)
+		return http.StatusInternalServerError, "failed to load task"
+	}
+	wsID := scope.WorkspaceID
+	if wsID == "" || wsID != middleware.WorkspaceIDFromContext(ctx) {
+		return http.StatusNotFound, notFound
+	}
+	if task.ChatSessionID.Valid && !h.requestIsUser(r, parseUUIDOrInvalid(scope.ChatSessionOwnerID)) {
+		return http.StatusNotFound, notFound
+	}
+
+	hidden, err := h.hiddenProjects(r, wsID)
+	if err != nil {
+		return http.StatusInternalServerError, "failed to resolve project access"
+	}
+	visible, err := h.taskProjectsVisible(ctx, hidden, task)
+	if err != nil {
+		return http.StatusInternalServerError, "failed to resolve project access"
+	}
+	if !visible {
+		return http.StatusNotFound, notFound
+	}
+
+	if task.ChatSessionID.Valid {
+		projectID, err := h.projectChatProjectID(ctx, task.ChatSessionID)
+		if err != nil {
+			return http.StatusInternalServerError, "failed to resolve project access"
+		}
+		if projectID.Valid && !hidden.CanSeeProject(projectID) {
+			return http.StatusNotFound, notFound
+		}
+	}
+	if task.DocID.Valid {
+		if scope.DocPrivate && !h.requestIsUser(r, parseUUIDOrInvalid(scope.DocOwnerID)) {
+			return http.StatusNotFound, notFound
+		}
+		agent, err := h.Queries.GetAgentInWorkspace(ctx, db.GetAgentInWorkspaceParams{ID: task.AgentID, WorkspaceID: parseUUID(wsID)})
+		actorType, actorID := h.resolveActor(r, requestUserID(r), wsID)
+		if err != nil || !h.canAccessPrivateAgent(ctx, agent, actorType, actorID, wsID) {
+			return http.StatusNotFound, notFound
+		}
+	}
+	return http.StatusOK, ""
 }
 
 // ListTaskMessagesByUser returns task messages for a task.

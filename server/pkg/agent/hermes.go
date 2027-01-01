@@ -2268,7 +2268,9 @@ func (c *hermesClient) handleToolCallUpdate(data json.RawMessage) {
 
 	// Mid-stream: only buffer updates. Kimi emits many of these per
 	// tool call, each carrying the cumulative args JSON so far.
-	if msg.Status != "completed" && msg.Status != "failed" {
+	hasOutput := len(msg.RawOutput) > 0 && string(msg.RawOutput) != "null" ||
+		len(msg.Output) > 0 && string(msg.Output) != "null"
+	if msg.Status != "completed" && msg.Status != "failed" && !(msg.Status == "" && hasOutput) {
 		if pending := c.getPendingTool(msg.ToolCallID); pending != nil && !pending.emitted {
 			if c.toolInputArrivesInProgress {
 				// in_progress means the tool is executing, so its input is
@@ -2315,10 +2317,11 @@ func (c *hermesClient) handleToolCallUpdate(data json.RawMessage) {
 	}
 	if c.onMessage != nil {
 		c.onMessage(Message{
-			Type:   MessageToolResult,
-			CallID: msg.ToolCallID,
-			Output: output,
-			Status: msg.Status,
+			Type:        MessageToolResult,
+			CallID:      msg.ToolCallID,
+			Output:      output,
+			Status:      msg.Status,
+			ToolOutcome: toolOutcomeFromStatus(msg.Status, nil),
 		})
 	}
 }

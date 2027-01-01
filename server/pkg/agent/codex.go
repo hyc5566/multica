@@ -2833,8 +2833,9 @@ type codexClient struct {
 	// A finished child turn does not prove the child's own background commands
 	// have exited, and those run on threads this client filters out, so any
 	// subagent use keeps the process out of the warm pool.
-	openCommands      map[string]bool
-	turnUsedSubagents bool
+	openCommands        map[string]bool
+	commandOutputDeltas map[string]*strings.Builder
+	turnUsedSubagents   bool
 
 	turnErrorMu sync.Mutex
 	turnError   string // captured from turn/completed status=failed or terminal error notifications
@@ -4009,12 +4010,17 @@ func (c *codexClient) handleEvent(msg map[string]any) {
 		callID, _ := msg["call_id"].(string)
 		delete(c.openCommands, callID)
 		output, _ := msg["output"].(string)
+		if output == "" {
+			output, _ = msg["aggregated_output"].(string)
+		}
+		status, _ := msg["status"].(string)
 		if c.onMessage != nil {
 			c.onMessage(Message{
-				Type:   MessageToolResult,
-				Tool:   "exec_command",
-				CallID: callID,
-				Output: output,
+				Type:        MessageToolResult,
+				ToolOutcome: toolOutcomeFromStatus(status, toolExitCode(msg["exit_code"])),
+				Tool:        "exec_command",
+				CallID:      callID,
+				Output:      output,
 			})
 		}
 	case "patch_apply_begin":
@@ -4046,10 +4052,11 @@ func (c *codexClient) handleEvent(msg map[string]any) {
 		changes := codexNormalizeLegacyChanges(msg["changes"])
 		if c.onMessage != nil {
 			c.onMessage(Message{
-				Type:   MessageToolResult,
-				Tool:   "patch_apply",
-				CallID: callID,
-				Output: codexPatchResultOutput(codexNormalizePatchStatus(status), changes, stdout, stderr),
+				Type:        MessageToolResult,
+				ToolOutcome: toolOutcomeFromStatus(status, nil),
+				Tool:        "patch_apply",
+				CallID:      callID,
+				Output:      codexPatchResultOutput(codexNormalizePatchStatus(status), changes, stdout, stderr),
 			})
 		}
 	case "web_search_begin":
@@ -4382,7 +4389,34 @@ func (c *codexClient) completeAgentMessage(itemID, text string) {
 	stream.pending.WriteString(suffix)
 }
 
+// Some providers send command output only as deltas. A completed item's
+// aggregate wins when supplied, so the same bytes never reach the log twice.
+func (c *codexClient) collectCommandOutputDelta(params map[string]any) {
+	id, _ := params["itemId"].(string)
+	delta, _ := params["delta"].(string)
+	if id == "" || !c.openCommands[id] || delta == "" {
+		return
+	}
+	if c.commandOutputDeltas == nil {
+		c.commandOutputDeltas = make(map[string]*strings.Builder)
+	}
+	output := c.commandOutputDeltas[id]
+	if output == nil {
+		output = &strings.Builder{}
+		c.commandOutputDeltas[id] = output
+	}
+	// Match the established maximum size of a single provider frame.
+	remaining := agentStreamMaxLineBytes - output.Len()
+	if remaining > 0 {
+		output.WriteString(delta[:min(len(delta), remaining)])
+	}
+}
+
 func (c *codexClient) handleItemNotification(method string, params map[string]any) {
+	if method == "item/commandExecution/outputDelta" {
+		c.collectCommandOutputDelta(params)
+		return
+	}
 	item, _ := params["item"].(map[string]any)
 	itemType, _ := item["type"].(string)
 	itemID, _ := item["id"].(string)
@@ -4446,12 +4480,18 @@ func (c *codexClient) handleItemNotification(method string, params map[string]an
 	case method == "item/completed" && itemType == "commandExecution":
 		delete(c.openCommands, itemID)
 		output, _ := item["aggregatedOutput"].(string)
+		if streamed := c.commandOutputDeltas[itemID]; output == "" && streamed != nil {
+			output = streamed.String()
+		}
+		delete(c.commandOutputDeltas, itemID)
+		status, _ := item["status"].(string)
 		if c.onMessage != nil {
 			c.onMessage(Message{
-				Type:   MessageToolResult,
-				Tool:   "exec_command",
-				CallID: itemID,
-				Output: output,
+				Type:        MessageToolResult,
+				ToolOutcome: toolOutcomeFromStatus(status, toolExitCode(item["exitCode"])),
+				Tool:        "exec_command",
+				CallID:      itemID,
+				Output:      output,
 			})
 		}
 
@@ -4470,10 +4510,11 @@ func (c *codexClient) handleItemNotification(method string, params map[string]an
 		changes := codexNormalizeRawChanges(item["changes"])
 		if c.onMessage != nil {
 			c.onMessage(Message{
-				Type:   MessageToolResult,
-				Tool:   "patch_apply",
-				CallID: itemID,
-				Output: codexPatchResultOutput(codexNormalizePatchStatus(status), changes, "", ""),
+				Type:        MessageToolResult,
+				ToolOutcome: toolOutcomeFromStatus(status, nil),
+				Tool:        "patch_apply",
+				CallID:      itemID,
+				Output:      codexPatchResultOutput(codexNormalizePatchStatus(status), changes, "", ""),
 			})
 		}
 
@@ -4491,11 +4532,12 @@ func (c *codexClient) handleItemNotification(method string, params map[string]an
 		status, _ := item["status"].(string)
 		if c.onMessage != nil {
 			c.onMessage(Message{
-				Type:   MessageToolResult,
-				Tool:   codexMCPToolName(item),
-				CallID: itemID,
-				Output: codexMCPToolResultOutput(item),
-				Status: codexNormalizePatchStatus(status),
+				Type:        MessageToolResult,
+				ToolOutcome: toolOutcomeFromStatus(status, nil),
+				Tool:        codexMCPToolName(item),
+				CallID:      itemID,
+				Output:      codexMCPToolResultOutput(item),
+				Status:      codexNormalizePatchStatus(status),
 			})
 		}
 
