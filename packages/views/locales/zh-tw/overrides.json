@@ -1,4 +1,12 @@
 {
+  "agents:access.owner_only_readonly": {
+    "upstream": "只有該 AI 代理的所有者可以更改誰能呼叫它。",
+    "translation": "只有該 Agent 的所有者可以變更誰能執行它。"
+  },
+  "agents:access.workspace_desc": {
+    "upstream": "預設允許工作區內所有成員執行該 AI 代理",
+    "translation": "工作區內所有成員都可以執行該 Agent。"
+  },
   "agents:app_requests.new_app": {
     "upstream": "此 AI 代理的新應用",
     "translation": "這個 Agent 的新應用程式"
@@ -23,13 +31,121 @@
     "upstream": "選填。新建與這個 AI 代理的對話時顯示。",
     "translation": "選填。開始與這個 Agent 對話時會顯示。"
   },
+  "agents:conversation_starters.defaults_summary_other": {
+    "upstream": "正在使用 {{count}} 條內建建議",
+    "translation": "使用 {{count}} 項內建建議"
+  },
+  "agents:create_dialog.runtime_loading": {
+    "upstream": "載入執行時...",
+    "translation": "載入執行環境…"
+  },
   "agents:create_dialog.runtime_private_locked_tooltip": {
     "upstream": "私有執行時——只有執行時所有者可在其上建立 AI 代理。如果需要共享，請聯絡所有者切換為\"公開\"。",
-    "translation": "私有執行環境——只有執行環境所有者可在其上建立 Agent。如果需要共享，請聯絡所有者切換為「公開」。"
+    "translation": "私人執行環境僅限所有者在其中建立 Agent。若需共用，請聯絡所有者將執行環境設為「公開」。"
+  },
+  "agents:create_dialog.skills_section.list_empty_default": {
+    "upstream": "暫無 skill。",
+    "translation": "暫無 Skill。"
+  },
+  "agents:create_dialog.skills_section.list_no_match": {
+    "upstream": "沒有匹配的 skill。",
+    "translation": "沒有符合的 Skill。"
+  },
+  "agents:create_dialog.skills_section.search_placeholder": {
+    "upstream": "搜尋 skill…",
+    "translation": "搜尋 Skill…"
   },
   "agents:create_dialog.squad_join_failed_toast": {
     "upstream": "AI 代理\"{{name}}\"已建立，但加入小隊失敗：{{error}}。你可以在 Members 標籤裡手動新增。",
     "translation": "Agent「{{name}}」已建立，但加入小隊失敗：{{error}}。你可以在 Members 標籤裡手動新增。"
+  },
+  "agents:creation_studio.builder.draft_parse_failed": {
+    "upstream": "本次回覆未能填入表單。請讓 AI 代理重新生成草稿，或手動填寫。",
+    "translation": "這次的回覆無法填入表單。請讓 Agent 重新產生草稿，或手動填寫。"
+  },
+  "agents:creation_studio.cloud_fields_note": {
+    "upstream": "Skills、MCP 和聊天開場白只在本機和遠端執行時可用，這裡不顯示。",
+    "translation": "Skill、MCP 和聊天開場白只在本機和遠端執行環境可用，這裡不顯示。"
+  },
+  "agents:creation_studio.duplicate_env_notice": {
+    "upstream": "指令、skill 和命令列引數會被複制。環境變數、MCP 伺服器和本機執行時配置不會複製。",
+    "translation": "指令、Skill 和命令列參數會被複製。環境變數、MCP Server 和本機執行環境設定不會複製。"
+  },
+  "agents:creation_studio.duplicate_restricted_skills_notice_other": {
+    "upstream": "有 {{count}} 個受限 skill 你沒有存取權限，不會被複製。",
+    "translation": "有 {{count}} 個受限 Skill 你沒有存取權限，不會被複製。"
+  },
+  "agents:creation_studio.runtime_step.no_match": {
+    "upstream": "沒有與「{{query}}」匹配的結果",
+    "translation": "找不到符合「{{query}}」的結果"
+  },
+  "agents:creation_studio.runtime_step.qoder_status.error": {
+    "upstream": "出錯",
+    "translation": "發生錯誤"
+  },
+  "agents:detail.agent_archived_toast": {
+    "upstream": "已歸檔 AI 代理",
+    "translation": "已封存 Agent"
+  },
+  "agents:detail.archive_dialog_description": {
+    "upstream": "「{{name}}」將被封存，且無法再被指派或提及。所有進行中的執行都會被取消，但歷史紀錄將保留。你之後可以隨時還原。",
+    "translation": "「{{name}}」將被封存，且無法再被指派或提及。所有進行中的執行都會被取消，但歷史記錄將保留。你之後可以隨時還原。"
+  },
+  "agents:detail.archive_dialog_title": {
+    "upstream": "歸檔 AI 代理？",
+    "translation": "封存 Agent？"
+  },
+  "agents:detail.archive_failed_toast": {
+    "upstream": "歸檔 AI 代理失敗",
+    "translation": "封存 Agent 失敗"
+  },
+  "agents:detail.archived_banner": {
+    "upstream": "該 AI 代理已歸檔，無法被分配或提及。",
+    "translation": "該 Agent 已封存，無法被指派或提及。"
+  },
+  "agents:detail.not_found_default": {
+    "upstream": "該 AI 代理可能已被歸檔或刪除。",
+    "translation": "該 Agent 可能已被封存或刪除。"
+  },
+  "agents:detail.runtime_required_banner": {
+    "upstream": "該 AI 代理的配置和歷史記錄已保留，但需要繫結執行時後才能執行。",
+    "translation": "該 Agent 的設定和歷史記錄已保留，但需要繫結執行環境後才能執行。"
+  },
+  "agents:empty.setup.connect_runtime": {
+    "upstream": "去接入",
+    "translation": "連線"
+  },
+  "agents:empty.setup.runtime": {
+    "upstream": "接入執行時",
+    "translation": "連線至執行環境"
+  },
+  "agents:inspector.prop_concurrency": {
+    "upstream": "併發",
+    "translation": "並行"
+  },
+  "agents:inspector.qoder_execution_note": {
+    "upstream": "模型、工具和 skill 在 Qoder Cloud Agents 中的 AI 代理上設定。",
+    "translation": "模型、工具和 Skill 在 Qoder Cloud Agent 中的 Agent 上設定。"
+  },
+  "agents:intro.art.issue_title": {
+    "upstream": "定價頁行動版排版錯位",
+    "translation": "定價頁在行動裝置上排版錯位"
+  },
+  "agents:intro.art.prompt": {
+    "upstream": "審查前端 PR，重點看無障礙和效能，結論寫在 PR 評論裡。",
+    "translation": "審查前端 PR 的無障礙功能和效能，並將結果寫在 PR 留言中。"
+  },
+  "agents:intro.slides.deliver.title": {
+    "upstream": "看它做事，在評論裡交付",
+    "translation": "檢視工作進度，在留言獲取結果"
+  },
+  "agents:intro.slides.describe.description": {
+    "upstream": "描述職責，選好執行時和模型，就能建立。之後隨時改指令、加 skill。",
+    "translation": "描述職責，選好執行環境和模型，就能建立。之後隨時改指令、加 Skill。"
+  },
+  "agents:no_matches.no_archived": {
+    "upstream": "還沒有已歸檔 AI 代理。",
+    "translation": "還沒有已封存 Agent。"
   },
   "agents:no_matches.search_active": {
     "upstream": "沒有 AI 代理匹配\"{{query}}\"。",
@@ -41,7 +157,7 @@
   },
   "agents:no_matches.search_archived": {
     "upstream": "沒有已歸檔 AI 代理匹配\"{{query}}\"。",
-    "translation": "沒有已歸檔 Agent 符合「{{query}}」。"
+    "translation": "沒有已封存 Agent 符合「{{query}}」。"
   },
   "agents:page.scope_title.archived": {
     "upstream": "已歸檔 AI 代理",
@@ -55,13 +171,33 @@
     "upstream": "使用\"{{value}}\"",
     "translation": "使用「{{value}}」"
   },
+  "agents:row.needs_runtime": {
+    "upstream": "需繫結執行時",
+    "translation": "需繫結執行環境"
+  },
+  "agents:row_actions.agent_archived_toast": {
+    "upstream": "已歸檔 AI 代理",
+    "translation": "已封存 Agent"
+  },
+  "agents:row_actions.archive_dialog_description": {
+    "upstream": "歸檔後這個 AI 代理將無法被分配或提及，進行中的執行會被取消。所有歷史會被保留，可以稍後恢復。",
+    "translation": "封存後這個 Agent 將無法被指派或提及，進行中的執行會被取消。所有歷史記錄會被保留，可以稍後恢復。"
+  },
   "agents:row_actions.archive_dialog_title": {
     "upstream": "歸檔\"{{name}}\"？",
-    "translation": "歸檔「{{name}}」？"
+    "translation": "封存「{{name}}」？"
+  },
+  "agents:row_actions.archive_failed_toast": {
+    "upstream": "歸檔 AI 代理失敗",
+    "translation": "封存 Agent 失敗"
   },
   "agents:row_actions.cancel_dialog_title": {
     "upstream": "取消\"{{name}}\"的全部執行？",
     "translation": "取消「{{name}}」的全部執行？"
+  },
+  "agents:tab_body.connected_apps.loading": {
+    "upstream": "正在載入應用…",
+    "translation": "正在載入應用程式…"
   },
   "agents:tab_body.env.bulk_invalid_key_toast": {
     "upstream": "批次編輯只支援 API_KEY 這類變數名稱，請用逐條編輯修改 \"{{key}}\"",
@@ -69,19 +205,127 @@
   },
   "agents:tab_body.env.bulk_unsupported_toast": {
     "upstream": "\"{{key}}\" 的值無法用文字表示，請用逐條編輯修改",
-    "translation": "「{{key}}」的值無法用文字表示，請用逐條編輯修改"
+    "translation": "「{{key}}」的值無法以純文字顯示，請改在個別資料列編輯。"
   },
   "agents:tab_body.env.parse_error_duplicate": {
     "upstream": "第 {{line}} 行的 key \"{{key}}\" 重複",
     "translation": "第 {{line}} 行的 key「{{key}}」重複"
   },
+  "agents:tab_body.mcp_config.dialog_args_hint": {
+    "upstream": "啟動時，這些引數將按順序追加到命令後。",
+    "translation": "啟動時，這些參數會依此順序傳給指令。"
+  },
+  "agents:tab_body.mcp_config.redacted_title": {
+    "upstream": "已配置，但當前不可見",
+    "translation": "已設定，但你無法檢視"
+  },
+  "agents:tab_body.mcp_config.runtime_discovering": {
+    "upstream": "正在從本地執行時發現 MCP Server…",
+    "translation": "正在從本機執行環境探索 MCP Server…"
+  },
+  "agents:tab_body.mcp_config.runtime_missing": {
+    "upstream": "請先為該 AI 代理分配本地執行時，以發現繼承的 MCP Server。",
+    "translation": "請先指派本機執行環境，再探索可繼承的 MCP Server。"
+  },
   "agents:tab_body.mcp_config.workspace_library_empty": {
     "upstream": "工作區中暫無可分配的 MCP Server。請先前往“工作區設定 → MCP”新增。",
     "translation": "工作區中暫無可指派的 MCP Server。請先前往「工作區設定 → MCP」新增。"
   },
+  "agents:tab_body.runtime_config.model_override_hint": {
+    "upstream": "套用於此 AI 代理此後領取的所有執行，直到修改或清除。清除後使用所選 OpenClaw AI 代理綁定的模型，其身分保持不變。",
+    "translation": "應用於此 Agent 此後領取的所有執行，直到修改或清空。清空後使用所選 OpenClaw Agent 綁定的模型，其身份保持不變。"
+  },
+  "agents:tab_body.skills.add_dialog_empty_partial": {
+    "upstream": "已無可新增的 skill——全部都已分配給該 AI 代理。",
+    "translation": "已無可新增的 Skill——全部都已分配給該 Agent。"
+  },
+  "agents:tab_body.skills.assigned_hint": {
+    "upstream": "關閉後暫停使用，仍保留分配。",
+    "translation": "停用 Skill 可暫停使用，原有指派會保留。"
+  },
+  "agents:tab_body.skills.detail_loading": {
+    "upstream": "正在載入 skill 詳情…",
+    "translation": "正在載入 Skill 詳細資訊…"
+  },
+  "agents:tab_body.skills.runtime_discovering": {
+    "upstream": "正在從本地執行時發現 skill…",
+    "translation": "正在從本機執行環境探索 Skill…"
+  },
+  "agents:tab_body.skills.runtime_empty": {
+    "upstream": "該執行時中沒有發現本地 skill。",
+    "translation": "該執行環境中沒有發現本機 Skill。"
+  },
+  "agents:tab_body.skills.runtime_failed": {
+    "upstream": "無法發現執行時 skill，請重試。",
+    "translation": "無法發現執行環境 Skill，請重試。"
+  },
+  "agents:tab_body.skills.runtime_forbidden": {
+    "upstream": "沒有權限檢視該執行時的 skill。",
+    "translation": "沒有權限檢視該執行環境的 Skill。"
+  },
+  "agents:tab_body.skills.runtime_missing": {
+    "upstream": "請先分配一個本地執行時，以發現繼承的 skill。",
+    "translation": "請先指派一個本機執行環境，以發現繼承的 Skill。"
+  },
+  "agents:tab_body.skills.runtime_offline": {
+    "upstream": "本地執行時處於離線狀態，重新連線後即可重新整理繼承的 skill。",
+    "translation": "本機執行環境處於離線狀態，重新連線後即可重新整理繼承的 Skill。"
+  },
+  "agents:tab_body.skills.runtime_unsupported": {
+    "upstream": "該執行時不支援本地 skill 發現。",
+    "translation": "該執行環境不支援本機 Skill 發現。"
+  },
+  "agents:tabs.discard_dialog_description": {
+    "upstream": "當前 tab 有未儲存的修改，離開會丟棄這些修改。",
+    "translation": "目前的分頁有未儲存的變更。離開後，這些變更將會捨棄。"
+  },
+  "agents:tabs.section_navigation_aria": {
+    "upstream": "AI 代理分區",
+    "translation": "Agent 區段"
+  },
+  "agents:task_failure.reasons.invalid_task_identity": {
+    "upstream": "執行身份不匹配",
+    "translation": "執行身份不符"
+  },
+  "agents:task_failure.reasons.runtime_access_revoked": {
+    "upstream": "執行時訪問已撤銷",
+    "translation": "執行環境存取權限已撤銷"
+  },
+  "agents:task_failure.reasons.skill_bundle_unavailable": {
+    "upstream": "無法下載 AI 代理的 skill",
+    "translation": "無法下載 Agent 的 Skill"
+  },
+  "agents:transcript.context_receipt_footnote": {
+    "upstream": "回執不儲存檔案內容。skill 的大小與短雜湊涵蓋整個套件。",
+    "translation": "回執不包含檔案內容。Skill 的大小和短雜湊涵蓋整個套件。"
+  },
+  "agents:transcript.context_receipt_scope": {
+    "upstream": "回執記錄啟動前的交付情況，無法確認 AI 代理實際讀取了哪些檔案。",
+    "translation": "回執在啟動前記錄，無法確認 Agent 實際讀取了哪些檔案。"
+  },
+  "auth:cli_remote.phishing_warning": {
+    "upstream": "只有在你剛剛親自執行了 multica login --remote 時才繼續。如果這個連結是別人傳給你的，請關閉本頁：授權會讓對方取得你帳號的存取權限。",
+    "translation": "只有在你剛才親自執行 multica login --remote 時才繼續。如果這是別人傳給你的連結，請關閉本頁。授權會讓對方獲取你帳號的存取權限。"
+  },
+  "auth:cli_remote.signed_in_as": {
+    "upstream": "以 {{email}} 身分登入",
+    "translation": "以 {{email}} 身份登入"
+  },
+  "auth:web.callback.access_denied": {
+    "upstream": "訪問被拒絕",
+    "translation": "存取遭拒"
+  },
   "auth:web.desktop_handoff.opening_description": {
     "upstream": "沒有自動開啟？點選“開啟 Multica Desktop”。",
     "translation": "沒有自動開啟？點選「開啟 Multica Desktop」。"
+  },
+  "autopilots:agent_picker.filter_placeholder": {
+    "upstream": "篩選 AI 代理或小隊...",
+    "translation": "篩選 Agent 或小隊…"
+  },
+  "autopilots:deliveries.signature.valid": {
+    "upstream": "簽名透過",
+    "translation": "簽章有效"
   },
   "autopilots:detail.delete_dialog.description": {
     "upstream": "將永久刪除\"{{title}}\"，連同它的觸發器和執行歷史。此操作不可撤銷。",
@@ -91,9 +335,49 @@
     "upstream": "暫無執行記錄。點選\"立即執行\"手動觸發。",
     "translation": "暫無執行記錄。點選「立即執行」手動觸發。"
   },
+  "autopilots:dialog.project_hint": {
+    "upstream": "同時決定執行時的執行環境 —— 該專案的倉庫或本地目錄",
+    "translation": "這也會決定執行位置，也就是專案的儲存庫或本機目錄。"
+  },
+  "autopilots:dialog.runbook_hint": {
+    "upstream": "AI 代理每次執行時讀取",
+    "translation": "Agent 每次執行時都會讀取"
+  },
+  "autopilots:dialog.schedule_multiple_notice": {
+    "upstream": "該自動化有 {{count}} 條時間表。關閉此彈窗，在下方「觸發器」中逐條編輯。",
+    "translation": "這個自動化有 {{count}} 個排程。請關閉對話框，再到下方「觸發器」逐一編輯。"
+  },
+  "autopilots:dialog.subscribers_search_placeholder": {
+    "upstream": "按名稱搜尋成員……",
+    "translation": "依名稱搜尋成員…"
+  },
+  "autopilots:dialog.webhook_created_description": {
+    "upstream": "向下方的 URL POST 任意 JSON 即可觸發該自動化。請立即複製——之後也能在自動化詳情頁檢視或重新生成。",
+    "translation": "向下方的 URL POST 任意 JSON 即可觸發該自動化。請立即複製——之後也能在自動化詳細資訊頁檢視或重新產生。"
+  },
+  "autopilots:dialog.webhook_help_edit": {
+    "upstream": "該自動化由 Webhook 觸發。請在詳情頁複製或重新生成 URL。",
+    "translation": "該自動化由 Webhook 觸發。請在詳細資訊頁複製或重新產生 URL。"
+  },
+  "autopilots:intro.description": {
+    "upstream": "設好排程或 Webhook，每次觸發都會自動建立任務交給 AI 代理，也可以直接執行。挑一個模板，改一改就能用。",
+    "translation": "設定排程或 Webhook。每次觸發時，Multica 都會依你的範本建立一個任務。"
+  },
+  "autopilots:intro.title": {
+    "upstream": "讓 AI 代理按時自己開工",
+    "translation": "讓 Agent 自動開始工作"
+  },
+  "autopilots:status.paused_runtime_required": {
+    "upstream": "已暫停——執行 AI 代理需繫結執行時",
+    "translation": "已暫停——執行 Agent 需繫結執行環境"
+  },
   "autopilots:wakeups.intro.art.reply": {
     "upstream": "\"PR 已合併，開始更新文件並關閉任務。\"",
     "translation": "「PR 已合併，開始更新文件並關閉任務。」"
+  },
+  "autopilots:wakeups.intro.slides.event.description": {
+    "upstream": "不用讓 AI 代理空轉等待。條件滿足時，平臺自動把它叫回來。",
+    "translation": "Agent 無須持續等待。條件達成時，Multica 會自動喚醒它。"
   },
   "autopilots:wakeups.intro.slides.time.description": {
     "upstream": "單次定時適合\"明天下午再看看\"，週期適合每天的例行檢查。",
@@ -103,6 +387,10 @@
     "upstream": "[已截斷——點選\"複製\"獲取完整 payload]",
     "translation": "[已截斷——點選「複製」獲取完整 payload]"
   },
+  "billing:launch.trial_body": {
+    "upstream": "不需要綁卡。包含私有專案和精細權限。",
+    "translation": "無須綁定信用卡，包含私人專案與成員層級的存取權限。"
+  },
   "billing:paid_feature.upgrade_card.agent_invocation_members.description": {
     "upstream": "\"僅自己\"和\"整個工作區\"在所有套餐中都可以使用。",
     "translation": "「僅自己」和「整個工作區」在所有方案中都可以使用。"
@@ -111,9 +399,93 @@
     "upstream": "\"私有\"和\"公開\"在所有套餐中都可以使用。",
     "translation": "「私有」和「公開」在所有方案中都可以使用。"
   },
+  "billing:trial.features.description": {
+    "upstream": "試用結束後，任何項目都不會被刪除或關閉——現有設定繼續生效、仍可移除，但無法新增。",
+    "translation": "試用結束後，現有項目會繼續生效，也可以移除。屆時無法新增項目。"
+  },
+  "billing:workspace.confirm.description": {
+    "upstream": "套餐：{{plan}}。付款週期：{{interval}}。席位：{{count}}。Stripe 會重新統計席位，並在付款前顯示最終金額。",
+    "translation": "方案：{{plan}}。帳單週期：{{interval}}。席位：{{count}}。Stripe 會重新計算席位，並在付款前顯示最終金額。"
+  },
+  "billing:workspace.confirm.held_invite": {
+    "upstream": "另含 1 個付費席位，留給發給 {{email}} 的邀請。付款完成後，在「帳單與套餐」裡發出這份邀請。",
+    "translation": "另含一個付費席位，保留給要傳送至 {{email}} 的邀請。付款完成後，請在「帳單與方案」傳送這份邀請。"
+  },
   "billing:workspace.limits.metering": {
     "upstream": "時間表、Webhook 和 AI 代理發起的執行計入額度，成員點擊\"立即執行\"不計入。",
-    "translation": "時間表、Webhook 和 Agent 發起的執行計入額度，成員點選「立即執行」不計入。"
+    "translation": "時間表、Webhook 和 Agent 發起的執行計入額度，成員點擊「立即執行」不計入。"
+  },
+  "chat:input.placeholder_archived_agent": {
+    "upstream": "該 AI 代理已歸檔",
+    "translation": "該 Agent 已封存"
+  },
+  "chat:message_list.failure.agent_error": {
+    "upstream": "AI 代理執行時出錯，沒能完成回覆。請重試。",
+    "translation": "Agent 發生錯誤，未能完成回覆。請再試一次。"
+  },
+  "chat:message_list.failure.codex_semantic_inactivity": {
+    "upstream": "AI 代理長時間無響應，已停止。請重試。",
+    "translation": "Agent 因閒置而在完成前停止。請再試一次。"
+  },
+  "chat:message_list.failure.local_directory_missing": {
+    "upstream": "這個專案關聯的本地資料夾在執行 AI 代理的那臺機器上已不存在，任務沒有啟動。恢復這個資料夾後再試；如果要換一個資料夾，需要在那臺機器的桌面端開啟專案，在「資源」中移除舊資料夾，再透過「新增 → 本地資料夾...」重新關聯，瀏覽器裡無法選擇資料夾。",
+    "translation": "這個專案關聯的本機資料夾在執行 Agent 的那臺機器上已不存在，任務沒有啟動。恢復這個資料夾後再試；如果要換一個資料夾，需要在那臺機器的桌面應用程式開啟專案，在「資源」中移除舊資料夾，再透過「新增 → 本機資料夾…」重新關聯，瀏覽器裡無法選擇資料夾。"
+  },
+  "chat:message_list.failure.runtime_access_revoked": {
+    "upstream": "執行時訪問已撤銷。請先將 AI 代理繫結到可用的執行時，再開始新的執行。",
+    "translation": "執行環境存取權限已撤銷。請先將 Agent 綁定至可存取的執行環境，再開始一次執行。"
+  },
+  "chat:message_list.failure.skill_bundle_unavailable": {
+    "upstream": "沒能下載到 AI 代理的 skill，這次回覆沒有啟動。通常是網路連線問題，請重試。",
+    "translation": "沒能下載到 Agent 的 Skill，這次回覆沒有啟動。通常是網路連線問題，請重試。"
+  },
+  "chat:message_list.failure.timeout": {
+    "upstream": "AI 代理處理超時，未能完成。可以重試，或把需求拆得更小一些。",
+    "translation": "Agent 執行逾時，未能完成。請再試一次，或將要求拆成較小的步驟。"
+  },
+  "chat:runtime_required_banner.message": {
+    "upstream": "{{name}} 需要繫結執行時後才能回覆。",
+    "translation": "{{name}} 需要繫結執行環境後才能回覆。"
+  },
+  "chat:window.agent_needs_runtime": {
+    "upstream": "需繫結執行時",
+    "translation": "需繫結執行環境"
+  },
+  "common:dingtalk_bind.done_description": {
+    "upstream": "下次在釘釘向機器人傳送訊息時，會直接送達繫結的 AI 代理。可以關閉此頁面。",
+    "translation": "下次在釘釘向機器人傳送訊息時，會直接送達繫結的 Agent。可以關閉此頁面。"
+  },
+  "common:dingtalk_bind.error_not_member": {
+    "upstream": "你登入的 Multica 帳號不是當前工作區成員。",
+    "translation": "你登入的 Multica 帳號不是這個工作區的成員。"
+  },
+  "common:expandable_description.expand": {
+    "upstream": "檢視詳情",
+    "translation": "檢視更多"
+  },
+  "common:lark_bind.error_not_member": {
+    "upstream": "你登入的 Multica 帳號不是當前工作區成員。",
+    "translation": "你登入的 Multica 帳號不是這個工作區的成員。"
+  },
+  "common:slack_bind.done_description": {
+    "upstream": "下次在 Slack 向機器人傳送訊息時，會直接送達繫結的 AI 代理。可以關閉此頁面。",
+    "translation": "下次在 Slack 向機器人傳送訊息時，會直接送達繫結的 Agent。可以關閉此頁面。"
+  },
+  "common:slack_bind.error_not_member": {
+    "upstream": "你登入的 Multica 帳號不是當前工作區成員。",
+    "translation": "你登入的 Multica 帳號不是這個工作區的成員。"
+  },
+  "common:telegram_bind.error_not_member": {
+    "upstream": "當前登入的 Multica 帳號不是該工作區的成員。",
+    "translation": "你登入的 Multica 帳號不是這個工作區的成員。"
+  },
+  "common:wecom_bind.error_not_member": {
+    "upstream": "你登入的 Multica 帳號不是當前工作區成員。",
+    "translation": "你登入的 Multica 帳號不是這個工作區的成員。"
+  },
+  "docs:comments.new_placeholder": {
+    "upstream": "新增評論，或 @ 提及某人...",
+    "translation": "新增留言，或 @ 提及某人…"
   },
   "docs:delete.description": {
     "upstream": "\"{{title}}\"及其全部歷史都會被刪除，無法復原。",
@@ -127,41 +499,205 @@
     "upstream": "在\"{{title}}\"裡新增文件，或從側欄把文件拖進來。",
     "translation": "在「{{title}}」裡新增文件，或從側邊欄把文件拖進來。"
   },
+  "editor:attachment.table_columns_other": {
+    "upstream": "{{count}} 列",
+    "translation": "{{count}} 欄"
+  },
+  "editor:attachment.table_empty": {
+    "upstream": "沒有資料行",
+    "translation": "沒有資料列"
+  },
+  "editor:attachment.table_rows_other": {
+    "upstream": "{{count}} 行",
+    "translation": "{{count}} 列"
+  },
+  "editor:skill_picker.group_workspace": {
+    "upstream": "工作區 skill（雙方有權限時本次掛載）",
+    "translation": "工作區 Skill（雙方有權限時本次掛載）"
+  },
+  "editor:slash_command.no_skills_configured": {
+    "upstream": "暫無配置的技能",
+    "translation": "暫無已設定的 Skill"
+  },
+  "editor:table.filter_placeholder": {
+    "upstream": "篩選行",
+    "translation": "篩選資料列"
+  },
+  "editor:table.no_matches": {
+    "upstream": "沒有匹配的行",
+    "translation": "沒有符合的資料列"
+  },
   "editor:table.resize_column": {
     "upstream": "調整“{{name}}”列寬",
-    "translation": "調整「{{name}}」列寬"
+    "translation": "調整「{{name}}」欄寬"
   },
   "issues:activity.title_renamed": {
     "upstream": "把這個任務從\"{{from}}\"重新命名為\"{{to}}\"",
     "translation": "把這個任務從「{{from}}」重新命名為「{{to}}」"
   },
+  "issues:agent_activity.empty_hover": {
+    "upstream": "當前沒有 AI 代理在工作",
+    "translation": "暫無 Agent 在工作"
+  },
   "issues:board.manual_reorder_hint": {
     "upstream": "切換到“手動”排序後，才能調整同一列內的順序。",
-    "translation": "切換到「手動」排序後，才能調整同一列內的順序。"
+    "translation": "切換到「手動」排序後，才能調整同一欄內的順序。"
+  },
+  "issues:comment.delete_desc_replies_kept": {
+    "upstream": "這條評論會被永久刪除，它的回覆會保留在討論中，無法撤銷。",
+    "translation": "這則留言將永久刪除。回覆會保留在討論串中。此操作無法復原。"
+  },
+  "issues:comment.trigger_blocked_short_agent_runtime_required": {
+    "upstream": "需繫結執行時",
+    "translation": "需繫結執行環境"
+  },
+  "issues:detail.metadata_description": {
+    "upstream": "AI 代理和整合記錄的鍵值資料，用於銜接工作流程。",
+    "translation": "Agent 和整合功能記錄的鍵值資料，用於協調工作流程。"
+  },
+  "issues:detail.metadata_expand": {
+    "upstream": "放大彈出視窗",
+    "translation": "放大對話框"
+  },
+  "issues:detail.metadata_restore": {
+    "upstream": "還原彈出視窗大小",
+    "translation": "還原對話框大小"
   },
   "issues:detail.quick_action_blocked_body": {
     "upstream": "\"{{name}}\"由一個你無權觸發的 AI 代理執行。可以請工作區管理員把該 AI 代理開放給團隊，或把這條操作改綁一個共享的 AI 代理。",
     "translation": "「{{name}}」由一個你無權觸發的 Agent 執行。可以請工作區管理員把該 Agent 開放給團隊，或把這條操作改綁一個共享的 Agent。"
   },
+  "issues:execution_log.attribution.source_comment_source": {
+    "upstream": "來自評論執行緒",
+    "translation": "來自留言討論串"
+  },
+  "issues:execution_log.attribution.source_rule_owner": {
+    "upstream": "自動化規則釋出者",
+    "translation": "自動化規則發布者"
+  },
+  "issues:inline_run.waiting_result": {
+    "upstream": "等待工具返回結果...",
+    "translation": "等待工具返回結果…"
+  },
+  "issues:parked_status.banner_unavailable": {
+    "upstream": "{{name}} 在 {{status}} 中處於待命狀態（目前無可用執行環境）",
+    "translation": "{{name}} 在「{{status}}」中暫停（執行環境不可用）"
+  },
+  "issues:pickers.custom_property.unknown_value_hint": {
+    "upstream": "該值由更新版本的 Multica 設定，當前版本無法編輯——請更新應用，或清除該值",
+    "translation": "該值由更新版本的 Multica 設定，目前版本無法編輯——請更新應用程式，或清除該值"
+  },
+  "issues:reply.annotations.selection_failed": {
+    "upstream": "未能獲取選中文字。請在同一條評論或任務描述內重新選擇後再試。",
+    "translation": "無法擷取選取的文字。請在同一則留言或描述內選取文字，再試一次。"
+  },
+  "issues:runs_timeline.note_unmapped": {
+    "upstream": "{{models}} 沒有維護價格，token 已計入，費用未計入。",
+    "translation": "尚未設定 {{models}} 的價格。這些模型的 token 會計入用量，費用尚未計入。"
+  },
   "issues:runs_timeline.quoted": {
     "upstream": "“{{text}}”",
     "translation": "「{{text}}」"
+  },
+  "issues:source_context.error_comment_limit": {
+    "upstream": "來源評論執行緒歷史至少包含 {{count}} 條評論，上限為 256 條。",
+    "translation": "來源留言討論串至少有 {{count}} 則留言，上限為 256 則。"
+  },
+  "issues:source_context.thread_history": {
+    "upstream": "已捕獲的評論執行緒歷史",
+    "translation": "已擷取的留言討論串記錄"
+  },
+  "issues:table.columns.search_placeholder": {
+    "upstream": "搜尋列…",
+    "translation": "搜尋欄位…"
+  },
+  "issues:wakeups.conditions.reaction_added": {
+    "upstream": "當新增表態時",
+    "translation": "新增表情時"
+  },
+  "issues:wakeups.conditions.reaction_removed": {
+    "upstream": "當表態被移除時",
+    "translation": "移除表情時"
+  },
+  "issues:wakeups.reaction_added": {
+    "upstream": "新增表態",
+    "translation": "新增了表情"
+  },
+  "issues:wakeups.reaction_removed": {
+    "upstream": "移除表態",
+    "translation": "移除了表情"
+  },
+  "issues:workflows.handoff.saved_copy": {
+    "upstream": "已儲存到「{{workflow}}」，只有{{project}}使用",
+    "translation": "已儲存到「{{workflow}}」，僅供 {{project}} 使用。"
+  },
+  "layout:account.trigger": {
+    "upstream": "帳戶",
+    "translation": "帳號"
+  },
+  "layout:collection.select_row": {
+    "upstream": "選擇此列",
+    "translation": "選擇資料列"
+  },
+  "layout:rail.label": {
+    "upstream": "應用導覽",
+    "translation": "應用程式導覽"
+  },
+  "modals:create_issue.agent.customize_fields": {
+    "upstream": "自定義欄位...",
+    "translation": "自訂欄位…"
   },
   "modals:create_issue.agent.prompt_placeholder": {
     "upstream": "告訴 AI 代理要做什麼，例如：\"修復 Web 專案裡收件箱載入慢的問題\"",
     "translation": "告訴 Agent 要做什麼，例如：「修復 Web 專案裡收件匣載入慢的問題」"
   },
+  "modals:create_issue.agent.qoder_attachments_unsupported": {
+    "upstream": "Qoder Cloud Agents 無法讀取附件。請移除附件，或換一個 AI 代理。",
+    "translation": "Qoder Cloud Agent 無法讀取附件。請移除附件，或換一個 Agent。"
+  },
   "modals:create_issue.agent.source_context_prompt_placeholder": {
     "upstream": "告訴 AI 代理要基於這段上下文完成什麼，例如：\"繼續排查並修復這裡提到的問題\"",
     "translation": "告訴 Agent 要基於這段上下文完成什麼，例如：「繼續排查並修復這裡提到的問題」"
+  },
+  "modals:create_issue.customize_fields": {
+    "upstream": "自定義欄位...",
+    "translation": "自訂欄位…"
+  },
+  "modals:create_project.repos_search_placeholder": {
+    "upstream": "搜尋倉庫...",
+    "translation": "搜尋儲存庫…"
+  },
+  "modals:create_squad.picker_search_placeholder": {
+    "upstream": "搜尋 AI 代理或成員...",
+    "translation": "搜尋 Agent 或成員…"
+  },
+  "modals:run_confirm.assign_parked_single": {
+    "upstream": "將這個任務指派給 {{name}}。處於「{{status}}」時智能體不會自動開始。",
+    "translation": "將這個任務指派給 {{name}}。任務處於「{{status}}」時，Agent 不會自動開始。"
+  },
+  "onboarding:questions.use_case.ship_code": {
+    "upstream": "讓 AI 代理幫我寫程式碼",
+    "translation": "使用 AI Agent 交付程式碼"
   },
   "onboarding:welcome.illustration.card2_body": {
     "upstream": "好的，正在拉取研究 AI 代理的引述，圍繞\"節省的時間\"展開...",
     "translation": "好的，正在拉取研究 Agent 的引述，圍繞「節省的時間」展開..."
   },
+  "projects:access.agent_notice": {
+    "upstream": "AI 代理的權限跟隨其擁有者。",
+    "translation": "Agent 的存取權限依其所有者而定。"
+  },
+  "projects:intro.slides.context.title": {
+    "upstream": "上下文自動帶給 AI 代理",
+    "translation": "每次執行都會帶入上下文"
+  },
   "runtimes:detail.delete_dialog.cascade.description": {
     "upstream": "刪除\"{{name}}\"。下列 AI 代理會保留——其指令、聊天記錄和執行歷史都不會丟失——但會與該執行時解綁，在重新繫結前無法接受新工作。排隊中或進行中的執行會被取消，然後刪除執行時。",
     "translation": "刪除「{{name}}」。下列 Agent 會保留——其指令、聊天記錄和執行歷史都不會丟失——但會與該執行環境解綁，在重新綁定前無法接受新工作。排隊中或進行中的執行會被取消，然後刪除執行環境。"
+  },
+  "runtimes:detail.delete_dialog.cascade.warning": {
+    "upstream": "排隊中和進行中的執行會被取消；這些 AI 代理重新繫結執行時之前，無法接受新工作。",
+    "translation": "排隊中和進行中的執行會被取消；這些 Agent 重新繫結執行環境之前，無法接受新工作。"
   },
   "runtimes:detail.delete_dialog.light.description": {
     "upstream": "確定要刪除\"{{name}}\"嗎？此操作無法撤銷。",
@@ -171,9 +707,33 @@
     "upstream": "該執行時來自自定義執行時配置。刪除它只會移除當前執行時例項；只要配置仍存在，執行中的守護程序就可以再次註冊它。若要徹底移除，請在“自定義執行時”中刪除對應配置。",
     "translation": "該執行環境來自自訂執行環境設定。刪除它只會移除目前執行環境執行個體；只要設定仍存在，執行中的守護程式就可以再次註冊它。若要徹底移除，請在「自訂執行環境」中刪除對應設定。"
   },
+  "runtimes:detail.no_agents": {
+    "upstream": "還沒有 AI 代理繫結到這個執行時。",
+    "translation": "還沒有 Agent 繫結到這個執行環境。"
+  },
+  "runtimes:detail.visibility_revoke_dialog.plan_changed": {
+    "upstream": "彈窗開啟期間，訪問方案發生了變化。請重新確認。",
+    "translation": "對話框開啟期間，存取權限的變更內容已更新。請檢視後再確認。"
+  },
+  "runtimes:detail.visibility_revoke_dialog.toast_failed": {
+    "upstream": "撤銷執行時訪問失敗",
+    "translation": "無法撤銷執行環境的存取權限"
+  },
+  "runtimes:detail.visibility_revoke_dialog.warning": {
+    "upstream": "服務端會立即撤銷訪問。已連線的守護程序會在常規取消檢查時停止執行。離線機器需重新連線才能收到停止請求，本地程序在此期間可能繼續執行。",
+    "translation": "伺服器會立即撤銷存取權限。已連線的守護程式會在例行檢查取消狀態時停止執行。離線電腦重新連線後才會收到停止請求，本機程序在此期間可能繼續執行。"
+  },
   "runtimes:detail.visibility_toast_updated": {
     "upstream": "可見性已設為\"{{visibility}}\"",
     "translation": "可見性已設為「{{visibility}}」"
+  },
+  "runtimes:intro.art.this_computer": {
+    "upstream": "這臺電腦 · 桌面端",
+    "translation": "這部電腦 · 桌面應用程式"
+  },
+  "runtimes:page.empty.hint": {
+    "upstream": "桌面端會自動識別這臺電腦；其他機器可以在這裡新增。",
+    "translation": "桌面應用程式會自動偵測這部電腦。其他電腦可用兩個指令加入。"
   },
   "runtimes:page.no_matches.with_query": {
     "upstream": "沒有執行時匹配 \"{{query}}\"{{filterSuffix}}。",
@@ -183,13 +743,113 @@
     "upstream": "\"{{name}}\" 將從此工作區及所有已註冊的機器中移除。此操作無法撤銷。",
     "translation": "「{{name}}」將從此工作區及所有已註冊的機器中移除。此操作無法撤銷。"
   },
+  "runtimes:qoder.agent_hint": {
+    "upstream": "使用已儲存的 Qoder PAT 關聯遠端 AI 代理。模型、工具和 skill 在 Qoder Cloud Agents 中管理。",
+    "translation": "使用已儲存的 Qoder PAT 關聯遠端 Agent。模型、工具和 Skill 在 Qoder Cloud Agent 中管理。"
+  },
+  "runtimes:qoder.agent_save_failed": {
+    "upstream": "無法儲存與 Qoder Cloud Agents 中 AI 代理的關聯",
+    "translation": "無法儲存與 Qoder Cloud Agent 中 Agent 的關聯"
+  },
+  "runtimes:qoder.agent_saved": {
+    "upstream": "已儲存與 Qoder Cloud Agents 中 AI 代理的關聯",
+    "translation": "已儲存與 Qoder Cloud Agent 中 Agent 的關聯"
+  },
+  "runtimes:qoder.description": {
+    "upstream": "連線 Qoder Cloud Agents，由 Multica 管理執行並加密儲存憑證。工作區管理員可修改配置。",
+    "translation": "連線 Qoder Cloud Agent，由 Multica 管理執行並加密儲存憑證。工作區管理員可修改設定。"
+  },
+  "runtimes:qoder.disconnect_confirm.title": {
+    "upstream": "中斷連線 Qoder Cloud Agents？",
+    "translation": "要中斷 Qoder Cloud Agent 的連線嗎？"
+  },
+  "runtimes:qoder.no_agents": {
+    "upstream": "沒有可用的 AI 代理，請在 Qoder Cloud Agents 中建立後重新整理。",
+    "translation": "沒有可用的 Agent，請在 Qoder Cloud Agent 中建立後重新整理。"
+  },
+  "runtimes:qoder.page.disconnect_title": {
+    "upstream": "斷開 Qoder",
+    "translation": "中斷 Qoder 連線"
+  },
+  "runtimes:qoder.select_agent": {
+    "upstream": "從 Qoder Cloud Agents 選擇 AI 代理",
+    "translation": "從 Qoder Cloud Agent 選擇 Agent"
+  },
+  "runtimes:qoder.title": {
+    "upstream": "Qoder Cloud Agents 執行時",
+    "translation": "Qoder Cloud Agent 執行環境"
+  },
+  "runtimes:rate_limits.caption": {
+    "upstream": "由 CLI 在執行任務或定時偵測時回報",
+    "translation": "由 CLI 在執行任務與定期檢查時回報"
+  },
+  "runtimes:rate_limits.empty_hint": {
+    "upstream": "此執行環境回報方案額度後會自動顯示。API Key 帳號沒有方案額度。",
+    "translation": "執行環境回報方案額度後會自動記錄。API Key 帳號沒有方案額度。"
+  },
+  "runtimes:rate_limits.empty_my_online": {
+    "upstream": "目前沒有線上的個人執行環境",
+    "translation": "暫無線上的個人執行環境"
+  },
+  "runtimes:rate_limits.reset_short": {
+    "upstream": "已重設",
+    "translation": "已重置"
+  },
+  "runtimes:restart.fallback": {
+    "upstream": "{{names}} 使用了備用指令，請檢查路徑與執行權限。",
+    "translation": "{{names}} 使用了備用指令。請檢查設定的路徑與執行權限。"
+  },
+  "runtimes:restart.incomplete": {
+    "upstream": "無法確認部分註冊結果，請查看背景程式記錄。",
+    "translation": "無法完全驗證註冊結果。請檢視守護程式記錄。"
+  },
+  "runtimes:restart.invalid": {
+    "upstream": "請確認設定檔名稱後再複製指令。",
+    "translation": "複製指令前，請確認設定檔名稱。"
+  },
+  "runtimes:restart.multiple": {
+    "upstream": "偵測到多個程序，請在終端機確認設定檔名稱。",
+    "translation": "偵測到多個程序。請在終端機確認設定檔名稱。"
+  },
+  "runtimes:restart.named": {
+    "upstream": "指定設定檔名稱",
+    "translation": "具名設定檔"
+  },
+  "search:issue.set_priority": {
+    "upstream": "設定優先級...",
+    "translation": "設定優先順序…"
+  },
   "settings:account.delete.dialog.blocker.billing_check_failed": {
     "upstream": "沒能確認你的工作區訂閱是否還會自動續訂，而有會續訂的訂閱時帳號不能刪除。如果有，請先到該工作區的\"設定 → 帳單與套餐\"取消（已安排取消的不用管），再點\"重新檢查\"；如果一直檢查失敗，請寄信到 support@multica.ai。",
     "translation": "沒能確認你的工作區訂閱是否還會自動續訂，而有會續訂的訂閱時帳號不能刪除。如果有，請先到該工作區的「設定 → 帳單與方案」取消（已安排取消的不用管），再點「重新檢查」；如果一直檢查失敗，請寄信到 support@multica.ai。"
   },
+  "settings:account.git_identity.section_title": {
+    "upstream": "Git 身分",
+    "translation": "Git 身份"
+  },
+  "settings:auto_save.saving": {
+    "upstream": "正在儲存…",
+    "translation": "儲存中…"
+  },
+  "settings:connected_apps.lark_cli.banner_title": {
+    "upstream": "{{count}} 台執行環境自動安裝 lark-cli 失敗",
+    "translation": "{{count}} 個執行環境未能安裝 lark-cli"
+  },
+  "settings:connected_apps.loading": {
+    "upstream": "正在載入應用…",
+    "translation": "正在載入應用程式…"
+  },
+  "settings:desktop.daemon.auto_stop_description": {
+    "upstream": "關閉桌面端時停止守護程序。",
+    "translation": "關閉桌面應用時停止守護程式。關閉此選項可讓守護程式繼續在背景執行。"
+  },
   "settings:desktop.daemon.more_repeated": {
     "upstream": "另有 {{count}} 條\"{{message}}\"——點選展開",
     "translation": "另有 {{count}} 條「{{message}}」——點選展開"
+  },
+  "settings:desktop.daemon.profile": {
+    "upstream": "配置檔案",
+    "translation": "設定檔"
   },
   "settings:desktop.storage.action_reveal": {
     "upstream": "在文件管理器中显示",
@@ -235,6 +895,10 @@
     "upstream": "暂无本地工作区",
     "translation": "暫無本機工作區"
   },
+  "settings:desktop.storage.error_daemon_unavailable": {
+    "upstream": "本地守護程序未執行，啟動後可查看儲存空間占用。",
+    "translation": "請啟動本機守護程式以檢視儲存空間用量。"
+  },
   "settings:desktop.storage.legend_in_use": {
     "upstream": "使用中与缓存 {{size}}",
     "translation": "使用中與快取 {{size}}"
@@ -275,13 +939,41 @@
     "upstream": "已清理 {{count}} 项并释放 {{size}}，另有 {{failed}} 项失败：{{error}}",
     "translation": "已清理 {{count}} 項並釋放 {{size}}，另有 {{failed}} 項失敗：{{error}}"
   },
+  "settings:dingtalk.bot_permission_tooltip_prefix": {
+    "upstream": "請在釘釘開放平臺為此機器人的應用開通",
+    "translation": "請在釘釘開放平台為此機器人的應用程式開通"
+  },
   "settings:labels.delete_dialog.description_other": {
     "upstream": "確認刪除 \"{{name}}\"？它將從 {{count}} 個資源中移除。此操作無法撤銷。",
     "translation": "確認刪除「{{name}}」？它將從 {{count}} 個資源中移除。此操作無法撤銷。"
   },
+  "settings:lark.disconnect_confirm_description": {
+    "upstream": "機器人將停止接收飛書訊息。安裝記錄保留，可重新連線。",
+    "translation": "機器人將停止接收飛書訊息。安裝記錄會保留，你可以重新連線。"
+  },
+  "settings:lark.install_error_conflict": {
+    "upstream": "未能儲存安裝資訊：該 AI 代理可能已繫結其他 Bot。",
+    "translation": "未能儲存安裝資訊：該 Agent 可能已繫結其他 Bot。"
+  },
+  "settings:mcp_usage.agent_count_other": {
+    "upstream": "已分配給 {{count}} 個 AI 代理",
+    "translation": "已分配給 {{count}} 個 Agent"
+  },
+  "settings:members.member_limit_over_description_billing": {
+    "upstream": "工作區的訂閱需要處理。到「帳單與套餐」恢復訂閱後才能加人；或者移除成員、撤回邀請，直到佔用的成員名額少於 {{limit}} 個（目前 {{used}} 個）。",
+    "translation": "工作區的訂閱需要處理。請在「帳單與方案」恢復訂閱後再新增成員，或移除成員、撤回邀請，直到佔用的名額少於 {{limit}} 個（目前 {{used}} 個）。"
+  },
+  "settings:members.seat_purchase_description": {
+    "upstream": "當前沒有可供 {{email}} 使用的已購席位。請核對 Stripe 報價，然後一次確認補購和邀請。",
+    "translation": "暫無可供 {{email}} 使用的已購席位。請核對 Stripe 報價，然後一次確認補購和邀請。"
+  },
   "settings:members.seat_purchase_timeout": {
     "upstream": "席位購買已提交，但確認時間超出預期。邀請尚未傳送；請在“帳單”顯示有可用席位後重新邀請。",
     "translation": "席位購買已提交，但確認時間超出預期。邀請尚未傳送；請在「帳單」顯示有可用席位後重新邀請。"
+  },
+  "settings:plugins.mcp.empty": {
+    "upstream": "該 MCP server 當前沒有提供任何工具。",
+    "translation": "這個 MCP Server 目前沒有提供任何工具。"
   },
   "settings:preferences.language.chinese": {
     "upstream": "简体中文",
@@ -311,6 +1003,38 @@
     "upstream": "重置\"{{action}}\"",
     "translation": "重置「{{action}}」"
   },
+  "settings:vcs.rotate_confirm_description": {
+    "upstream": "當前的 Webhook 金鑰將立即失效。在程式碼託管設定中更新金鑰前，來自該平臺的推送將無法送達。",
+    "translation": "目前的 Webhook 金鑰會立即失效。更新程式碼託管設定中的金鑰後，才能收到來自該平台的投遞。"
+  },
+  "settings:vcs.rotating": {
+    "upstream": "重新生成中…",
+    "translation": "重新產生中…"
+  },
+  "settings:wecom.byo_conflict_archived_agent": {
+    "upstream": "該機器人連線在本工作區一個已歸檔的 AI 代理上。請先恢復那個 AI 代理，或斷開它的機器人，再連線到這裡。",
+    "translation": "該機器人連線在本工作區一個已封存的 Agent 上。請先恢復那個 Agent，或斷開它的機器人，再連線到這裡。"
+  },
+  "skills:actions.delete_dialog_desc_other": {
+    "upstream": "將永久刪除選中的 {{count}} 個 skill，並從所有 AI 代理上移除。",
+    "translation": "將永久刪除選取的 {{count}} 個 Skill，並從所有 Agent 上移除。"
+  },
+  "skills:actions.delete_no_permission": {
+    "upstream": "選中項包含僅建立者或管理員可刪除的 skill",
+    "translation": "選取項包含僅建立者或管理員可刪除的 Skill"
+  },
+  "skills:create.manual.description_placeholder": {
+    "upstream": "用一句話說什麼時候應該把這個 skill 分配給 AI 代理。",
+    "translation": "用一句話說什麼時候應該把這個 Skill 指派給 Agent。"
+  },
+  "skills:create.method.local.desc": {
+    "upstream": "選擇包含 SKILL.md 的資料夾，或 .skill / .zip 壓縮包。",
+    "translation": "選擇含有 SKILL.md 的資料夾，或選擇 .skill 或 .zip 壓縮檔。"
+  },
+  "skills:create.method.runtime.desc": {
+    "upstream": "把本地執行時裡已裝好的 skill 提升到工作區。",
+    "translation": "把本機執行環境裡已裝好的 Skill 提升到工作區。"
+  },
   "skills:detail.add_file.errors.double_dot": {
     "upstream": "路徑不能包含 \"..\"。",
     "translation": "路徑不能包含「..」。"
@@ -323,17 +1047,73 @@
     "upstream": "將永久刪除\"{{name}}\"，並從當前正在使用它的 {{count}} 個 AI 代理上移除。",
     "translation": "將永久刪除「{{name}}」，並從目前正在使用它的 {{count}} 個 Agent 上移除。"
   },
+  "skills:detail.not_found.fallback": {
+    "upstream": "這個 skill 可能已被刪除，或你沒有訪問權限。",
+    "translation": "這個 Skill 可能已被刪除，或你沒有存取權限。"
+  },
+  "skills:detail.overview.permissions_owner": {
+    "upstream": "你可以編輯和刪除該技能。改動將在 AI 代理下次執行時生效。",
+    "translation": "你可以編輯或刪除這個 Skill。變更會在 Agent 下次執行時生效。"
+  },
+  "skills:detail.overview.used_by_empty": {
+    "upstream": "還未分配給任何 AI 代理。開啟某個 AI 代理的 Skills 標籤頁進行分配。",
+    "translation": "還未指派給任何 Agent。開啟某個 Agent 的 Skill 分頁進行指派。"
+  },
   "skills:detail.refresh.dialog.description": {
     "upstream": "將從 {{source}} 重新下載\"{{name}}\"，並用最新版本替換它的名稱、描述、SKILL.md 和檔案。",
     "translation": "將從 {{source}} 重新下載「{{name}}」，並用最新版本替換它的名稱、描述、SKILL.md 和檔案。"
+  },
+  "skills:detail.refresh.dialog.warning": {
+    "upstream": "對這個 skill 的本地修改將被覆蓋。AI 代理分配、標籤和建立者保持不變。",
+    "translation": "對這個 Skill 的本機修改將被覆蓋。Agent 指派、標籤和建立者保持不變。"
+  },
+  "skills:detail.versions.empty": {
+    "upstream": "還沒有版本。這個 skill 下次被修改時，會先把目前內容記錄為第一個版本。",
+    "translation": "還沒有版本。這個 Skill 下次被修改時，會先把目前內容記錄為第一個版本。"
+  },
+  "skills:intro.art.add_to_agent": {
+    "upstream": "分配給 AI 代理",
+    "translation": "分配給 Agent"
+  },
+  "skills:intro.slides.assign.title": {
+    "upstream": "分配給 AI 代理",
+    "translation": "分配給 Agent"
+  },
+  "skills:intro.slides.methods.description": {
+    "upstream": "從空白的 SKILL.md 寫起，或從本地資料夾、URL、執行時匯入已有的 skill。",
+    "translation": "從空白的 SKILL.md 寫起，或從本機資料夾、URL、執行環境匯入已有的 Skill。"
+  },
+  "skills:page.no_matches.filter_only": {
+    "upstream": "當前篩選下沒有匹配的 skill。",
+    "translation": "目前篩選下沒有符合的 Skill。"
   },
   "skills:page.no_matches.with_query": {
     "upstream": "沒有 skill 匹配 \"{{query}}\"{{filterSuffix}}。",
     "translation": "沒有 skill 符合「{{query}}」{{filterSuffix}}。"
   },
+  "skills:page.scopes.unused.description": {
+    "upstream": "未分配給任何 AI 代理的 skill",
+    "translation": "未指派給任何 Agent 的 Skill"
+  },
+  "skills:page.scopes.used.description": {
+    "upstream": "至少分配給一個 AI 代理的 skill",
+    "translation": "至少指派給一個 Agent 的 Skill"
+  },
+  "skills:runtime_import.must_be_online": {
+    "upstream": "執行時必須線上才能瀏覽本地 skill。",
+    "translation": "執行環境必須線上才能瀏覽本機 Skill。"
+  },
+  "skills:runtime_import.no_local_runtimes_hint": {
+    "upstream": "連線一個本地執行時，才能瀏覽並匯入其本地 skill。",
+    "translation": "連線一個本機執行環境，才能瀏覽並匯入其本機 Skill。"
+  },
   "skills:runtime_import.no_search_results_hint": {
     "upstream": "沒有本地 skill 匹配 \"{{query}}\"。",
     "translation": "沒有本機 skill 符合「{{query}}」。"
+  },
+  "skills:runtime_import.skill_description_placeholder": {
+    "upstream": "可選——描述 AI 代理什麼時候應該使用這個 skill。",
+    "translation": "可選——描述 Agent 什麼時候應該使用這個 Skill。"
   },
   "squads:archive_dialog.description": {
     "upstream": "“{{name}}” 將被歸檔，該小隊當前承接的任務會轉交給小隊負責人。此操作無法撤銷，如需恢復路由請新建小隊。",
