@@ -81,7 +81,7 @@ describe("AgentStatusDot accessible name", () => {
       ["online", "狀態：線上"],
       ["unstable", "狀態：不穩定"],
       ["offline", "狀態：離線"],
-      ["archived", "狀態：已歸檔"],
+      ["archived", "狀態：已封存"],
     ] as const) {
       presence.availability = availability;
       const { unmount } = renderWithI18n(<AgentStatusDot agentId="agent-1" />, {
