@@ -726,7 +726,8 @@ type TaskMessageData struct {
 	// budget. Tri-state on purpose: nil means this daemon did not measure it,
 	// which an older installed daemon talking to a newer server cannot say any
 	// other way, and which the server must not record as "complete".
-	OutputTruncated *bool `json:"output_truncated,omitempty"`
+	OutputTruncated *bool                     `json:"output_truncated,omitempty"`
+	ToolTelemetry   *protocol.ToolTelemetryV1 `json:"tool_telemetry,omitempty"`
 	// IdempotencyKey lets a batch be sent again after a failure whose outcome
 	// the daemon cannot see (a timeout after the server committed) without
 	// storing its messages twice.
@@ -760,6 +761,13 @@ func (c *Client) ReportTaskMessages(ctx context.Context, taskID string, messages
 	// Capped before the conversion so no value can overflow a Duration; the
 	// caller applies the real bounds.
 	return time.Duration(min(resp.FlushIntervalMs, maxTaskMessageFlushInterval.Milliseconds())) * time.Millisecond, nil
+}
+
+// ReportToolDrops uses an empty transcript batch so older servers return their
+// normal success response and ignore the optional report.
+func (c *Client) ReportToolDrops(ctx context.Context, taskID string, report protocol.ToolDropReport) error {
+	return c.postJSONWithRetry(ctx, fmt.Sprintf("/api/daemon/tasks/%s/messages", taskID),
+		map[string]any{"messages": []TaskMessageData{}, "tool_drop_report": report}, nil, []time.Duration{100 * time.Millisecond})
 }
 
 func (c *Client) CompleteTask(ctx context.Context, taskID, output, branchName, sessionID, workDir string, sessionRolloutMissing bool, retiredSessionID, durableWorkDir string) error {

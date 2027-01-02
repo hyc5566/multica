@@ -1,3 +1,4 @@
+import type { ToolTelemetryFilters } from "./tool-telemetry";
 import { keepPreviousData, queryOptions, type QueryClient } from "@tanstack/react-query";
 import { api } from "../api";
 import { defaultQueryRetry } from "../query-client";
@@ -381,4 +382,21 @@ export function dashboardFailuresBySquadOptions(
     historyLimit,
     squadId,
   );
+}
+
+export function toolTelemetryOptions(wsId: string, filters: ToolTelemetryFilters) {
+  return queryOptions({
+    queryKey: [...dashboardKeys.all(wsId), "tool-telemetry", filters] as const,
+    queryFn: () => api.getToolTelemetry(filters),
+    enabled: Boolean(wsId),
+    staleTime: STALE_TIME,
+  });
+}
+
+export function toolTelemetryRunOptions(wsId: string, taskId: string) {
+  return queryOptions({
+    queryKey: [...dashboardKeys.all(wsId), "tool-telemetry-run", taskId] as const,
+    queryFn: () => api.getToolTelemetryRun(taskId),
+    enabled: Boolean(wsId && /^[0-9a-f-]{36}$/i.test(taskId)),
+  });
 }

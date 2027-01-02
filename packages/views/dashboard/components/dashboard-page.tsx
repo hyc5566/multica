@@ -88,6 +88,7 @@ import { ProjectFilter, SquadFilter, TimeRangeFilter } from "./dashboard-filters
 import { UsageTrendCard } from "./usage-trend-card";
 import { Leaderboard, type LeaderboardGroupBy } from "./leaderboard";
 import { ErrorsTab } from "./errors-tab";
+import { ToolTelemetryTab } from "./tool-telemetry-tab";
 import {
   earliestReadableDay,
   effectiveRange,
@@ -113,7 +114,7 @@ const EMPTY_FAILURE_BY_SQUAD: import("@multica/core/types").DashboardFailureBySq
 const EMPTY_AGENTS: Agent[] = [];
 const EMPTY_SQUADS: Squad[] = [];
 
-type DashboardTab = "usage" | "errors";
+type DashboardTab = "usage" | "errors" | "tools";
 const TAB_QUERY_KEY = "tab";
 const DEFAULT_TAB: DashboardTab = "usage";
 
@@ -245,9 +246,10 @@ export function DashboardPage() {
   // flipping tabs does not stack up history entries. An unknown ?tab= value
   // falls back to Usage rather than rendering nothing.
   const tabFromUrl = navigation.searchParams.get(TAB_QUERY_KEY);
-  const tab: DashboardTab = tabFromUrl === "errors" ? "errors" : DEFAULT_TAB;
+  const tab: DashboardTab = tabFromUrl === "errors" || tabFromUrl === "tools" ? tabFromUrl : DEFAULT_TAB;
   const handleTabChange = (next: string) => {
     const params = new URLSearchParams(navigation.searchParams);
+    if (next !== "tools") params.delete("run");
     if (next === DEFAULT_TAB) params.delete(TAB_QUERY_KEY);
     else params.set(TAB_QUERY_KEY, next);
     const query = params.toString();
@@ -648,9 +650,6 @@ export function DashboardPage() {
       onValueChange={handleTabChange}
       className="flex h-full min-h-0 flex-col gap-0"
     >
-      {/* The two tabs are views of the same data, so they sit beside the
-          title; both share the range and project filter, which is why the
-          filters live in the header and not inside a tab. */}
       <PageHeader>
         <div className="flex min-w-0 flex-1 items-center gap-2 self-stretch">
           <h1 className="flex min-w-0 items-center gap-2 px-2 text-body font-medium">
@@ -670,9 +669,12 @@ export function DashboardPage() {
             >
               {t(($) => $.errors.title)}
             </TabsTrigger>
+            <TabsTrigger value="tools" className="h-full rounded-none px-2.5">
+              {t(($) => $.tools.tab)}
+            </TabsTrigger>
           </TabsList>
         </div>
-        <div className="flex shrink-0 items-center gap-1">
+        {tab !== "tools" && <div className="flex shrink-0 items-center gap-1">
           {tzLabel ? (
             <span className="mr-1 hidden text-caption text-muted-foreground lg:inline">
               {updatedLabel
@@ -721,7 +723,7 @@ export function DashboardPage() {
           >
             <RefreshCw className={isRefreshing ? "animate-spin motion-reduce:animate-none" : undefined} />
           </IconButton>
-        </div>
+        </div>}
       </PageHeader>
 
       <div
@@ -837,6 +839,10 @@ export function DashboardPage() {
                 />
               </>
             )}
+          </TabsContent>
+
+          <TabsContent value="tools">
+            {tab === "tools" && history.ready && <ToolTelemetryTab wsId={wsId} maxDays={history.maxDays} />}
           </TabsContent>
 
           <TabsContent value="errors">

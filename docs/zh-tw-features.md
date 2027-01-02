@@ -200,11 +200,33 @@
 - **merge 後驗證**　在隔離測試環境執行 `(cd server && go test ./internal/handler -run '^TestVerificationCodeTenMinuteLifetime$')`，確認測試實際執行並通過。另檢查驗證信範本或測試寄出的信，確認文案載明 10 分鐘。
 - **相關單號**　HYC-473。
 
+## 22. Agent 工具權限與錯誤統計
+
+- **目的**　由 daemon 與伺服器收集工具失敗、權限被拒和訊息遺失紀錄，讓可查閱原執行紀錄的人直接核對統計與明細。
+- **hungyu 要的行為**　已確認（hungyu 2027-01-02 准予推送並列入繁中版特點）。以程式收集訊號，區分 CLI 回報、輸出規則、未知結果和非零結束。舊機台缺少資料時顯示中性說明，混用版本時顯示涵蓋範圍。沿用原執行紀錄的存取權限和清除流程。
+- **涉及的檔案**　見[附錄第 22 項](#files-22)的專屬／上游檔案清單。
+- **上游接點**　Claude、Codex、ACP、Antigravity 轉接器、daemon 工具結果上傳與 CLI 授權錯誤格式、任務訊息與執行紀錄、`/api/config` 能力旗標、用量頁、執行明細連結、migration loader、sqlc 及伺服器 readiness 帳本。
+- **行為**　網頁與桌面 App 的**用量 → 工具錯誤**顯示事件總數、UTC 每日趨勢、權限被拒排行、高頻錯誤、遺失計數和近期明細。可依時間、機台、Agent、CLI 及類型篩選，明細可開啟原執行紀錄。同一工具結果可能同時符合多個分類，事件總數按工具結果去重。CLI 的結束代碼與狀態獨立於輸出規則訊號。非零結束也會發生在正常工作中，例如 grep 沒有相符項目。
+- **收集接點**　Claude 用 `tool_result.is_error`，Codex 用執行／檔案變更／MCP 事件的狀態及結束代碼，Hermes 共用 ACP 轉接器以終止狀態確認工具結果。缺少狀態的更新可攜帶中途輸出，呼叫仍維持未結束，結果也維持未知。Antigravity 使用 step 結果及指令結束標頭。Daemon 在建立 8192 bytes 的預覽前，依工具名稱、Bash 語法和完整可用輸出辨識 SSH 金鑰、檔案權限、HTTP 401／403 和工具拒絕。靜態解析涵蓋換行、註解、迴圈、指令替換、常見包裝器和轉址，也辨識 Multica CLI 的環境變數別名。CLI 預先省略的輸出、動態組合的執行檔名稱、未涵蓋的 shell 語法或本地化診斷可能漏判。讀取文件或留言時，引用的錯誤字樣通常不計入。若失敗的讀取工具同時回傳格式與診斷相同的內容，或複合指令原樣印出診斷，內容和真正診斷仍可能無法區分。
+- **伺服器與相容性**　可為 NULL 的欄位分別附在工具結果與執行列，沿用既有去重、資料清除及存取權限，包括私人聊天、私人專案和受限制的工具內容。統計層僅存標準化欄位和計數，舊資料不回填。掉訊息的來源分為 Claude 緩衝區和 daemon 上傳。執行結束後盡力送出計數，若 daemon 結束前一直連不上伺服器，該次計數可能未送達。新 daemon 用舊伺服器既有可接受的格式上報。舊伺服器的 `/api/config` 缺少 `tool_telemetry_supported` 時，頁面以中性訊息顯示功能尚未提供。
+- **HTTP 權限辨識**　首行規則會略過 Claude 與 Antigravity 的結束代碼標頭。`gh` 也辨識輸出末尾的 `gh: … (HTTP 401／403)` 診斷，支援診斷另起一行或緊接在 API 的 JSON 回應後。`gh` 與 Multica CLI 的規則要求整次呼叫回報失敗。若複合指令中段被拒、整次呼叫最後成功，這兩種拒絕不會計入。
+- **程式接點**　`server/pkg/agent/tool_outcome.go`、各 CLI 的轉接器、`server/internal/daemon/tool_telemetry.go`、`server/pkg/db/queries/tool_telemetry.sql`、`server/internal/handler/tool_telemetry.go` 及 `packages/views/dashboard/components/tool-telemetry-tab.tsx`。API 為 `GET /api/tasks/tool-telemetry`。支援 RFC 3339 的 `since`、`until`（最多 31 天），以及 `machine_id`（以可見的執行環境 ID 辨識同一 daemon）、`runtime_id`、`agent_id`、`cli`、`kind`。
+- **與上游的相容性**　每次同步核對下列項目：
+  - 混用新舊 daemon、伺服器與 App。舊 daemon 上傳成功，新增欄位保留 NULL；新 daemon 上傳至舊伺服器成功；新 App 連舊伺服器時，缺少能力旗標或資料均顯示中性說明。混合新舊機台時，核對頁面涵蓋範圍，並檢查回應、錯誤日誌及介面提示。
+  - 核對 Claude、Codex、ACP 和 Antigravity 轉接器的成功、失敗與未知訊號，以及 Claude、Codex、`gh` 和 Multica CLI 的拒絕格式。CLI 或上游改版時，使用新版輸出的合成樣本跑正反例，涵蓋 `gh api` 的同行 JSON 診斷及讀取內容引用拒絕字樣。
+  - 對最新版上游執行 migration 編號檢查。`1000001_tool_telemetry` 使用從 `1000000` 起的繁中版保留編號，與上游目前約千號的連續序列分開。確認 loader 數字排序、`server/sqlc.yaml` 的位數排序及 readiness 對完整檔名帳本的比對仍一致。發布後保留完整檔名。
+  - 上游若推出同類功能，將統計涵蓋、舊版相容性、權限和資料遷移差異列為「需裁決」，交 hungyu 決定取捨。
+- **merge 後驗證**　在隔離資料庫驗證全新安裝、舊 schema 升級、既有工具結果仍為 NULL，並確認 `/readyz` 回報 migration 通過。執行 `make sqlc`、migration 檢查與測試，以及 Go 的工具結果轉接、權限分類、遺失計數及 `TestToolTelemetry` 測試，再執行前端 API、統計頁、語系測試與型別檢查。使用具登入狀態的 Claude 和 Codex，以 `-tags agentintegration` 和 `MULTICA_RUN_REAL_AGENT_SMOKE=1` 執行 `TestRealToolTelemetry`。測試的 `DATABASE_URL` 必須指向隔離的本機資料庫，並用 `MULTICA_REAL_TOOL_TELEMETRY_CLAUDE_CONFIG_DIR` 指定已登入的 Claude 設定目錄。核對原始紀錄與 API 的計數。開啟有資料、涵蓋新舊機台及完全沒有統計的三種畫面。以新 App 連舊伺服器，確認介面可用且未呼叫舊伺服器缺少的路由。
+- **上線與回復**　先升級資料庫及伺服器，再更新 daemon 與前端。回復時可先切回舊前端與 daemon，並回復伺服器版本。可保留新增的 nullable 欄位以保存已收集資料，需要移除欄位時，在確認可丟棄統計後才執行對應的 down migration。
+- **相關單號**　HYC-593。
+
 ## 盤點基準與歸屬
 
 2026-12-21 盤點 `origin/main` `fa74937183cf88afb532ba180e102119c5cef4cd` 與 `origin/zh-tw` `9c03f3d141e2c04f8131f954cd0d8f8b09dea915`，本次 merge-base 等於前者。以下按 `git log --no-merges origin/main..origin/zh-tw` 與 `git diff --stat origin/main...origin/zh-tw`，以 `git diff --name-status --no-renames origin/main...origin/zh-tw` 展開檔名，並核對 `docs/zh-tw-maintenance.md` 與 `docs/*.zh-tw.md`。基準涵蓋 676 個差異路徑（新增 241 個、修改 435 個）及 77 筆非合併提交。
 
 每個路徑及提交依主要用途計一次。各項的「上游接點」也列出跨項共用檔案，核對時請一併檢查。跨層重建、同步及整合測試提交保留主要歸屬。第 19 項的 `cded92aa69` 涵蓋 CLI、Daemon、LAN、Server、Mika 與額度後端，第 10 項的 `687cd07efa` 涵蓋額度、明示儲存與 Chat 浮鈕等共用介面。查看個別提交的其他接點可用 `git show --stat <提交 SHA>`。本頁收錄盤點當時的差異，更新本頁的 PR 自身不計入基準。
+
+2027-01-02 補列第 22 項。以本功能分支相對 `433fa01b95` 的差異核對 76 個涉及路徑及 5 筆提交，其中 12 個路徑已在 2026-12-21 基準內。將本次範圍與該基準去重合計為 740 個路徑（繁中專屬 262 個、上游檔案 478 個）及 82 筆非合併提交。第 22 項另列其全部涉及路徑，供同步時查核共用接點。
 
 未歸類的差異路徑與非合併提交均為 0。
 
@@ -1399,5 +1421,109 @@ server/internal/service/email.go
 **歷史提交**
 
 無獨立歸入此項的提交。
+
+</details>
+
+<a name="files-22"></a>
+
+<details>
+<summary>22. Agent 工具權限與錯誤統計（76 個檔案，5 筆提交）</summary>
+
+**zh-tw 專屬檔案**（21 個）
+
+```text
+docs/assets/tool-telemetry/tool-telemetry-data.png
+docs/assets/tool-telemetry/tool-telemetry-empty.png
+docs/assets/tool-telemetry/tool-telemetry-mixed.png
+docs/zh-tw-features.md
+packages/core/dashboard/tool-telemetry.ts
+packages/views/dashboard/components/tool-telemetry-tab.tsx
+packages/views/locales/zh-tw/additions.json
+packages/views/locales/zh-tw/additions.zh-Hans.json
+server/internal/daemon/tool_telemetry.go
+server/internal/daemon/tool_telemetry_real_integration_test.go
+server/internal/daemon/tool_telemetry_shell.go
+server/internal/daemon/tool_telemetry_test.go
+server/internal/handler/tool_telemetry.go
+server/internal/handler/tool_telemetry_test.go
+server/migrations/1000001_tool_telemetry.down.sql
+server/migrations/1000001_tool_telemetry.up.sql
+server/pkg/agent/tool_outcome.go
+server/pkg/agent/tool_outcome_test.go
+server/pkg/db/generated/tool_telemetry.sql.go
+server/pkg/db/queries/tool_telemetry.sql
+server/pkg/protocol/tool_telemetry.go
+```
+
+**改到上游檔案的地方**（55 個）
+
+```text
+apps/docs/content/docs/analytics.fr.mdx
+apps/docs/content/docs/analytics.ja.mdx
+apps/docs/content/docs/analytics.ko.mdx
+apps/docs/content/docs/analytics.mdx
+apps/docs/content/docs/analytics.pt-BR.mdx
+apps/docs/content/docs/analytics.zh-Hant.mdx
+apps/docs/content/docs/analytics.zh.mdx
+packages/core/api/client.test.ts
+packages/core/api/client.ts
+packages/core/api/schemas.ts
+packages/core/dashboard/index.ts
+packages/core/dashboard/queries.ts
+packages/views/common/task-transcript/agent-transcript-dialog.tsx
+packages/views/dashboard/components/dashboard-page.test.tsx
+packages/views/dashboard/components/dashboard-page.tsx
+packages/views/locales/en/usage.json
+packages/views/locales/es/usage.json
+packages/views/locales/fr/usage.json
+packages/views/locales/ja/usage.json
+packages/views/locales/ko/usage.json
+packages/views/locales/pt-BR/usage.json
+packages/views/locales/ru/usage.json
+server/cmd/server/router.go
+server/go.mod
+server/go.sum
+server/internal/cli/errors.go
+server/internal/cli/errors_test.go
+server/internal/daemon/client.go
+server/internal/daemon/daemon.go
+server/internal/handler/config.go
+server/internal/handler/daemon.go
+server/internal/handler/project_access.go
+server/pkg/agent/agent.go
+server/pkg/agent/antigravity.go
+server/pkg/agent/antigravity_tools_test.go
+server/pkg/agent/claude.go
+server/pkg/agent/claude_test.go
+server/pkg/agent/codex.go
+server/pkg/agent/codex_process.go
+server/pkg/agent/hermes.go
+server/pkg/db/generated/agent.sql.go
+server/pkg/db/generated/autopilot.sql.go
+server/pkg/db/generated/chat.sql.go
+server/pkg/db/generated/chat_supplement.sql.go
+server/pkg/db/generated/doc_task.sql.go
+server/pkg/db/generated/models.go
+server/pkg/db/generated/runtime.sql.go
+server/pkg/db/generated/supplement.sql.go
+server/pkg/db/generated/task_cleanup.sql.go
+server/pkg/db/generated/task_message.sql.go
+server/pkg/db/generated/wakeup.sql.go
+server/pkg/db/generated/workflow_handoff.sql.go
+server/pkg/db/queries/agent.sql
+server/pkg/db/queries/task_message.sql
+server/sqlc.yaml
+```
+
+**歷史提交**
+
+```text
+ba6e5fd56b feat: record tool failures and permission denials
+62d47a3262 fix: recognize tool denials and preserve ACP updates
+affdd47059 fix: recognize HTTP denials around CLI output
+b7c4583920 fix: detect gh denials joined to JSON output
+```
+
+第 5 筆為本次 PR 的 migration 改號、特點文件及合成資料截圖。
 
 </details>

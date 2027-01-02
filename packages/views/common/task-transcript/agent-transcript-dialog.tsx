@@ -176,6 +176,7 @@ import "./task-transcript.css";
 interface AgentTranscriptDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onCloseComplete?: () => void;
   task: AgentTask;
   items: TimelineItem[];
   /** Delivered replies already collected by the issue timeline. */
@@ -402,6 +403,7 @@ function useCopyFeedback() {
 export function AgentTranscriptDialog({
   open,
   onOpenChange,
+  onCloseComplete,
   task,
   items: itemsProp,
   steers: steersProp,
@@ -1166,7 +1168,9 @@ export function AgentTranscriptDialog({
   } as CSSProperties;
 
   return (
-    <Dialog open={open} onOpenChange={handleDialogOpenChange}>
+    <Dialog open={open} onOpenChange={handleDialogOpenChange} onOpenChangeComplete={(next) => {
+      if (!next) onCloseComplete?.();
+    }}>
       <DialogContent
         className="!max-w-5xl !w-[calc(100%-4rem)] !max-h-[calc(100%-4rem)] !h-[calc(100%-4rem)] flex flex-col !p-0 !gap-0 overflow-hidden"
         showCloseButton={false}

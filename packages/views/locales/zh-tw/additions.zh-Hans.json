@@ -254,5 +254,48 @@
       "back": "所有整合",
       "channel_hint": "在 {{channel}} 中与 Agent 对话、建立任务。"
     }
+  },
+  "usage": {
+    "tools": {
+      "tab": "工具错误",
+      "title": "权限与错误统计",
+      "all": "全部",
+      "days": "最近 {{days}} 天",
+      "machine": "机器",
+      "agent": "Agent",
+      "kind": "类型",
+      "permission": "权限被拒",
+      "nonzero_exit": "非零退出",
+      "failed": "CLI 报告的失败",
+      "declined": "CLI 拒绝执行",
+      "ssh_key": "SSH 密钥验证",
+      "file_permission": "文件权限",
+      "tool_denied": "工具权限被拒",
+      "unknown": "结果未知",
+      "success": "成功",
+      "exit_code": "退出码 {{code}}",
+      "no_records": "没有符合条件的记录",
+      "no_data": "暂无数据，daemon 版本可能较旧。",
+      "old_server": "此服务器版本尚未提供工具统计。",
+      "request_failed": "无法加载工具统计，请刷新。",
+      "incidents": "工具事件",
+      "trend": "每日趋势（UTC）",
+      "coverage": "{{total}} 次运行中有 {{observed}} 次有数据",
+      "call_count": "{{total}} 条工具结果",
+      "nonzero_hint": "非零退出可能符合预期，例如 grep 找不到匹配项。",
+      "permission_ranking": "权限被拒排行",
+      "error_ranking": "高频错误",
+      "recent": "近期明细",
+      "time": "时间",
+      "cli_signal": "CLI 报告",
+      "text_signal": "输出规则",
+      "open_run": "打开运行记录",
+      "machine_coverage": "机器覆盖范围",
+      "drop_coverage": "{{observed}} 次有数据的运行中有 {{covered}} 次报告了丢弃计数。",
+      "buffer_dropped": "缓冲丢弃",
+      "upload_dropped": "上传丢弃",
+      "unknown_machine": "机器未知",
+      "run_unavailable": "此运行暂不可查看。"
+    }
   }
 }

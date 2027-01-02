@@ -159,19 +159,26 @@ func (h *Handler) requireTaskVisible(w http.ResponseWriter, r *http.Request, wor
 	if !ok {
 		return false
 	}
-	if hidden.Empty() {
-		return true
-	}
-	projects, err := projectaccess.TaskProjects(r.Context(), h.Queries, task)
+	visible, err := h.taskProjectsVisible(r.Context(), hidden, task)
 	if err != nil {
 		writeError(w, http.StatusInternalServerError, "failed to resolve project access")
 		return false
 	}
-	if !hidden.CanSeeProjects(projects) {
+	if !visible {
 		writeError(w, status, notFoundMsg)
-		return false
 	}
-	return true
+	return visible
+}
+
+func (h *Handler) taskProjectsVisible(ctx context.Context, hidden projectaccess.Hidden, task db.AgentTaskQueue) (bool, error) {
+	if hidden.Empty() {
+		return true, nil
+	}
+	projects, err := projectaccess.TaskProjects(ctx, h.Queries, task)
+	if err != nil {
+		return false, err
+	}
+	return hidden.CanSeeProjects(projects), nil
 }
 
 // projectChatProjectID returns the project whose conversation a chat session
