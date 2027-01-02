@@ -1,3 +1,10 @@
+import {
+  ToolTelemetryRunSchema,
+  ToolTelemetrySchema,
+  type ToolTelemetry,
+  type ToolTelemetryFilters,
+  type ToolTelemetryRun,
+} from "../dashboard/tool-telemetry";
 import type { ListWeixinInstallationsResponse, WeixinLogin } from "../types/weixin";
 import type { AccountDeletionPreflight } from "../types/account-deletion";
 import type {
@@ -1536,7 +1543,7 @@ export class ApiClient {
   // path, plain text for the attachment-preview proxy, etc.
   private async fetchRaw(
     path: string,
-    init?: ApiRequestInit & { extraHeaders?: Record<string, string> },
+    init?: ApiRequestInit & { extraHeaders?: Record<string, string>; optionalEndpoint?: boolean },
   ): Promise<Response> {
     const rid = createRequestId();
     const start = Date.now();
@@ -1603,6 +1610,10 @@ export class ApiClient {
     };
 
     let res = await send();
+    if (init?.optionalEndpoint && (res.status === 404 || res.status === 405)) {
+      observer?.onEnd({ requestId: rid, status: res.status, error: null });
+      return res;
+    }
 
     // Two things can make a CSRF value the server refuses, and one retry
     // covers both (MUL-7436):
@@ -4069,6 +4080,32 @@ export class ApiClient {
       DashboardRunTimeDailyListSchema,
       "GET /api/dashboard/runtime/daily",
     );
+  }
+
+  async getToolTelemetry(filters: ToolTelemetryFilters): Promise<ToolTelemetry | null> {
+    const config = await this.getConfig();
+    if (config.tool_telemetry_supported !== true) return null;
+    const { days, ...dimensions } = filters;
+    const until = new Date();
+    const since = new Date(until.getTime() - days * 86_400_000).toISOString();
+    const params = new URLSearchParams({ since, until: until.toISOString() });
+    for (const [key, value] of Object.entries(dimensions)) {
+      if (value) params.set(key, value);
+    }
+    const endpoint = "/api/tasks/tool-telemetry";
+    const response = await this.fetchRaw(`${endpoint}?${params}`, { optionalEndpoint: true });
+    if (!response.ok) return null;
+    return parseWithFallback<ToolTelemetry | null>(await response.json(), ToolTelemetrySchema, null, { endpoint });
+  }
+
+  async getToolTelemetryRun(taskId: string): Promise<ToolTelemetryRun | null> {
+    const response = await this.fetchRaw(`/api/tasks/${encodeURIComponent(taskId)}/log-context`, {
+      optionalEndpoint: true,
+    });
+    if (!response.ok) return null;
+    return parseWithFallback<ToolTelemetryRun | null>(await response.json(), ToolTelemetryRunSchema, null, {
+      endpoint: "/api/tasks/:id/log-context",
+    });
   }
 
   async getDashboardFailuresDaily(params: DashboardRequestParams): Promise<DashboardFailureDaily[]> {

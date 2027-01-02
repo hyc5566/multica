@@ -224,6 +224,7 @@ type AgentTaskQueue struct {
 	TranscriptPurgedAt pgtype.Timestamptz `json:"transcript_purged_at"`
 	TranscriptPurgedBy pgtype.UUID        `json:"transcript_purged_by"`
 	FirstDispatchedAt  pgtype.Timestamptz `json:"first_dispatched_at"`
+	ToolDropReports    []byte             `json:"tool_drop_reports"`
 }
 
 type AgentToLabel struct {
@@ -2256,14 +2257,6 @@ type RuntimeProfile struct {
 	DaemonID       pgtype.Text        `json:"daemon_id"`
 }
 
-type RuntimeRateLimit struct {
-	RuntimeID   pgtype.UUID        `json:"runtime_id"`
-	WorkspaceID pgtype.UUID        `json:"workspace_id"`
-	Snapshot    []byte             `json:"snapshot"`
-	ObservedAt  pgtype.Timestamptz `json:"observed_at"`
-	UpdatedAt   pgtype.Timestamptz `json:"updated_at"`
-}
-
 type RuntimeProviderUsageSnapshot struct {
 	ProbeTarget   string             `json:"probe_target"`
 	RuntimeID     pgtype.UUID        `json:"runtime_id"`
@@ -2276,6 +2269,14 @@ type RuntimeProviderUsageSnapshot struct {
 	LastSuccessAt pgtype.Timestamptz `json:"last_success_at"`
 	LastErrorCode pgtype.Text        `json:"last_error_code"`
 	UpdatedAt     pgtype.Timestamptz `json:"updated_at"`
+}
+
+type RuntimeRateLimit struct {
+	RuntimeID   pgtype.UUID        `json:"runtime_id"`
+	WorkspaceID pgtype.UUID        `json:"workspace_id"`
+	Snapshot    []byte             `json:"snapshot"`
+	ObservedAt  pgtype.Timestamptz `json:"observed_at"`
+	UpdatedAt   pgtype.Timestamptz `json:"updated_at"`
 }
 
 type SearchIndexChange struct {
@@ -2478,6 +2479,7 @@ type TaskMessage struct {
 	CreatedAt       pgtype.Timestamptz `json:"created_at"`
 	OutputTruncated pgtype.Bool        `json:"output_truncated"`
 	CallID          pgtype.Text        `json:"call_id"`
+	ToolTelemetry   []byte             `json:"tool_telemetry"`
 }
 
 type TaskQuotaCheckpoint struct {

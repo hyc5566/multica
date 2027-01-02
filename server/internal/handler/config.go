@@ -138,6 +138,8 @@ type AppConfig struct {
 	// per-issue results. Older handlers ignore those fields — a dry run there
 	// would write — so clients must fail closed when this is absent.
 	IssueBatchOpsSupported bool `json:"issue_batch_ops_supported"`
+	// ToolTelemetrySupported lets independently deployed clients avoid probing a missing route.
+	ToolTelemetrySupported bool `json:"tool_telemetry_supported"`
 
 	// ServerVersion is the running API build version, so self-hosted
 	// operators can confirm what's deployed and include it in bug reports.
@@ -164,6 +166,7 @@ func (h *Handler) GetConfig(w http.ResponseWriter, r *http.Request) {
 		IssueAutoTitleLLMEnabled:           h.LLM != nil && h.LLM.Enabled(),
 		CommentDeleteKeepRepliesSupported:  true,
 		IssueBatchOpsSupported:             true,
+		ToolTelemetrySupported:             true,
 		AllowSignup:                        os.Getenv("ALLOW_SIGNUP") != "false",
 		GoogleClientID:                     os.Getenv("GOOGLE_CLIENT_ID"),
 		AllowPrivateCliCallback:            os.Getenv("ALLOW_PRIVATE_CLI_CALLBACK") == "true",

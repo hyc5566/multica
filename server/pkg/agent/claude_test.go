@@ -328,7 +328,7 @@ func TestClaudeHandleUserToolResult(t *testing.T) {
 		}),
 	}
 
-	if len(b.handleUser(msg, ch)) > 0 {
+	if len(b.handleUserWithSender(msg, func(message Message) { trySend(ch, message) })) > 0 {
 		t.Fatal("did not expect async launch in ordinary tool result")
 	}
 
@@ -406,7 +406,7 @@ func TestClaudeHandleUserDetectsAsyncLaunchedToolResult(t *testing.T) {
 		}),
 	}
 
-	if ids := b.handleUser(msg, ch); len(ids) != 1 {
+	if ids := b.handleUserWithSender(msg, func(message Message) { trySend(ch, message) }); len(ids) != 1 {
 		t.Fatal("expected async launch to be detected")
 	}
 }
@@ -433,7 +433,7 @@ func TestClaudeHandleUserIgnoresAsyncLaunchedTextOutput(t *testing.T) {
 		}),
 	}
 
-	if len(b.handleUser(msg, ch)) > 0 {
+	if len(b.handleUserWithSender(msg, func(message Message) { trySend(ch, message) })) > 0 {
 		t.Fatal("did not expect async launch to be detected in ordinary text output")
 	}
 }

@@ -33,6 +33,8 @@ type SessionMCPBinding struct {
 
 // ExecOptions configures a single execution.
 type ExecOptions struct {
+	// Provider identifies the CLI that actually runs the task, including profile overrides.
+	Provider string
 	// SkillInvocation is set only for validated member-authored skill selections.
 	SkillInvocation *SkillInvocation
 	// EnableTaskSupplement installs provider hooks only for runs whose daemon/server
@@ -267,6 +269,8 @@ var ErrSupplementTurnEnded = errors.New("turn ended before the message was accep
 
 // Session represents a running agent execution.
 type Session struct {
+	// DroppedMessages returns the number discarded by the backend transcript buffer.
+	DroppedMessages func() int64
 	// CleanupRequired means Result is also the acknowledgement that the
 	// backend's bounded process cleanup finished. A missing acknowledgement
 	// must prevent automatic continuation, even after upstream cancellation.
@@ -338,15 +342,16 @@ const (
 
 // Message is a unified event emitted by an agent during execution.
 type Message struct {
-	Type      MessageType
-	Content   string         // text content (Text, Error, Log)
-	Tool      string         // tool name (ToolUse, ToolResult)
-	CallID    string         // tool call ID (ToolUse, ToolResult)
-	Input     map[string]any // tool input (ToolUse)
-	Output    string         // tool output (ToolResult)
-	Status    string         // agent status string (Status)
-	Level     string         // log level (Log)
-	SessionID string         // backend session id (Status), for early resume-pointer pinning
+	ToolOutcome ToolOutcome // provider evidence (ToolResult)
+	Type        MessageType
+	Content     string         // text content (Text, Error, Log)
+	Tool        string         // tool name (ToolUse, ToolResult)
+	CallID      string         // tool call ID (ToolUse, ToolResult)
+	Input       map[string]any // tool input (ToolUse)
+	Output      string         // tool output (ToolResult)
+	Status      string         // agent status string (Status)
+	Level       string         // log level (Log)
+	SessionID   string         // backend session id (Status), for early resume-pointer pinning
 }
 
 // TokenUsage tracks token consumption for a single model.

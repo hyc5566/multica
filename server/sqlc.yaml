@@ -3,12 +3,14 @@ sql:
   - engine: "postgresql"
     queries: "pkg/db/queries/"
     # sqlc applies schema files in list order, and each glob expands in
-    # lexical order. Listing the three-digit migrations before the four-digit
-    # ones keeps numeric order, so 1000_* is applied after 999_* (and not
-    # between 100_* and 101_*), as the migrate command does.
+    # lexical order. Group by prefix width to match the migrate command's
+    # numeric order, including the seven-digit Taiwan-edition migrations.
     schema: &migrations
       - "migrations/[0-9][0-9][0-9]_*.up.sql"
       - "migrations/[0-9][0-9][0-9][0-9]_*.up.sql"
+      - "migrations/[0-9][0-9][0-9][0-9][0-9]_*.up.sql"
+      - "migrations/[0-9][0-9][0-9][0-9][0-9][0-9]_*.up.sql"
+      - "migrations/[0-9][0-9][0-9][0-9][0-9][0-9][0-9]_*.up.sql"
     gen:
       go:
         package: "db"

@@ -11417,6 +11417,7 @@ func (d *Daemon) runTask(ctx context.Context, task Task, provider string, slot i
 		idleWatchdogTimeout = d.cfg.OpenCodeIdleWatchdog
 	}
 	execOpts := agent.ExecOptions{
+		Provider:                   provider,
 		SkillInvocation:            skillInvocation,
 		EnableTaskSupplement:       started.SupplementNegotiated,
 		SupplementHookCommand:      supplementHookCommand,
@@ -12626,7 +12627,10 @@ func (d *Daemon) executeAndDrain(ctx context.Context, backend agent.Backend, pro
 		var pendingType string
 		var pendingAt time.Time
 		var batch []TaskMessageData
-		callIDToTool := map[string]string{}
+		toolCalls := map[string]struct {
+			name    string
+			command string
+		}{}
 		// Provider IDs can restart on a same-task retry (for example item_0).
 		// Allocate opaque transcript IDs per execution, including orphan results,
 		// so neither a retry nor a missing call can steal another call's result.
@@ -12699,6 +12703,7 @@ func (d *Daemon) executeAndDrain(ctx context.Context, backend agent.Backend, pro
 		// need no lock.
 		flushInterval := taskMessageFlushInterval
 		failedFlushes := 0
+		var uploadDropped int64
 		flush := func() {
 			mu.Lock()
 			sealPendingLocked()
@@ -12732,6 +12737,7 @@ func (d *Daemon) executeAndDrain(ctx context.Context, backend agent.Backend, pro
 					return
 				}
 				failedFlushes = 0
+				uploadDropped += int64(len(toSend))
 				taskLog.Warn("dropped task messages the server did not accept", "error", err, "count", len(toSend))
 				return
 			}
@@ -12841,7 +12847,11 @@ func (d *Daemon) executeAndDrain(ctx context.Context, backend agent.Backend, pro
 					mu.Lock()
 					sealPendingLocked()
 					if msg.CallID != "" {
-						callIDToTool[msg.CallID] = msg.Tool
+						command, _ := msg.Input["command"].(string)
+						toolCalls[msg.CallID] = struct {
+							name    string
+							command string
+						}{msg.Tool, command}
 					}
 					s := msgSeq.Add(1)
 					batch = append(batch, TaskMessageData{
@@ -12878,28 +12888,20 @@ func (d *Daemon) executeAndDrain(ctx context.Context, backend agent.Backend, pro
 							break
 						}
 					}
-					output, outputTruncated := toolOutputPreview(msg.Output)
+					call := toolCalls[msg.CallID]
+					delete(toolCalls, msg.CallID)
+					toolName := msg.Tool
+					if toolName == "" {
+						toolName = call.name
+					}
+					row := toolResultData(opts.Provider, toolName, call.command, msg)
 					mu.Lock()
 					sealPendingLocked()
-					toolName := msg.Tool
-					if toolName == "" && msg.CallID != "" {
-						toolName = callIDToTool[msg.CallID]
-					}
-					s := msgSeq.Add(1)
-					taskLog.Info("tool_result observed", "seq", s, "tool", toolName, "call_id", msg.CallID)
-					batch = append(batch, TaskMessageData{
-						Seq:       int(s),
-						Type:      "tool_result",
-						CallID:    transcriptCallID(msg.CallID),
-						Tool:      toolName,
-						Output:    output,
-						CreatedAt: observedAt,
-						// Always sent, including false: the reader has to be
-						// able to tell "this record is complete" from "this
-						// record predates the flag", and only a daemon that
-						// measured the output can say the former.
-						OutputTruncated: &outputTruncated,
-					})
+					row.Seq = int(msgSeq.Add(1))
+					row.CallID = transcriptCallID(msg.CallID)
+					row.CreatedAt = observedAt
+					taskLog.Info("tool_result observed", "seq", row.Seq, "tool", toolName, "call_id", msg.CallID)
+					batch = append(batch, row)
 					mu.Unlock()
 					flushFirstVisible()
 				case agent.MessageThinking:
@@ -12944,9 +12946,23 @@ func (d *Daemon) executeAndDrain(ctx context.Context, backend agent.Backend, pro
 		if len(batch) > 0 {
 			// The last flush failed with a retryable error and nothing
 			// follows it.
+			uploadDropped += int64(len(batch))
 			taskLog.Warn("dropped task messages the server did not accept before the run ended", "count", len(batch))
 		}
 		mu.Unlock()
+		if opts.Provider != "" {
+			report := protocol.ToolDropReport{
+				ID: uuid.NewString(), CLI: opts.Provider, UploadDropped: uploadDropped,
+			}
+			if session.DroppedMessages != nil {
+				report.BufferDropped = session.DroppedMessages()
+			}
+			reportCtx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+			defer cancel()
+			if err := d.client.ReportToolDrops(reportCtx, taskID, report); err != nil {
+				taskLog.Debug("tool telemetry report unavailable", "error", err)
+			}
+		}
 	}()
 
 	// waitForDrain blocks until the drain goroutine has flushed the transcript

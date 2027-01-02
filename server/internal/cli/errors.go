@@ -540,6 +540,34 @@ func messageFor(kind ErrorKind, lang Language) string {
 	return m[0]
 }
 
+// FormattedAuthorizationStatus recognizes authorization errors rendered by
+// FormatError, for consumers that see CLI diagnostics instead of HTTP errors.
+// The request ID suffix, when present, is authoritative and works with
+// command-specific messages too.
+func FormattedAuthorizationStatus(line string) int {
+	if i := strings.LastIndex(line, " (HTTP "); i >= 0 {
+		status, requestID, ok := strings.Cut(strings.TrimSuffix(line[i+len(" (HTTP "):], ")"), ", request_id=")
+		if ok && requestID != "" && strings.HasSuffix(line, ")") {
+			switch status {
+			case "401":
+				return 401
+			case "403":
+				return 403
+			}
+		}
+	}
+	for _, kind := range []ErrorKind{KindAuthRequired, KindTaskTokenRejected, KindForbidden} {
+		wording := kindMessages[kind]
+		if line == wording[0] || line == wording[1] {
+			if kind == KindForbidden {
+				return 403
+			}
+			return 401
+		}
+	}
+	return 0
+}
+
 // FormatError translates an error into a single user-facing line (or a
 // detailed multi-line block when debug is set). It is the only user-facing
 // translation entry point and is meant to be called once, at the top level

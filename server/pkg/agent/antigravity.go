@@ -15,6 +15,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"runtime"
+	"strconv"
 	"strings"
 	"time"
 
@@ -80,6 +81,8 @@ type antigravityStreamTool struct {
 		Message string `json:"message"`
 	} `json:"error"`
 }
+
+var antigravityExitHeader = regexp.MustCompile(`(?i)^(?:command )?exited with code (-?[0-9]+)(?:[.\r\n \t:]|$)`)
 
 type antigravityToolState struct {
 	name string
@@ -174,7 +177,22 @@ func antigravityToolMessages(step *antigravityStreamStepUpdate, states map[int]a
 				}
 			}
 		}
+		var exitCode *int32
+		if state.name == "run_command" {
+			if match := antigravityExitHeader.FindStringSubmatch(output); match != nil {
+				if number, err := strconv.ParseInt(match[1], 10, 32); err == nil {
+					code := int32(number)
+					exitCode = &code
+				}
+			}
+		}
+		status := step.State
+		// A terminal snapshot can arrive before the CLI supplies tool info.
+		if step.ToolInfo == nil && !failed {
+			status = ""
+		}
 		if failed {
+			status = "failed"
 			if detail == "" {
 				detail = "tool failed"
 			}
@@ -185,7 +203,7 @@ func antigravityToolMessages(step *antigravityStreamStepUpdate, states map[int]a
 			}
 			output = "Tool error: " + detail + output
 		}
-		messages = append(messages, Message{Type: MessageToolResult, Tool: state.name, CallID: callID, Output: output})
+		messages = append(messages, Message{Type: MessageToolResult, Tool: state.name, CallID: callID, Output: output, ToolOutcome: toolOutcomeFromStatus(status, exitCode)})
 		state.done = true
 	}
 	states[index] = state
